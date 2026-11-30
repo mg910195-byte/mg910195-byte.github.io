@@ -264,49 +264,35 @@ function renderHadith() {
 renderHadith();
 
 // ===== التنبيهات: الأذان والصلاة على النبي =====
-const audio = $("adhanAudio");
-const ADHAN_FILES = {
-  makkah: { fajr: "Adhan_MakkahMasjidAlHaram_Fajr_20101110_0538.mp3", other: "Adhan_MakkahMasjidAlHaram_Zuhr_20101109_1207.mp3" },
-  madinah: { fajr: "Adhan_MadinahMasjidAlNabawi_Fajr_20101109_0559.mp3", other: "Adhan_MadinahMasjidAlNabawi_Zuhr_20101121_1249.mp3" }
-};
 $("optAdhan").checked = store.get("optAdhan", true);
+$("optAdhkar").checked = store.get("optAdhkar", true);
 $("optSalawat").checked = store.get("optSalawat", true);
-$("optVoice").value = store.get("optVoice", "makkah");
-$("optVoice").onchange = e => store.set("optVoice", e.target.value);
-$("optAdhan").onchange = e => store.set("optAdhan", e.target.checked);
-$("optSalawat").onchange = e => store.set("optSalawat", e.target.checked);
+["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 
-// الآيفون مش بيسمح بتشغيل صوت غير بعد ما المستخدم يلمس الشاشة مرة
-let unlocked = false;
-document.addEventListener("pointerdown", () => {
-  if (unlocked) return; unlocked = true;
-  try { audio.muted = true; const p = audio.play(); if (p) p.then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; }); } catch (e) {}
-}, { once: false });
-
-function playAdhan(k) {
-  try { const v = store.get("optVoice", "makkah"); const src = ADHAN_FILES[v][k === "fajr" ? "fajr" : "other"]; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
+let goMode = "p";
+function showAlert(icon, sub, title, btn, m) {
+  $("mIcon").textContent = icon; $("mSub").textContent = sub; $("adhanName").textContent = title;
+  $("mGo").textContent = btn; goMode = m;
+  $("adhanModal").classList.add("on"); vib([300, 150, 300]);
 }
-function stopAdhan() { try { audio.pause(); audio.currentTime = 0; } catch (e) {} $("adhanModal").classList.remove("on"); }
-function showAdhan(k) {
-  $("adhanName").textContent = "أذان " + NAMES[k];
-  $("adhanModal").classList.add("on"); vib([400, 200, 400]); playAdhan(k);
-}
-$("stopAdhan").onclick = stopAdhan;
-$("toAfter").onclick = () => { stopAdhan(); mode = "p"; document.querySelector('nav button[data-p="adhkar"]').click(); };
-$("testAdhan").onclick = () => { $("adhanName").textContent = "تجربة صوت الأذان"; $("adhanModal").classList.add("on"); playAdhan(); };
-$("testFajr").onclick = () => { $("adhanName").textContent = "تجربة أذان الفجر"; $("adhanModal").classList.add("on"); playAdhan("fajr"); };
-audio.addEventListener("ended", () => setTimeout(() => $("adhanModal").classList.remove("on"), 1500));
+$("stopAdhan").onclick = () => $("adhanModal").classList.remove("on");
+$("mGo").onclick = () => { $("adhanModal").classList.remove("on"); mode = goMode; document.querySelector('nav button[data-p="adhkar"]').click(); };
 
-function checkAdhan() {
-  if (!today || !$("optAdhan").checked) return;
-  const now = new Date(), fired = store.get("fired", {});
-  ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => {
-    const diff = now - today[k], id = todayKey() + "-" + k;
-    if (diff >= 0 && diff < 120000 && !fired[id]) {
-      fired[id] = 1; store.set("fired", Object.fromEntries(Object.entries(fired).slice(-20)));
-      showAdhan(k);
-    }
+function fireOnce(id) {
+  const fired = store.get("fired", {}); if (fired[id]) return false;
+  fired[id] = 1; store.set("fired", Object.fromEntries(Object.entries(fired).slice(-30))); return true;
+}
+function checkAlerts() {
+  if (!today) return;
+  const now = new Date(), day = todayKey(), win = (t) => now - t >= 0 && now - t < 120000;
+  if ($("optAdhan").checked) ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => {
+    if (win(today[k]) && fireOnce(day + "-" + k)) showAlert("🕌", "حان الآن موعد", "صلاة " + NAMES[k], "🤲 أذكار بعد الصلاة", "p");
   });
+  if ($("optAdhkar").checked) {
+    const m = new Date(+today.fajr + 20 * 60000), e = new Date(+today.asr + 20 * 60000);
+    if (win(m) && fireOnce(day + "-am")) showAlert("☀️", "متنساش", "أذكار الصباح", "☀️ افتح أذكار الصباح", "m");
+    if (win(e) && fireOnce(day + "-pm")) showAlert("🌙", "متنساش", "أذكار المساء", "🌙 افتح أذكار المساء", "e");
+  }
 }
 let toastTimer;
 function showToast(t) {
@@ -319,7 +305,7 @@ function checkSalawat() {
   if (!$("optSalawat").checked || document.hidden) return;
   if (Date.now() - lastSalawat >= 30 * 60000) { lastSalawat = Date.now(); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
 }
-setInterval(() => { checkAdhan(); checkSalawat(); }, 5000);
+setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
 
 // ===== التشغيل =====
 $("locBtn").onclick = () => askLocation(true);

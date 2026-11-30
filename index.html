@@ -134,10 +134,9 @@ nav button.on .ic{filter:none;opacity:1}
     </div>
     <div class="card">
       <h2>🔔 التنبيهات</h2>
-      <label class="set"><span>🕌 الأذان في مواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
+      <label class="set"><span>🕌 تنبيه بمواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
+      <label class="set"><span>☀️🌙 تذكير بأذكار الصباح والمساء</span><span class="sw"><input type="checkbox" id="optAdhkar"><span></span></span></label>
       <label class="set"><span>💚 تذكير بالصلاة على النبي ﷺ كل نص ساعة</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
-      <label class="set"><span>🎙️ صوت الأذان</span><select id="optVoice" style="font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff"><option value="makkah">الحرم المكي</option><option value="madinah">المسجد النبوي</option></select></label>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" id="testAdhan">▶️ اسمع الأذان</button><button class="btn ghost" id="testFajr">▶️ اسمع أذان الفجر</button></div>
       <div class="note">التنبيهات بتشتغل والتطبيق مفتوح. تنبيهات والتطبيق مقفول هتيجي في نسخة جوجل بلاي إن شاء الله.</div>
     </div>
   </section>
@@ -197,7 +196,7 @@ nav button.on .ic{filter:none;opacity:1}
     <div class="card pillars"><h2>💚 أركان الإيمان الستة</h2><ol id="pIman"></ol></div>
   </section>
 
-  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><span style="font-size:11px">صوت الأذان: <a href="https://thewahyproject.com/2011/09/05/adhan-recordings/">The Wahy Project</a> — <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/">CC BY-NC-ND 3.0</a></span><br><a href="privacy.html">سياسة الخصوصية</a></div>
+  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><a href="privacy.html">سياسة الخصوصية</a></div>
 </main>
 
 <nav>
@@ -210,16 +209,15 @@ nav button.on .ic{filter:none;opacity:1}
 </nav>
 
 <div class="modal" id="adhanModal"><div class="box">
-  <div style="font-size:44px">🕌</div>
-  <div class="src">حان الآن موعد</div>
-  <div class="big" id="adhanName">أذان الظهر</div>
+  <div style="font-size:44px" id="mIcon">🕌</div>
+  <div class="src" id="mSub">حان الآن موعد</div>
+  <div class="big" id="adhanName">صلاة الظهر</div>
   <div class="row" style="justify-content:center;margin-top:16px">
-    <button class="btn" id="stopAdhan">⏹️ إيقاف الأذان</button>
-    <button class="btn ghost" id="toAfter">🤲 أذكار بعد الصلاة</button>
+    <button class="btn" id="mGo">🤲 أذكار بعد الصلاة</button>
+    <button class="btn ghost" id="stopAdhan">تمام</button>
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
-<audio id="adhanAudio" preload="none"></audio>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
