@@ -136,7 +136,8 @@ nav button.on .ic{filter:none;opacity:1}
       <h2>🔔 التنبيهات</h2>
       <label class="set"><span>🕌 الأذان في مواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
       <label class="set"><span>💚 تذكير بالصلاة على النبي ﷺ كل نص ساعة</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" id="testAdhan">▶️ اسمع الأذان</button></div>
+      <label class="set"><span>🎙️ صوت الأذان</span><select id="optVoice" style="font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#fff"><option value="makkah">الحرم المكي</option><option value="madinah">المسجد النبوي</option></select></label>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="testAdhan">▶️ اسمع الأذان</button><button class="btn ghost" id="testFajr">▶️ اسمع أذان الفجر</button></div>
       <div class="note">التنبيهات بتشتغل والتطبيق مفتوح. تنبيهات والتطبيق مقفول هتيجي في نسخة جوجل بلاي إن شاء الله.</div>
     </div>
   </section>
@@ -218,7 +219,7 @@ nav button.on .ic{filter:none;opacity:1}
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
-<audio id="adhanAudio" src="adhan.mp3" preload="none"></audio>
+<audio id="adhanAudio" preload="none"></audio>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

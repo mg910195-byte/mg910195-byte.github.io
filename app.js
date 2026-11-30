@@ -267,6 +267,8 @@ renderHadith();
 const audio = $("adhanAudio");
 $("optAdhan").checked = store.get("optAdhan", true);
 $("optSalawat").checked = store.get("optSalawat", true);
+$("optVoice").value = store.get("optVoice", "makkah");
+$("optVoice").onchange = e => store.set("optVoice", e.target.value);
 $("optAdhan").onchange = e => store.set("optAdhan", e.target.checked);
 $("optSalawat").onchange = e => store.set("optSalawat", e.target.checked);
 
@@ -278,7 +280,7 @@ document.addEventListener("pointerdown", () => {
 }, { once: false });
 
 function playAdhan(k) {
-  try { const src = k === "fajr" ? "adhan-fajr.mp3" : "adhan.mp3"; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
+  try { const v = store.get("optVoice", "makkah"); const src = "adhan-" + v + (k === "fajr" ? "-fajr" : "") + ".mp3"; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
 }
 function stopAdhan() { try { audio.pause(); audio.currentTime = 0; } catch (e) {} $("adhanModal").classList.remove("on"); }
 function showAdhan(k) {
@@ -288,6 +290,7 @@ function showAdhan(k) {
 $("stopAdhan").onclick = stopAdhan;
 $("toAfter").onclick = () => { stopAdhan(); mode = "p"; document.querySelector('nav button[data-p="adhkar"]').click(); };
 $("testAdhan").onclick = () => { $("adhanName").textContent = "تجربة صوت الأذان"; $("adhanModal").classList.add("on"); playAdhan(); };
+$("testFajr").onclick = () => { $("adhanName").textContent = "تجربة أذان الفجر"; $("adhanModal").classList.add("on"); playAdhan("fajr"); };
 audio.addEventListener("ended", () => setTimeout(() => $("adhanModal").classList.remove("on"), 1500));
 
 function checkAdhan() {
