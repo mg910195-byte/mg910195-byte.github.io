@@ -265,6 +265,10 @@ renderHadith();
 
 // ===== التنبيهات: الأذان والصلاة على النبي =====
 const audio = $("adhanAudio");
+const ADHAN_FILES = {
+  makkah: { fajr: "Adhan_MakkahMasjidAlHaram_Fajr_20101110_0538.mp3", other: "Adhan_MakkahMasjidAlHaram_Zuhr_20101109_1207.mp3" },
+  madinah: { fajr: "Adhan_MadinahMasjidAlNabawi_Fajr_20101109_0559.mp3", other: "Adhan_MadinahMasjidAlNabawi_Zuhr_20101121_1249.mp3" }
+};
 $("optAdhan").checked = store.get("optAdhan", true);
 $("optSalawat").checked = store.get("optSalawat", true);
 $("optVoice").value = store.get("optVoice", "makkah");
@@ -280,7 +284,7 @@ document.addEventListener("pointerdown", () => {
 }, { once: false });
 
 function playAdhan(k) {
-  try { const v = store.get("optVoice", "makkah"); const src = "adhan-" + v + (k === "fajr" ? "-fajr" : "") + ".mp3"; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
+  try { const v = store.get("optVoice", "makkah"); const src = ADHAN_FILES[v][k === "fajr" ? "fajr" : "other"]; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
 }
 function stopAdhan() { try { audio.pause(); audio.currentTime = 0; } catch (e) {} $("adhanModal").classList.remove("on"); }
 function showAdhan(k) {
