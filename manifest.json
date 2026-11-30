@@ -1,0 +1,19 @@
+{
+  "name": "صلاتي وأذكاري",
+  "short_name": "صلاتي وأذكاري",
+  "description": "مواقيت الصلاة، أذكار الصباح والمساء، القبلة، السبحة، وأدعية للأطفال",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfaf6",
+  "theme_color": "#14614a",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

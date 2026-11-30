@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صلاتي وأذكاري</title>
+<meta name="description" content="مواقيت الصلاة، أذكار الصباح والمساء، القبلة، السبحة، وأدعية للأطفال">
+<meta name="theme-color" content="#14614a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--g:#14614a;--g2:#0f4d38;--gold:#c9a24a;--goldl:#f3d58a;--bg:#fbfaf6;--card:#fff;--ink:#1d2a25;--mut:#6b7a73;--line:#ece7da}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Naskh Arabic","Amiri","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 4l7 19 19 7-19 7-7 19-7-19-19-7 19-7z' fill='none' stroke='%23e9e2cf' stroke-width='1'/%3E%3C/svg%3E");}
+header{background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 26px 26px}
+header h1{margin:0;font-size:22px}
+header .dates{opacity:.85;font-size:14px;margin-top:4px}
+main{padding:14px 14px 96px;max-width:620px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--g)}
+.next{background:linear-gradient(160deg,#fff,#f8f3e4);text-align:center}
+.next .name{font-size:26px;font-weight:700;color:var(--g)}
+.next .cd{font-size:34px;font-weight:700;letter-spacing:1px;margin:6px 0;direction:ltr}
+.next .loc{font-size:13px;color:var(--mut)}
+.times{display:grid;gap:8px}
+.time{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#faf8f1;font-size:17px}
+.time.on{background:var(--g);color:#fff}
+.time b{font-weight:700}
+.quote{font-size:19px;line-height:2}
+.src{font-size:13px;color:var(--mut);margin-top:6px}
+.btn{border:0;background:var(--g);color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer}
+.btn.ghost{background:#f1ede1;color:var(--g)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;background:#efe9da;border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:10px;font:inherit;font-size:16px;border-radius:11px;color:var(--g)}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.dhikr{cursor:pointer;user-select:none;transition:opacity .3s}
+.dhikr .quote{white-space:pre-line}
+.dhikr .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.cnt{min-width:64px;text-align:center;background:var(--g);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700}
+.dhikr.done{opacity:.45}
+.dhikr.done .cnt{background:var(--gold)}
+.prog{height:6px;background:#eee6d2;border-radius:6px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.beads{text-align:center}
+.beads select{font:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-bottom:16px;width:100%}
+.tap{width:210px;height:210px;border-radius:50%;border:0;margin:10px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:radial-gradient(circle at 35% 30%,#2a8b69,var(--g2));color:#fff;font:inherit;box-shadow:0 10px 30px rgba(20,97,74,.35);cursor:pointer}
+.tap:active{transform:scale(.97)}
+.tap .num{font-size:56px;font-weight:700}
+.compass{position:relative;width:250px;height:250px;margin:10px auto;border-radius:50%;background:#fff;border:6px solid var(--g);box-shadow:inset 0 0 0 8px #f5efdf}
+.dial{position:absolute;inset:0;transition:transform .2s linear}
+.dial span{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-weight:700;color:var(--g)}
+.needle{position:absolute;left:50%;top:50%;width:6px;height:82px;margin-left:-3px;margin-top:-82px;transform-origin:50% 100%;background:linear-gradient(var(--gold),#a8822f);border-radius:6px}
+.needle:before{content:"🕋";position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:24px}
+.hub{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--g)}
+.center{text-align:center}
+.kids{display:grid;grid-template-columns:1fr;gap:12px}
+.kid{border-radius:20px;padding:16px;border:0;color:#3a2b10}
+.kid:nth-child(4n+1){background:#fff1d6}.kid:nth-child(4n+2){background:#e3f4ec}.kid:nth-child(4n+3){background:#e8eefc}.kid:nth-child(4n){background:#fde7ea}
+.kid .top{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.kid .em{font-size:32px}
+.kid .quote{font-size:20px;white-space:pre-line;margin-top:6px}
+.star{border:0;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;margin-top:8px;cursor:pointer}
+.star.got{background:var(--gold);color:#fff}
+.stars{font-size:18px;text-align:center;margin-bottom:12px;font-weight:700;color:var(--gold)}
+.pillars ol{margin:0;padding-inline-start:22px;font-size:18px;line-height:2}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font:inherit;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .ic{font-size:22px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--g);font-weight:700}
+nav button.on .ic{filter:none;opacity:1}
+.page{display:none}.page.on{display:block}
+.footer{text-align:center;color:var(--mut);font-size:13px;margin:20px 0}
+.footer a{color:var(--g)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">صلاتي وأذكاري</h1>
+  <div class="dates" id="dates"></div>
+</header>
+
+<main>
+  <!-- الرئيسية -->
+  <section class="page on" id="p-home">
+    <div class="card next">
+      <div class="src">الصلاة الجاية</div>
+      <div class="name" id="nextName">…</div>
+      <div class="cd" id="nextCd">--:--:--</div>
+      <div class="loc" id="locLabel"></div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button class="btn ghost" id="locBtn">📍 حدّث موقعي</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>مواقيت الصلاة النهارده</h2>
+      <div class="times" id="times"></div>
+    </div>
+    <div class="card">
+      <h2>حديث اليوم</h2>
+      <div class="quote" id="hadith"></div>
+      <div class="src" id="hadithSrc"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-share="hadith">مشاركة</button></div>
+    </div>
+    <div class="card">
+      <h2>دعاء اليوم</h2>
+      <div class="quote" id="dua"></div>
+      <div class="src" id="duaSrc"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-share="dua">مشاركة</button></div>
+    </div>
+  </section>
+
+  <!-- الأذكار -->
+  <section class="page" id="p-adhkar">
+    <div class="seg"><button id="segM" class="on">☀️ أذكار الصباح</button><button id="segE">🌙 أذكار المساء</button></div>
+    <div class="prog"><i id="prog"></i></div>
+    <div id="adhkarList"></div>
+    <div class="center"><button class="btn ghost" id="resetAdhkar">ابدأ من الأول</button></div>
+  </section>
+
+  <!-- السبحة -->
+  <section class="page" id="p-tasbeeh">
+    <div class="card beads">
+      <select id="tsel"></select>
+      <button class="tap" id="tap"><span class="num" id="tnum">0</span><span id="tlabel"></span></button>
+      <div class="src">إجمالي النهارده: <b id="ttotal">0</b></div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="treset">تصفير</button></div>
+    </div>
+  </section>
+
+  <!-- القبلة -->
+  <section class="page" id="p-qibla">
+    <div class="card center">
+      <h2>اتجاه القبلة</h2>
+      <div class="compass"><div class="dial" id="dial"><span>N</span><div class="needle" id="needle"></div></div><div class="hub"></div></div>
+      <div class="quote" id="qdeg"></div>
+      <div class="src" id="qhint">حط الموبايل مفرود على سطح مستوي وبعيد عن المعادن</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="compassBtn">شغّل البوصلة</button></div>
+    </div>
+  </section>
+
+  <!-- الأطفال -->
+  <section class="page" id="p-kids">
+    <div class="stars" id="stars"></div>
+    <div class="kids" id="kidsList"></div>
+    <div class="card pillars" style="margin-top:14px"><h2>🕌 أركان الإسلام الخمسة</h2><ol id="pIslam"></ol></div>
+    <div class="card pillars"><h2>💚 أركان الإيمان الستة</h2><ol id="pIman"></ol></div>
+  </section>
+
+  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><a href="privacy.html">سياسة الخصوصية</a></div>
+</main>
+
+<nav>
+  <button data-p="home" class="on"><span class="ic">🕌</span>الرئيسية</button>
+  <button data-p="adhkar"><span class="ic">📿</span>الأذكار</button>
+  <button data-p="tasbeeh"><span class="ic">🔢</span>السبحة</button>
+  <button data-p="qibla"><span class="ic">🧭</span>القبلة</button>
+  <button data-p="kids"><span class="ic">⭐</span>للأطفال</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

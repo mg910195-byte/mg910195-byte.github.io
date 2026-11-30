@@ -1,0 +1,232 @@
+// ===== أدوات مساعدة =====
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const ar = s => String(s).replace(/\d/g, d => AR_DIGITS[d]);
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const dayOfYear = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); };
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+// ===== حساب مواقيت الصلاة (طريقة الهيئة المصرية العامة للمساحة) =====
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const fixA = a => { a = a - 360 * Math.floor(a / 360); return a < 0 ? a + 360 : a; };
+const fixH = h => { h = h - 24 * Math.floor(h / 24); return h < 0 ? h + 24 : h; };
+
+function julian(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPos(jd) {
+  const D = jd - 2451545.0;
+  const g = fixA(357.529 + 0.98560028 * D), q = fixA(280.459 + 0.98564736 * D);
+  const L = fixA(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)));
+  const e = 23.439 - 0.00000036 * D;
+  const RA = deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15;
+  return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - fixH(RA) };
+}
+function prayerTimes(date, lat, lng) {
+  const tz = -date.getTimezoneOffset() / 60;
+  const jDate = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+  const mid = t => fixH(12 - sunPos(jDate + t).eqt);
+  const angleTime = (angle, t, before) => {
+    const dec = sunPos(jDate + t).decl, noon = mid(t);
+    const T = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(rad(dec)) * Math.sin(rad(lat))) /
+      (Math.cos(rad(dec)) * Math.cos(rad(lat))))) / 15;
+    return noon + (before ? -T : T);
+  };
+  const asr = t => {
+    const dec = sunPos(jDate + t).decl;
+    const ang = -deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - dec))))));
+    return angleTime(ang, t);
+  };
+  const raw = {
+    fajr: angleTime(19.5, 5 / 24, true),
+    sunrise: angleTime(0.833, 6 / 24, true),
+    dhuhr: mid(12 / 24),
+    asr: asr(13 / 24),
+    maghrib: angleTime(0.833, 18 / 24),
+    isha: angleTime(17.5, 18 / 24)
+  };
+  const out = {};
+  for (const k in raw) {
+    const h = raw[k] + tz - lng / 15;
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
+    d.setTime(d.getTime() + Math.round(h * 60) * 60000);
+    out[k] = d;
+  }
+  return out;
+}
+
+// ===== الموقع =====
+const CAIRO = { lat: 30.0444, lng: 31.2357, label: "القاهرة (افتراضي)" };
+let loc = store.get("loc", null) || CAIRO;
+function askLocation(manual) {
+  if (!navigator.geolocation) return;
+  $("locLabel").textContent = "بنحدد موقعك…";
+  navigator.geolocation.getCurrentPosition(p => {
+    loc = { lat: p.coords.latitude, lng: p.coords.longitude, label: "📍 موقعك الحالي" };
+    store.set("loc", loc); renderHome(); renderQibla();
+  }, () => {
+    $("locLabel").textContent = loc.label + (manual ? " — مقدرناش نوصل لموقعك، اتأكد إن الـ GPS شغال" : "");
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
+}
+
+// ===== الرئيسية =====
+const NAMES = { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
+const fmt = d => d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+let today = null, lastDay = "";
+
+function renderDates() {
+  const now = new Date();
+  let hijri = "";
+  try { hijri = new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now); } catch (e) {}
+  const greg = now.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("dates").textContent = greg + (hijri ? " — " + hijri : "");
+}
+function renderHome() {
+  today = prayerTimes(new Date(), loc.lat, loc.lng);
+  $("locLabel").textContent = loc.label;
+  $("times").innerHTML = Object.keys(NAMES).map(k =>
+    `<div class="time" id="t-${k}"><span>${NAMES[k]}</span><b>${fmt(today[k])}</b></div>`).join("");
+  const h = HADITH[dayOfYear() % HADITH.length], d = DUA[dayOfYear() % DUA.length];
+  $("hadith").textContent = "قال رسول الله ﷺ: «" + h.t + "»"; $("hadithSrc").textContent = h.s;
+  $("dua").textContent = d.t; $("duaSrc").textContent = d.s;
+  renderDates(); tick();
+}
+function tick() {
+  if (todayKey() !== lastDay) { lastDay = todayKey(); if (today) { renderHome(); return; } }
+  if (!today) return;
+  const now = new Date();
+  const order = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+  let next = order.find(k => today[k] > now), at;
+  if (next) at = today[next];
+  else { next = "fajr"; const t = new Date(now); t.setDate(t.getDate() + 1); at = prayerTimes(t, loc.lat, loc.lng).fajr; }
+  const s = Math.max(0, Math.floor((at - now) / 1000));
+  const p = n => String(n).padStart(2, "0");
+  $("nextName").textContent = NAMES[next] + " — " + fmt(at);
+  $("nextCd").textContent = ar(p(Math.floor(s / 3600)) + ":" + p(Math.floor(s % 3600 / 60)) + ":" + p(s % 60));
+  document.querySelectorAll(".time").forEach(e => e.classList.toggle("on", e.id === "t-" + next));
+}
+
+// ===== المشاركة =====
+document.querySelectorAll("[data-share]").forEach(b => b.onclick = async () => {
+  const k = b.dataset.share;
+  const text = $(k).textContent + "\n(" + $(k + "Src").textContent + ")\n\n— من تطبيق صلاتي وأذكاري 🤍";
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); b.textContent = "اتنسخ ✓"; }
+  } catch (e) {}
+});
+
+// ===== الأذكار =====
+let mode = new Date().getHours() >= 12 ? "e" : "m";
+function adhkarFor(m) {
+  return ADHKAR.map((x, i) => ({ i, text: x.t || x[m], n: x.n, s: x.s })).filter(x => x.text);
+}
+function renderAdhkar() {
+  $("segM").classList.toggle("on", mode === "m"); $("segE").classList.toggle("on", mode === "e");
+  const key = "adh-" + mode + "-" + todayKey();
+  const done = store.get(key, {});
+  const list = adhkarFor(mode);
+  $("adhkarList").innerHTML = list.map(x => {
+    const left = Math.max(0, x.n - (done[x.i] || 0));
+    return `<div class="card dhikr ${left ? "" : "done"}" data-i="${x.i}" data-n="${x.n}">
+      <div class="quote">${x.text}</div>
+      <div class="foot"><span class="src">${x.s} — ${ar(x.n)} ${x.n > 10 ? "مرة" : x.n > 2 ? "مرات" : "مرة"}</span>
+      <span class="cnt">${left ? ar(left) : "✓"}</span></div></div>`;
+  }).join("");
+  const total = list.reduce((a, x) => a + x.n, 0), got = list.reduce((a, x) => a + Math.min(x.n, done[x.i] || 0), 0);
+  $("prog").style.width = (100 * got / total) + "%";
+  $("adhkarList").querySelectorAll(".dhikr").forEach(el => el.onclick = () => {
+    const i = el.dataset.i, n = +el.dataset.n, d = store.get(key, {});
+    if ((d[i] || 0) >= n) return;
+    d[i] = (d[i] || 0) + 1; store.set(key, d); vib(d[i] >= n ? 60 : 15);
+    renderAdhkar();
+  });
+}
+$("segM").onclick = () => { mode = "m"; renderAdhkar(); };
+$("segE").onclick = () => { mode = "e"; renderAdhkar(); };
+$("resetAdhkar").onclick = () => { store.set("adh-" + mode + "-" + todayKey(), {}); renderAdhkar(); window.scrollTo(0, 0); };
+
+// ===== السبحة =====
+let tIdx = store.get("tIdx", 0), tCount = 0;
+$("tsel").innerHTML = TASBEEH.map((t, i) => `<option value="${i}">${t}</option>`).join("");
+$("tsel").value = tIdx;
+function renderT() {
+  $("tnum").textContent = ar(tCount); $("tlabel").textContent = TASBEEH[tIdx];
+  $("ttotal").textContent = ar(store.get("tTotal-" + todayKey(), 0));
+}
+$("tsel").onchange = e => { tIdx = +e.target.value; store.set("tIdx", tIdx); tCount = 0; renderT(); };
+$("tap").onclick = () => {
+  tCount++; const k = "tTotal-" + todayKey(); store.set(k, store.get(k, 0) + 1);
+  vib(tCount % 33 === 0 ? 200 : 10); renderT();
+};
+$("treset").onclick = () => { tCount = 0; renderT(); };
+
+// ===== القبلة =====
+const KAABA = { lat: 21.4225, lng: 39.8262 };
+function qiblaBearing(lat, lng) {
+  const p1 = rad(lat), p2 = rad(KAABA.lat), dl = rad(KAABA.lng - lng);
+  return fixA(deg(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl))));
+}
+function renderQibla() {
+  const b = qiblaBearing(loc.lat, loc.lng);
+  $("needle").style.transform = `rotate(${b}deg)`;
+  $("qdeg").textContent = "القبلة على " + ar(Math.round(b)) + "° من الشمال — " + loc.label.replace("📍 ", "");
+}
+let compassOn = false;
+function onHeading(h) { $("dial").style.transform = `rotate(${-h}deg)`; }
+function onOrient(e) {
+  if (typeof e.webkitCompassHeading === "number") onHeading(e.webkitCompassHeading);
+  else if (e.absolute && e.alpha !== null) onHeading(360 - e.alpha);
+}
+$("compassBtn").onclick = async () => {
+  if (compassOn) return;
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) {
+      const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") throw 0;
+    }
+    if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onOrient);
+    else window.addEventListener("deviceorientation", onOrient);
+    compassOn = true; $("compassBtn").textContent = "البوصلة شغالة ✓";
+    $("qhint").textContent = "لف بالموبايل لحد ما الكعبة 🕋 تيجي فوق خالص";
+  } catch (e) { $("qhint").textContent = "الموبايل ده مش بيدعم البوصلة — استخدم الدرجة المكتوبة فوق"; }
+};
+
+// ===== الأطفال =====
+function renderKids() {
+  const got = store.get("stars", []);
+  $("stars").textContent = "⭐ نجومك: " + ar(got.length) + " من " + ar(KIDS.length);
+  $("kidsList").innerHTML = KIDS.map((k, i) => `<div class="kid">
+    <div class="top"><span class="em">${k.e}</span>${k.title}</div>
+    <div class="quote">${k.t}</div><div class="src">${k.s}</div>
+    <button class="star ${got.includes(i) ? "got" : ""}" data-i="${i}">${got.includes(i) ? "⭐ حفظته!" : "حفظته؟ دوس هنا"}</button></div>`).join("");
+  $("kidsList").querySelectorAll(".star").forEach(b => b.onclick = () => {
+    const s = store.get("stars", []), i = +b.dataset.i;
+    if (s.includes(i)) s.splice(s.indexOf(i), 1); else { s.push(i); vib(80); }
+    store.set("stars", s); renderKids();
+  });
+}
+$("pIslam").innerHTML = PILLARS.islam.map(x => `<li>${x}</li>`).join("");
+$("pIman").innerHTML = PILLARS.iman.map(x => `<li>${x}</li>`).join("");
+
+// ===== التنقل =====
+const titles = { home: "صلاتي وأذكاري", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال" };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  $("title").textContent = titles[b.dataset.p];
+  if (b.dataset.p === "adhkar") renderAdhkar();
+  window.scrollTo(0, 0);
+});
+
+// ===== التشغيل =====
+$("locBtn").onclick = () => askLocation(true);
+renderHome(); renderAdhkar(); renderT(); renderQibla(); renderKids();
+setInterval(tick, 1000);
+if (!store.get("askedLoc", false)) { store.set("askedLoc", true); askLocation(false); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
