@@ -173,13 +173,27 @@ function qiblaBearing(lat, lng) {
   const p1 = rad(lat), p2 = rad(KAABA.lat), dl = rad(KAABA.lng - lng);
   return fixA(deg(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl))));
 }
+let qBearing = 0, heading = null, rugAngle = null, wasOk = false;
 function renderQibla() {
-  const b = qiblaBearing(loc.lat, loc.lng);
-  $("needle").style.transform = `rotate(${b}deg)`;
-  $("qdeg").textContent = "القبلة على " + ar(Math.round(b)) + "° من الشمال — " + loc.label.replace("📍 ", "");
+  qBearing = qiblaBearing(loc.lat, loc.lng);
+  $("qdeg").textContent = "القبلة على " + ar(Math.round(qBearing)) + "° من الشمال — " + loc.label.replace("📍 ", "");
+  updateRug();
+}
+// السجادة بتلف مع الموبايل، والكعبة ثابتة فوق. لما السجادة تبص على الكعبة يبقى انت في اتجاه القبلة
+function updateRug() {
+  const target = heading === null ? -qBearing : heading - qBearing;
+  if (rugAngle === null) rugAngle = target;
+  else { let d = ((target - rugAngle) % 360 + 540) % 360 - 180; rugAngle += d; }
+  $("rug").style.transform = `rotate(${rugAngle}deg)`;
+  const off = Math.abs(((rugAngle % 360) + 540) % 360 - 180);
+  const ok = heading !== null && off <= 5;
+  $("compass").classList.toggle("ok", ok);
+  $("qok").textContent = ok ? "✓ انت كده في اتجاه القبلة" : "";
+  if (ok && !wasOk) vib([60, 60, 60]);
+  wasOk = ok;
 }
 let compassOn = false;
-function onHeading(h) { $("dial").style.transform = `rotate(${-h}deg)`; }
+function onHeading(h) { heading = h; updateRug(); }
 function onOrient(e) {
   if (typeof e.webkitCompassHeading === "number") onHeading(e.webkitCompassHeading);
   else if (e.absolute && e.alpha !== null) onHeading(360 - e.alpha);
@@ -193,7 +207,7 @@ $("compassBtn").onclick = async () => {
     if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onOrient);
     else window.addEventListener("deviceorientation", onOrient);
     compassOn = true; $("compassBtn").textContent = "البوصلة شغالة ✓";
-    $("qhint").textContent = "لف بالموبايل لحد ما الكعبة 🕋 تيجي فوق خالص";
+    $("qhint").textContent = "لف بنفسك والموبايل في إيدك لحد ما السجادة تبص على الكعبة 🕋";
   } catch (e) { $("qhint").textContent = "الموبايل ده مش بيدعم البوصلة — استخدم الدرجة المكتوبة فوق"; }
 };
 
