@@ -71,10 +71,28 @@ background:radial-gradient(circle at 35% 30%,#2a8b69,var(--g2));color:#fff;font:
 .stars{font-size:18px;text-align:center;margin-bottom:12px;font-weight:700;color:var(--gold)}
 .pillars ol{margin:0;padding-inline-start:22px;font-size:18px;line-height:2}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
-nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font:inherit;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button{flex:1;border:0;background:none;padding:8px 1px 10px;font:inherit;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button .ic{font-size:22px;filter:grayscale(1);opacity:.7}
 nav button.on{color:var(--g);font-weight:700}
 nav button.on .ic{filter:none;opacity:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--g);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.set:last-of-type{border-bottom:0}
+.sw{position:relative;width:50px;height:30px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#d9d3c3;border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--g)}
+.sw input:checked+span:before{transform:translateX(-20px)}
+.modal{position:fixed;inset:0;background:rgba(10,40,30,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:24px;padding:26px 20px;text-align:center;max-width:360px;width:100%}
+.modal .big{font-size:24px;font-weight:700;color:var(--g);margin:8px 0}
+.toast{position:fixed;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top));background:var(--g);color:#fff;border-radius:16px;padding:14px 16px;text-align:center;font-size:18px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(-150%);transition:transform .35s}
+.toast.on{transform:none}
+.note{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.7}
 .page{display:none}.page.on{display:block}
 .footer{text-align:center;color:var(--mut);font-size:13px;margin:20px 0}
 .footer a{color:var(--g)}
@@ -114,11 +132,24 @@ nav button.on .ic{filter:none;opacity:1}
       <div class="src" id="duaSrc"></div>
       <div class="row" style="margin-top:10px"><button class="btn ghost" data-share="dua">مشاركة</button></div>
     </div>
+    <div class="card">
+      <h2>🔔 التنبيهات</h2>
+      <label class="set"><span>🕌 الأذان في مواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
+      <label class="set"><span>💚 تذكير بالصلاة على النبي ﷺ كل نص ساعة</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" id="testAdhan">▶️ اسمع الأذان</button></div>
+      <div class="note">التنبيهات بتشتغل والتطبيق مفتوح. تنبيهات والتطبيق مقفول هتيجي في نسخة جوجل بلاي إن شاء الله.</div>
+    </div>
+  </section>
+
+  <!-- الأحاديث -->
+  <section class="page" id="p-hadith">
+    <div class="chips" id="hcats"></div>
+    <div id="hadithList"></div>
   </section>
 
   <!-- الأذكار -->
   <section class="page" id="p-adhkar">
-    <div class="seg"><button id="segM" class="on">☀️ أذكار الصباح</button><button id="segE">🌙 أذكار المساء</button></div>
+    <div class="seg"><button id="segM" class="on">☀️ الصباح</button><button id="segE">🌙 المساء</button><button id="segP">🤲 بعد الصلاة</button></div>
     <div class="prog"><i id="prog"></i></div>
     <div id="adhkarList"></div>
     <div class="center"><button class="btn ghost" id="resetAdhkar">ابدأ من الأول</button></div>
@@ -165,16 +196,29 @@ nav button.on .ic{filter:none;opacity:1}
     <div class="card pillars"><h2>💚 أركان الإيمان الستة</h2><ol id="pIman"></ol></div>
   </section>
 
-  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><a href="privacy.html">سياسة الخصوصية</a></div>
+  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><span style="font-size:11px">صوت الأذان: <a href="https://thewahyproject.com/2011/09/05/adhan-recordings/">The Wahy Project</a> — <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/">CC BY-NC-ND 3.0</a></span><br><a href="privacy.html">سياسة الخصوصية</a></div>
 </main>
 
 <nav>
   <button data-p="home" class="on"><span class="ic">🕌</span>الرئيسية</button>
   <button data-p="adhkar"><span class="ic">📿</span>الأذكار</button>
+  <button data-p="hadith"><span class="ic">📖</span>أحاديث</button>
   <button data-p="tasbeeh"><span class="ic">🔢</span>السبحة</button>
   <button data-p="qibla"><span class="ic">🧭</span>القبلة</button>
   <button data-p="kids"><span class="ic">⭐</span>للأطفال</button>
 </nav>
+
+<div class="modal" id="adhanModal"><div class="box">
+  <div style="font-size:44px">🕌</div>
+  <div class="src">حان الآن موعد</div>
+  <div class="big" id="adhanName">أذان الظهر</div>
+  <div class="row" style="justify-content:center;margin-top:16px">
+    <button class="btn" id="stopAdhan">⏹️ إيقاف الأذان</button>
+    <button class="btn ghost" id="toAfter">🤲 أذكار بعد الصلاة</button>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+<audio id="adhanAudio" src="adhan.mp3" preload="none"></audio>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

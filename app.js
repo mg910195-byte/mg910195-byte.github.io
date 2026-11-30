@@ -93,7 +93,7 @@ function renderHome() {
   $("times").innerHTML = Object.keys(NAMES).map(k =>
     `<div class="time" id="t-${k}"><span>${NAMES[k]}</span><b>${fmt(today[k])}</b></div>`).join("");
   const h = HADITH[dayOfYear() % HADITH.length], d = DUA[dayOfYear() % DUA.length];
-  $("hadith").textContent = "قال رسول الله ﷺ: «" + h.t + "»"; $("hadithSrc").textContent = h.s;
+  $("hadith").textContent = hadithText(h); $("hadithSrc").textContent = h.s;
   $("dua").textContent = d.t; $("duaSrc").textContent = d.s;
   renderDates(); tick();
 }
@@ -124,12 +124,18 @@ document.querySelectorAll("[data-share]").forEach(b => b.onclick = async () => {
 
 // ===== الأذكار =====
 let mode = new Date().getHours() >= 12 ? "e" : "m";
+function lastPrayer() {
+  if (!today) return "x"; const now = new Date();
+  return ["isha", "maghrib", "asr", "dhuhr", "fajr"].find(k => today[k] <= now) || "isha-y";
+}
+function adhKey() { return "adh-" + mode + "-" + todayKey() + (mode === "p" ? "-" + lastPrayer() : ""); }
 function adhkarFor(m) {
+  if (m === "p") return AFTER_PRAYER.map((x, i) => ({ i, text: x.t, n: x.n, s: x.s }));
   return ADHKAR.map((x, i) => ({ i, text: x.t || x[m], n: x.n, s: x.s })).filter(x => x.text);
 }
 function renderAdhkar() {
-  $("segM").classList.toggle("on", mode === "m"); $("segE").classList.toggle("on", mode === "e");
-  const key = "adh-" + mode + "-" + todayKey();
+  $("segM").classList.toggle("on", mode === "m"); $("segE").classList.toggle("on", mode === "e"); $("segP").classList.toggle("on", mode === "p");
+  const key = adhKey();
   const done = store.get(key, {});
   const list = adhkarFor(mode);
   $("adhkarList").innerHTML = list.map(x => {
@@ -150,7 +156,8 @@ function renderAdhkar() {
 }
 $("segM").onclick = () => { mode = "m"; renderAdhkar(); };
 $("segE").onclick = () => { mode = "e"; renderAdhkar(); };
-$("resetAdhkar").onclick = () => { store.set("adh-" + mode + "-" + todayKey(), {}); renderAdhkar(); window.scrollTo(0, 0); };
+$("segP").onclick = () => { mode = "p"; renderAdhkar(); };
+$("resetAdhkar").onclick = () => { store.set(adhKey(), {}); renderAdhkar(); window.scrollTo(0, 0); };
 
 // ===== السبحة =====
 let tIdx = store.get("tIdx", 0), tCount = 0;
@@ -229,7 +236,7 @@ $("pIslam").innerHTML = PILLARS.islam.map(x => `<li>${x}</li>`).join("");
 $("pIman").innerHTML = PILLARS.iman.map(x => `<li>${x}</li>`).join("");
 
 // ===== التنقل =====
-const titles = { home: "صلاتي وأذكاري", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال" };
+const titles = { home: "صلاتي وأذكاري", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
@@ -237,6 +244,75 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   if (b.dataset.p === "adhkar") renderAdhkar();
   window.scrollTo(0, 0);
 });
+
+
+// ===== الأحاديث =====
+let hCat = 0;
+function renderHadith() {
+  $("hcats").innerHTML = HADITH_CATS.map((c, i) => `<button class="${i === hCat ? "on" : ""}" data-c="${i}">${c}</button>`).join("");
+  $("hcats").querySelectorAll("button").forEach(b => b.onclick = () => { hCat = +b.dataset.c; renderHadith(); });
+  const list = HADITH.filter(h => hCat === 0 || h.c === hCat);
+  $("hadithList").innerHTML = list.map((h, i) => `<div class="card"><div class="quote">${hadithText(h)}</div>
+    <div class="foot" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+    <span class="src">${h.s} — ${HADITH_CATS[h.c]}</span><button class="btn ghost" data-h="${HADITH.indexOf(h)}">مشاركة</button></div></div>`).join("");
+  $("hadithList").querySelectorAll("[data-h]").forEach(b => b.onclick = async () => {
+    const h = HADITH[+b.dataset.h];
+    const text = hadithText(h) + "\n(" + h.s + ")\n\n— من تطبيق صلاتي وأذكاري 🤍";
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); b.textContent = "اتنسخ ✓"; } } catch (e) {}
+  });
+}
+renderHadith();
+
+// ===== التنبيهات: الأذان والصلاة على النبي =====
+const audio = $("adhanAudio");
+$("optAdhan").checked = store.get("optAdhan", true);
+$("optSalawat").checked = store.get("optSalawat", true);
+$("optAdhan").onchange = e => store.set("optAdhan", e.target.checked);
+$("optSalawat").onchange = e => store.set("optSalawat", e.target.checked);
+
+// الآيفون مش بيسمح بتشغيل صوت غير بعد ما المستخدم يلمس الشاشة مرة
+let unlocked = false;
+document.addEventListener("pointerdown", () => {
+  if (unlocked) return; unlocked = true;
+  try { audio.muted = true; const p = audio.play(); if (p) p.then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; }); } catch (e) {}
+}, { once: false });
+
+function playAdhan(k) {
+  try { const src = k === "fajr" ? "adhan-fajr.mp3" : "adhan.mp3"; if (!audio.src.endsWith(src)) audio.src = src; audio.muted = false; audio.currentTime = 0; const p = audio.play(); if (p) p.catch(() => {}); } catch (e) {}
+}
+function stopAdhan() { try { audio.pause(); audio.currentTime = 0; } catch (e) {} $("adhanModal").classList.remove("on"); }
+function showAdhan(k) {
+  $("adhanName").textContent = "أذان " + NAMES[k];
+  $("adhanModal").classList.add("on"); vib([400, 200, 400]); playAdhan(k);
+}
+$("stopAdhan").onclick = stopAdhan;
+$("toAfter").onclick = () => { stopAdhan(); mode = "p"; document.querySelector('nav button[data-p="adhkar"]').click(); };
+$("testAdhan").onclick = () => { $("adhanName").textContent = "تجربة صوت الأذان"; $("adhanModal").classList.add("on"); playAdhan(); };
+audio.addEventListener("ended", () => setTimeout(() => $("adhanModal").classList.remove("on"), 1500));
+
+function checkAdhan() {
+  if (!today || !$("optAdhan").checked) return;
+  const now = new Date(), fired = store.get("fired", {});
+  ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => {
+    const diff = now - today[k], id = todayKey() + "-" + k;
+    if (diff >= 0 && diff < 120000 && !fired[id]) {
+      fired[id] = 1; store.set("fired", Object.fromEntries(Object.entries(fired).slice(-20)));
+      showAdhan(k);
+    }
+  });
+}
+let toastTimer;
+function showToast(t) {
+  $("toast").textContent = t; $("toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("on"), 8000);
+}
+$("toast").onclick = () => $("toast").classList.remove("on");
+let lastSalawat = Date.now();
+function checkSalawat() {
+  if (!$("optSalawat").checked || document.hidden) return;
+  if (Date.now() - lastSalawat >= 30 * 60000) { lastSalawat = Date.now(); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
+}
+setInterval(() => { checkAdhan(); checkSalawat(); }, 5000);
 
 // ===== التشغيل =====
 $("locBtn").onclick = () => askLocation(true);
