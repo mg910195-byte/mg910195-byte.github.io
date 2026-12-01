@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sadaqajariya.salati",
+      "sha256_cert_fingerprints": [
+        "57:08:70:80:13:AF:84:35:2E:43:95:F9:BE:75:62:1A:D4:D5:1F:B9:6E:C9:D5:D9:36:6F:F4:B5:AF:72:00:15",
+        "2C:45:4C:93:24:05:2D:81:FB:FD:FF:AF:F2:0D:6A:8B:BD:C2:5D:C9:52:11:D9:3A:3A:0C:8A:08:03:CD:D6:C7"
+      ]
+    }
+  }
+]
