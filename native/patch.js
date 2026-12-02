@@ -1,0 +1,37 @@
+// يظبط مشروع أندرويد بعد "npx cap add android"
+const fs = require("fs"), path = require("path");
+const A = path.join(__dirname, "android");
+const VERSION_CODE = 2, VERSION_NAME = "1.1.0";
+
+// 1) الصلاحيات
+const mf = path.join(A, "app/src/main/AndroidManifest.xml");
+let m = fs.readFileSync(mf, "utf8");
+const perms = ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
+  "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.VIBRATE", "android.permission.WAKE_LOCK",
+  "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"];
+const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
+m = m.replace(/<\/manifest>\s*$/, add + "\n</manifest>\n");
+fs.writeFileSync(mf, m);
+
+// 2) رقم النسخة
+const bg = path.join(A, "app/build.gradle");
+let g = fs.readFileSync(bg, "utf8");
+g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);
+fs.writeFileSync(bg, g);
+
+// 3) Target SDK 36 على الأقل (شرط جوجل بلاي)
+const vg = path.join(A, "variables.gradle");
+let v = fs.readFileSync(vg, "utf8");
+v = v.replace(/(compileSdkVersion|targetSdkVersion)\s*=\s*(\d+)/g, (s, k, n) => `${k} = ${Math.max(+n, 36)}`);
+fs.writeFileSync(vg, v);
+
+// 4) الأيقونات
+const res = path.join(A, "app/src/main/res");
+const any = path.join(res, "mipmap-anydpi-v26");
+if (fs.existsSync(any)) fs.rmSync(any, { recursive: true });
+const src = path.join(__dirname, "res");
+for (const d of fs.readdirSync(src)) {
+  fs.mkdirSync(path.join(res, d), { recursive: true });
+  for (const f of fs.readdirSync(path.join(src, d))) fs.copyFileSync(path.join(src, d, f), path.join(res, d, f));
+}
+console.log("patched:", { VERSION_CODE, VERSION_NAME, sdk: v.match(/targetSdkVersion\s*=\s*\d+/)[0] });

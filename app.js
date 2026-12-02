@@ -5,9 +5,11 @@ const LINKS = {
   app: "https://mg910195-byte.github.io/"
 };
 const SIGN = "\n\n📱 من تطبيق «صلاتي وأذكاري»\n🤍 تابع صفحة «صدقة جارية» على فيسبوك:\n" + LINKS.facebook;
+const NATIVE = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? Capacitor.Plugins : null;
 async function shareText(body, btn) {
   const text = body + SIGN;
   try {
+    if (NATIVE && NATIVE.Share) { await NATIVE.Share.share({ text, dialogTitle: "مشاركة" }); return; }
     if (navigator.share) await navigator.share({ text });
     else { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "اتنسخ ✓"; }
   } catch (e) {}
@@ -84,7 +86,7 @@ function askLocation(manual) {
   $("locLabel").textContent = "بنحدد موقعك…";
   navigator.geolocation.getCurrentPosition(p => {
     loc = { lat: p.coords.latitude, lng: p.coords.longitude, label: "📍 موقعك الحالي" };
-    store.set("loc", loc); renderHome(); renderQibla();
+    store.set("loc", loc); renderHome(); renderQibla(); if (typeof scheduleNative === "function") scheduleNative();
   }, () => {
     $("locLabel").textContent = loc.label + (manual ? " — مقدرناش نوصل لموقعك، اتأكد إن الـ GPS شغال" : "");
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
@@ -288,6 +290,7 @@ $("optSalawat").checked = store.get("optSalawat", true);
 let goMode = "p";
 // إشعار على الموبايل (بيظهر حتى لو التطبيق في الخلفية)
 async function notify(title, body, tag) {
+  if (NATIVE) return;
   try {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
@@ -295,17 +298,82 @@ async function notify(title, body, tag) {
     if (reg) reg.showNotification(title, opt); else new Notification(title, opt);
   } catch (e) {}
 }
-function renderNotifBtn() {
+async function renderNotifBtn() {
   const b = $("notifBtn"); if (!b) return;
+  if (NATIVE && NATIVE.LocalNotifications) {
+    try {
+      const p = await NATIVE.LocalNotifications.checkPermissions();
+      let exact = "granted";
+      if (NATIVE.LocalNotifications.checkExactNotificationSetting) exact = (await NATIVE.LocalNotifications.checkExactNotificationSetting()).exact_alarm;
+      b.style.display = (p.display === "granted" && exact === "granted") ? "none" : "";
+      b.textContent = p.display !== "granted" ? "🔔 شغّل الإشعارات" : "⏰ اسمح بالمواعيد الدقيقة عشان الإشعار ييجي في وقته";
+    } catch (e) {}
+    return;
+  }
   const p = ("Notification" in window) ? Notification.permission : "unsupported";
   b.style.display = p === "granted" ? "none" : "";
   b.textContent = p === "denied" ? "⚠️ الإشعارات مقفولة من إعدادات الموبايل" : "🔔 شغّل الإشعارات";
 }
 $("notifBtn").onclick = async () => {
+  if (NATIVE && NATIVE.LocalNotifications) {
+    const LN = NATIVE.LocalNotifications;
+    try {
+      const p = await LN.requestPermissions();
+      if (p.display === "granted" && LN.checkExactNotificationSetting) {
+        const e = await LN.checkExactNotificationSetting();
+        if (e.exact_alarm !== "granted") await LN.changeExactNotificationSetting();
+      }
+    } catch (e) {}
+    await scheduleNative(); renderNotifBtn(); return;
+  }
   try { if ("Notification" in window) await Notification.requestPermission(); } catch (e) {}
   renderNotifBtn();
   notify("صلاتي وأذكاري 🤍", "الإشعارات اشتغلت ✓ هنفكرك بكل صلاة وبالصلاة على النبي ﷺ كل ساعة", "test");
 };
+
+// ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
+const DAYS_AHEAD = 14;
+let scheduling = false;
+async function scheduleNative() {
+  if (!NATIVE || !NATIVE.LocalNotifications || scheduling) return;
+  const LN = NATIVE.LocalNotifications; scheduling = true;
+  try {
+    if ((await LN.checkPermissions()).display !== "granted") return;
+    try {
+      await LN.createChannel({ id: "prayers", name: "مواعيد الصلاة", importance: 5, vibration: true, visibility: 1 });
+      await LN.createChannel({ id: "reminders", name: "الأذكار والصلاة على النبي ﷺ", importance: 4, vibration: true, visibility: 1 });
+    } catch (e) {}
+    const pend = await LN.getPending();
+    if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    const list = [], now = new Date(), order = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+    for (let d = 0; d < DAYS_AHEAD; d++) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12);
+      const t = prayerTimes(day, loc.lat, loc.lng);
+      if ($("optAdhan").checked) order.forEach((k, i) => {
+        if (t[k] > now) list.push({ id: 1000 + d * 10 + i, title: "🕌 حان الآن موعد صلاة " + NAMES[k],
+          body: "قوموا إلى صلاتكم يرحمكم الله 🤍", channelId: "prayers", schedule: { at: t[k], allowWhileIdle: true } });
+      });
+      if ($("optAdhkar").checked) {
+        const am = new Date(+t.fajr + 20 * 60000), pm = new Date(+t.asr + 20 * 60000);
+        if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
+        if (pm > now) list.push({ id: 3001 + d * 2, title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍", channelId: "reminders", schedule: { at: pm, allowWhileIdle: true } });
+      }
+    }
+    if ($("optSalawat").checked) list.push({ id: 9000, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
+      channelId: "reminders", schedule: { on: { minute: 0 }, allowWhileIdle: true } });
+    if (list.length) await LN.schedule({ notifications: list });
+  } catch (e) { console.log("schedule error", e); }
+  finally { scheduling = false; }
+}
+if (NATIVE) {
+  $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل أسبوعين عشان المواعيد تتجدد.";
+  ["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).addEventListener("change", scheduleNative));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
+  setTimeout(async () => {
+    try { const LN = NATIVE.LocalNotifications; if ((await LN.checkPermissions()).display !== "granted") await LN.requestPermissions(); } catch (e) {}
+    scheduleNative(); renderNotifBtn();
+  }, 1500);
+}
 renderNotifBtn();
 function showAlert(icon, sub, title, btn, m) {
   notify(icon + " " + sub + " " + title, title === "أذكار الصباح" || title === "أذكار المساء" ? "افتح التطبيق واقرأ " + title : "قوموا إلى صلاتكم", "alert-" + title);
@@ -354,4 +422,4 @@ $("locBtn").onclick = () => askLocation(true);
 renderHome(); renderAdhkar(); renderT(); renderQibla(); renderKids();
 setInterval(tick, 1000);
 if (!store.get("askedLoc", false)) { store.set("askedLoc", true); askLocation(false); }
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
