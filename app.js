@@ -1,3 +1,18 @@
+// ===== روابط الصفحة =====
+const LINKS = {
+  facebook: "https://www.facebook.com/share/1KKdiRTH3G/",
+  instagram: "https://www.instagram.com/sadaq_ahjariyahofficial/",
+  app: "https://mg910195-byte.github.io/"
+};
+const SIGN = "\n\n📱 من تطبيق «صلاتي وأذكاري»\n🤍 تابع صفحة «صدقة جارية» على فيسبوك:\n" + LINKS.facebook;
+async function shareText(body, btn) {
+  const text = body + SIGN;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); if (btn) btn.textContent = "اتنسخ ✓"; }
+  } catch (e) {}
+}
+
 // ===== أدوات مساعدة =====
 const $ = id => document.getElementById(id);
 const store = {
@@ -115,11 +130,7 @@ function tick() {
 // ===== المشاركة =====
 document.querySelectorAll("[data-share]").forEach(b => b.onclick = async () => {
   const k = b.dataset.share;
-  const text = $(k).textContent + "\n(" + $(k + "Src").textContent + ")\n\n— من تطبيق صلاتي وأذكاري 🤍";
-  try {
-    if (navigator.share) await navigator.share({ text });
-    else { await navigator.clipboard.writeText(text); b.textContent = "اتنسخ ✓"; }
-  } catch (e) {}
+  shareText($(k).textContent + "\n(" + $(k + "Src").textContent + ")", b);
 });
 
 // ===== الأذكار =====
@@ -143,10 +154,16 @@ function renderAdhkar() {
     return `<div class="card dhikr ${left ? "" : "done"}" data-i="${x.i}" data-n="${x.n}">
       <div class="quote">${x.text}</div>
       <div class="foot"><span class="src">${x.s} — ${ar(x.n)} ${x.n > 10 ? "مرة" : x.n > 2 ? "مرات" : "مرة"}</span>
-      <span class="cnt">${left ? ar(left) : "✓"}</span></div></div>`;
+      <span class="row" style="align-items:center;flex-wrap:nowrap;flex:0 0 auto"><button class="shr" data-s="${x.i}" aria-label="مشاركة">↗ مشاركة</button>
+      <span class="cnt">${left ? ar(left) : "✓"}</span></span></div></div>`;
   }).join("");
   const total = list.reduce((a, x) => a + x.n, 0), got = list.reduce((a, x) => a + Math.min(x.n, done[x.i] || 0), 0);
   $("prog").style.width = (100 * got / total) + "%";
+  $("adhkarList").querySelectorAll(".shr").forEach(b => b.onclick = ev => {
+    ev.stopPropagation();
+    const x = list.find(y => y.i === +b.dataset.s);
+    shareText(x.text + "\n(" + x.s + ")", b);
+  });
   $("adhkarList").querySelectorAll(".dhikr").forEach(el => el.onclick = () => {
     const i = el.dataset.i, n = +el.dataset.n, d = store.get(key, {});
     if ((d[i] || 0) >= n) return;
@@ -257,8 +274,7 @@ function renderHadith() {
     <span class="src">${h.s} — ${HADITH_CATS[h.c]}</span><button class="btn ghost" data-h="${HADITH.indexOf(h)}">مشاركة</button></div></div>`).join("");
   $("hadithList").querySelectorAll("[data-h]").forEach(b => b.onclick = async () => {
     const h = HADITH[+b.dataset.h];
-    const text = hadithText(h) + "\n(" + h.s + ")\n\n— من تطبيق صلاتي وأذكاري 🤍";
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); b.textContent = "اتنسخ ✓"; } } catch (e) {}
+    shareText(hadithText(h) + "\n(" + h.s + ")", b);
   });
 }
 renderHadith();
@@ -306,6 +322,10 @@ function checkSalawat() {
   if (Date.now() - lastSalawat >= 30 * 60000) { lastSalawat = Date.now(); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
 }
 setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
+
+// ===== تابعنا =====
+$("fbBtn").href = LINKS.facebook; $("igBtn").href = LINKS.instagram;
+$("shareApp").onclick = () => shareText("🤍 حمّل تطبيق «صلاتي وأذكاري»: مواقيت الصلاة، الأذكار، الأحاديث، السبحة والقبلة — مجاني وبدون إعلانات\n" + LINKS.app, $("shareApp"));
 
 // ===== التشغيل =====
 $("locBtn").onclick = () => askLocation(true);

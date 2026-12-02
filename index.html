@@ -96,6 +96,11 @@ nav button.on .ic{filter:none;opacity:1}
 .page{display:none}.page.on{display:block}
 .footer{text-align:center;color:var(--mut);font-size:13px;margin:20px 0}
 .footer a{color:var(--g)}
+.shr{border:0;background:#f1ede1;color:var(--g);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.follow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.follow a{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:#fff;border-radius:12px;padding:11px 8px;font-size:15px;font-weight:700}
+.follow .fb{background:#1877f2}.follow .ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}
+.credit{font-family:"Segoe UI",Tahoma,sans-serif;letter-spacing:.5px;color:var(--g);font-weight:700;margin-top:10px;direction:ltr}
 </style>
 </head>
 <body>
@@ -138,6 +143,15 @@ nav button.on .ic{filter:none;opacity:1}
       <label class="set"><span>☀️🌙 تذكير بأذكار الصباح والمساء</span><span class="sw"><input type="checkbox" id="optAdhkar"><span></span></span></label>
       <label class="set"><span>💚 تذكير بالصلاة على النبي ﷺ كل نص ساعة</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
       <div class="note">التنبيهات بتشتغل والتطبيق مفتوح. تنبيهات والتطبيق مقفول هتيجي في نسخة جوجل بلاي إن شاء الله.</div>
+    </div>
+    <div class="card">
+      <h2>🤍 تابع صفحة «صدقة جارية»</h2>
+      <div class="note" style="margin:0 0 10px">أحاديث صحيحة وأدعية وأذكار كل يوم</div>
+      <div class="follow">
+        <a class="fb" id="fbBtn" href="#" target="_blank" rel="noopener">فيسبوك</a>
+        <a class="ig" id="igBtn" href="#" target="_blank" rel="noopener">إنستجرام</a>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="shareApp">📤 شارك التطبيق مع حبايبك</button></div>
     </div>
   </section>
 
@@ -196,7 +210,9 @@ nav button.on .ic{filter:none;opacity:1}
     <div class="card pillars"><h2>💚 أركان الإيمان الستة</h2><ol id="pIman"></ol></div>
   </section>
 
-  <div class="footer">صدقة جارية — لا تنسونا من صالح دعائكم 🤍<br><a href="privacy.html">سياسة الخصوصية</a></div>
+  <div class="footer">صدقة جارية 🤍<br>ادعوا لمن قام على هذا العمل ولوالديه بالرحمة والمغفرة
+    <div class="credit">Directed by Mostafa Gamal</div>
+    <a href="privacy.html">سياسة الخصوصية</a></div>
 </main>
 
 <nav>
