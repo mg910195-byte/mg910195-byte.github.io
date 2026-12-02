@@ -51,7 +51,7 @@ jobs:
           jarsigner -verify "$OUT" | tail -1
           cp "$OUT" dist/salati-1.1.0.aab
           rm -f upload.keystore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: salati-android
           path: dist/*.aab
