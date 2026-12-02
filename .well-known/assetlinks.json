@@ -9,5 +9,15 @@
         "2C:45:4C:93:24:05:2D:81:FB:FD:FF:AF:F2:0D:6A:8B:BD:C2:5D:C9:52:11:D9:3A:3A:0C:8A:08:03:CD:D6:C7"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sadaqajariya.rabicandy",
+      "sha256_cert_fingerprints": [
+        "58:5A:7D:95:C3:A2:98:B8:2F:9F:56:D5:0D:6D:94:3D:77:DA:DA:52:52:A7:B1:D2:1A:3E:36:BF:8D:E3:78:07"
+      ]
+    }
   }
 ]
