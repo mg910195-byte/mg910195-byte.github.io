@@ -332,7 +332,8 @@ $("notifBtn").onclick = async () => {
 };
 
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
-const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 30;
+const SALAWAT_FROM = 8, SALAWAT_TO = 22; // تذكير الصلاة على النبي من ٨ الصبح لـ ١٠ بالليل بس
 let scheduling = false;
 async function scheduleNative() {
   if (!NATIVE || !NATIVE.LocalNotifications || scheduling) return;
@@ -360,14 +361,14 @@ async function scheduleNative() {
         if (pm > now) list.push({ id: 3001 + d * 2, title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍", channelId: "reminders", schedule: { at: pm, allowWhileIdle: true } });
       }
     }
-    if ($("optSalawat").checked) list.push({ id: 9000, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
-      channelId: "salawat", sound: "salawat.wav", schedule: { on: { minute: 0 }, allowWhileIdle: true } });
+    if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
+      channelId: "salawat", sound: "salawat.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.log("schedule error", e); }
   finally { scheduling = false; }
 }
 if (NATIVE) {
-  $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل أسبوعين عشان المواعيد تتجدد.";
+  $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل شهر عشان المواعيد تتجدد.";
   ["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).addEventListener("change", scheduleNative));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
   setTimeout(async () => {
@@ -410,6 +411,7 @@ $("toast").onclick = () => $("toast").classList.remove("on");
 let lastSalawat = Date.now();
 function checkSalawat() {
   if (!$("optSalawat").checked) return;
+  const hr = new Date().getHours(); if (hr < SALAWAT_FROM || hr > SALAWAT_TO) return;
   if (Date.now() - lastSalawat >= 60 * 60000) { lastSalawat = Date.now(); notify("💚 صلِّ على النبي ﷺ", "اللهم صلِّ وسلم على سيدنا محمد ﷺ", "salawat"); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
 }
 setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
