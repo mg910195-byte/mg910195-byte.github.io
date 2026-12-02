@@ -286,7 +286,29 @@ $("optSalawat").checked = store.get("optSalawat", true);
 ["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 
 let goMode = "p";
+// إشعار على الموبايل (بيظهر حتى لو التطبيق في الخلفية)
+async function notify(title, body, tag) {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    const opt = { body, tag, icon: "icon-192.png", badge: "icon-192.png", lang: "ar", dir: "rtl", vibrate: [200, 100, 200] };
+    if (reg) reg.showNotification(title, opt); else new Notification(title, opt);
+  } catch (e) {}
+}
+function renderNotifBtn() {
+  const b = $("notifBtn"); if (!b) return;
+  const p = ("Notification" in window) ? Notification.permission : "unsupported";
+  b.style.display = p === "granted" ? "none" : "";
+  b.textContent = p === "denied" ? "⚠️ الإشعارات مقفولة من إعدادات الموبايل" : "🔔 شغّل الإشعارات";
+}
+$("notifBtn").onclick = async () => {
+  try { if ("Notification" in window) await Notification.requestPermission(); } catch (e) {}
+  renderNotifBtn();
+  notify("صلاتي وأذكاري 🤍", "الإشعارات اشتغلت ✓ هنفكرك بكل صلاة وبالصلاة على النبي ﷺ كل ساعة", "test");
+};
+renderNotifBtn();
 function showAlert(icon, sub, title, btn, m) {
+  notify(icon + " " + sub + " " + title, title === "أذكار الصباح" || title === "أذكار المساء" ? "افتح التطبيق واقرأ " + title : "قوموا إلى صلاتكم", "alert-" + title);
   $("mIcon").textContent = icon; $("mSub").textContent = sub; $("adhanName").textContent = title;
   $("mGo").textContent = btn; goMode = m;
   $("adhanModal").classList.add("on"); vib([300, 150, 300]);
@@ -318,8 +340,8 @@ function showToast(t) {
 $("toast").onclick = () => $("toast").classList.remove("on");
 let lastSalawat = Date.now();
 function checkSalawat() {
-  if (!$("optSalawat").checked || document.hidden) return;
-  if (Date.now() - lastSalawat >= 30 * 60000) { lastSalawat = Date.now(); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
+  if (!$("optSalawat").checked) return;
+  if (Date.now() - lastSalawat >= 60 * 60000) { lastSalawat = Date.now(); notify("💚 صلِّ على النبي ﷺ", "اللهم صلِّ وسلم على سيدنا محمد ﷺ", "salawat"); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
 }
 setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
 
