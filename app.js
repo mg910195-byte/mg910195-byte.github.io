@@ -205,16 +205,18 @@ function renderQibla() {
   $("qdeg").textContent = "القبلة على " + ar(Math.round(qBearing)) + "° من الشمال — " + loc.label.replace("📍 ", "");
   updateRug();
 }
-// السجادة بتلف مع الموبايل، والكعبة ثابتة فوق. لما السجادة تبص على الكعبة يبقى انت في اتجاه القبلة
+// السجادة بتشاور على القبلة الحقيقية، والكعبة فوق هي قدام الموبايل.
+// لف ناحية ما السجادة مايلة لحد ما تبص على الكعبة، ساعتها تبقى في اتجاه القبلة
 function updateRug() {
-  const target = heading === null ? -qBearing : heading - qBearing;
+  const target = heading === null ? qBearing : qBearing - heading;
   if (rugAngle === null) rugAngle = target;
   else { let d = ((target - rugAngle) % 360 + 540) % 360 - 180; rugAngle += d; }
   $("rug").style.transform = `rotate(${rugAngle}deg)`;
   const off = Math.abs(((rugAngle % 360) + 540) % 360 - 180);
   const ok = heading !== null && off <= 5;
   $("compass").classList.toggle("ok", ok);
-  $("qok").textContent = ok ? "✓ انت كده في اتجاه القبلة" : "";
+  const turn = heading === null ? 0 : ((qBearing - heading) % 360 + 540) % 360 - 180;
+  $("qok").textContent = ok ? "✓ انت كده في اتجاه القبلة" : heading === null ? "" : (turn > 0 ? "↻ لف يمين " : "↺ لف شمال ") + ar(Math.round(Math.abs(turn))) + "°";
   if (ok && !wasOk) vib([60, 60, 60]);
   wasOk = ok;
 }
@@ -233,7 +235,7 @@ $("compassBtn").onclick = async () => {
     if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onOrient);
     else window.addEventListener("deviceorientation", onOrient);
     compassOn = true; $("compassBtn").textContent = "البوصلة شغالة ✓";
-    $("qhint").textContent = "لف بنفسك والموبايل في إيدك لحد ما السجادة تبص على الكعبة 🕋";
+    $("qhint").textContent = "لف بنفسك والموبايل في إيدك ناحية ما السجادة مايلة، لحد ما تبص على الكعبة 🕋";
   } catch (e) { $("qhint").textContent = "الموبايل ده مش بيدعم البوصلة — استخدم الدرجة المكتوبة فوق"; }
 };
 
@@ -360,6 +362,12 @@ async function scheduleNative() {
         if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
         if (pm > now) list.push({ id: 3001 + d * 2, title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍", channelId: "reminders", schedule: { at: pm, allowWhileIdle: true } });
       }
+    }
+    // تذكير قبل ما المواعيد تخلص: لو حد مفتحش التطبيق شهر، نفكّره يفتحه عشان تتجدد
+    if ($("optAdhan").checked || $("optAdhkar").checked) {
+      const renew = new Date(now.getFullYear(), now.getMonth(), now.getDate() + DAYS_AHEAD - 3, 20, 0);
+      list.push({ id: 8000, title: "📅 افتح صلاتي وأذكاري", body: "افتح التطبيق مرة عشان مواعيد الصلاة تتجدد للشهر الجاي 🤍",
+        channelId: "reminders", schedule: { at: renew, allowWhileIdle: true } });
     }
     if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
       channelId: "salawat", sound: "salawat.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
