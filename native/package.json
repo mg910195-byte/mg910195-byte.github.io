@@ -1,12 +1,12 @@
 {
   "name": "salati-native",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/cli": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/local-notifications": "latest",
-    "@capacitor/share": "latest"
+    "@capacitor/android": "9.0.0",
+    "@capacitor/cli": "9.0.0",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/share": "9.0.2"
   }
 }
