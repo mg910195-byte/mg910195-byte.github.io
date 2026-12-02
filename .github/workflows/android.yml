@@ -45,9 +45,15 @@ jobs:
             cp "$OUT" dist/salati-1.1.0-UNSIGNED.aab
             exit 0
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > upload.keystore
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.keystore \
-            -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS"
+          for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -z "${!v}" ]; then echo "::error::Missing secret $v"; fi; done
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > upload.keystore || echo "::error::KEYSTORE_BASE64 is not valid base64"
+          echo "::notice::keystore bytes: $(wc -c < upload.keystore)"
+          if ! keytool -list -keystore upload.keystore -storepass "$KEYSTORE_PASSWORD" > /tmp/kt.log 2>&1; then
+            sed 's/^/::error::keytool: /' /tmp/kt.log | head -5; exit 1; fi
+          grep -i "PrivateKeyEntry" /tmp/kt.log | sed 's/^/::notice::alias in keystore: /' | cut -c1-80
+          if ! jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.keystore \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS" > /tmp/js.log 2>&1; then
+            sed 's/^/::error::jarsigner: /' /tmp/js.log | head -8; exit 1; fi
           jarsigner -verify "$OUT" | tail -1
           cp "$OUT" dist/salati-1.1.0.aab
           rm -f upload.keystore
