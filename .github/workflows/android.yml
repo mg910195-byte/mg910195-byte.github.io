@@ -42,7 +42,7 @@ jobs:
           mkdir -p dist
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::No signing secrets yet - uploading UNSIGNED bundle (not for Play)"
-            cp "$OUT" dist/salati-1.2.0-UNSIGNED.aab
+            cp "$OUT" dist/salati-1.2.1-UNSIGNED.aab
             exit 0
           fi
           for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -z "${!v}" ]; then echo "::error::Missing secret $v"; fi; done
@@ -57,7 +57,7 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS" > /tmp/js.log 2>&1; then
             sed 's/^/::error::jarsigner: /' /tmp/js.log | head -8; exit 1; fi
           jarsigner -verify "$OUT" | tail -1
-          cp "$OUT" dist/salati-1.2.0.aab
+          cp "$OUT" dist/salati-1.2.1.aab
           rm -f upload.keystore
       - uses: actions/upload-artifact@v5
         with:
