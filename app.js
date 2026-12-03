@@ -2,6 +2,7 @@
 const LINKS = {
   facebook: "https://www.facebook.com/share/1KKdiRTH3G/",
   instagram: "https://www.instagram.com/sadaq_ahjariyahofficial/",
+  tiktok: "https://www.tiktok.com/@sadaq.jariyah1",
   app: "https://mg910195-byte.github.io/"
 };
 const SIGN = "\n\n📱 من تطبيق «صلاتي وأذكاري»\n🤍 تابع صفحة «صدقة جارية» على فيسبوك:\n" + LINKS.facebook;
@@ -425,7 +426,7 @@ function checkSalawat() {
 setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
 
 // ===== تابعنا =====
-$("fbBtn").href = LINKS.facebook; $("igBtn").href = LINKS.instagram;
+$("fbBtn").href = LINKS.facebook; $("igBtn").href = LINKS.instagram; $("ttBtn").href = LINKS.tiktok;
 $("shareApp").onclick = () => shareText("🤍 حمّل تطبيق «صلاتي وأذكاري»: مواقيت الصلاة، الأذكار، الأحاديث، السبحة والقبلة — مجاني وبدون إعلانات\n" + LINKS.app, $("shareApp"));
 
 // ===== التشغيل =====
