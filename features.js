@@ -5,7 +5,7 @@ const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 
 
 // ---------- صفحات من غير زرار في القايمة ----------
 function goPage(p, title) {
-  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.p === "more"));
   document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
   $("title").textContent = title; window.scrollTo(0, 0);
 }
@@ -44,14 +44,14 @@ function renderTracker() {
   const now = new Date();
   $("trkPrayers").innerHTML = PRAYERS5.map(k => {
     const due = today && today[k] <= now;
-    return `<button class="pchk ${t[k] ? "on" : ""} ${due && !t[k] ? "due" : ""}" data-k="${k}"><span>${t[k] ? "✓" : ""}</span>${NAMES[k]}</button>`;
+    return `<button class="pchk ${t[k] ? "on" : ""} ${due && !t[k] ? "due" : ""}" data-k="${k}"><span>${t[k] ? '<svg class="i" style="width:20px;height:20px;stroke-width:2.6"><use href="#i-check"/></svg>' : ""}</span>${NAMES[k]}</button>`;
   }).join("");
   $("trkGoals").innerHTML = GOALS.map(g => `<button class="gchk ${t[g.k] ? "on" : ""}" data-k="${g.k}">${t[g.k] ? "✅" : "⬜"} ${g.t}</button>`).join("");
   const all = PRAYERS5.length + GOALS.length, got = [...PRAYERS5, ...GOALS.map(g => g.k)].filter(k => t[k]).length;
   $("trkBar").style.width = (100 * got / all) + "%";
-  $("trkCount").textContent = ar(got) + " من " + ar(all);
+  $("trkCount").textContent = ar(got) + " من " + ar(all) + " هدف";
   const s = streak();
-  $("trkStreak").textContent = s ? "🔥 " + ar(s) + (s > 10 ? " يوم" : s > 2 ? " أيام" : " يوم") + " متواصل صليت فيهم الخمس صلوات" : "صلّي الخمس صلوات النهارده وابدأ سلسلتك 🔥";
+  $("trkStreak").textContent = s ? "🔥 " + ar(s) + (s > 10 ? " يوم" : s > 2 ? " أيام" : " يوم") + " متواصلة" : "ابدأ سلسلتك النهارده 🔥";
   const wk = [];
   for (let i = 6; i >= 0; i--) {
     const d = addDays(now, -i), x = trk(d), c = PRAYERS5.filter(k => x[k]).length;
@@ -70,7 +70,7 @@ function renderKhatma() {
   const kh = store.get("khatma", null), box = $("khatma");
   if (!box) return;
   if (!kh) {
-    box.innerHTML = `<h2>📅 خطة ختم القرآن</h2><div class="note" style="margin:0 0 10px">اختار هتختم في قد إيه، وإحنا نقسّملك الورد كل يوم</div>
+    box.innerHTML = `<h2><svg class="i"><use href="#i-cal"/></svg>خطة ختم القرآن</h2><div class="note" style="margin:0 0 10px">اختار هتختم في قد إيه، وإحنا نقسّملك الورد كل يوم</div>
       <div class="khopts">${[7, 15, 30, 60].map(d => `<button class="btn ghost" data-d="${d}">${ar(d)} يوم<small>${ar(Math.ceil(604 / d))} صفحة يوميًا</small></button>`).join("")}</div>`;
     box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
       store.set("khatma", { days: +b.dataset.d, daily: Math.ceil(604 / +b.dataset.d), pos: 1, start: dayKey(new Date()), last: "", count: store.get("khCount", 0) });
@@ -81,14 +81,12 @@ function renderKhatma() {
   const from = kh.pos, to = Math.min(604, kh.pos + kh.daily - 1), doneToday = kh.last === dayKey(new Date());
   const [sy, ly] = kh.start.split("-").map(Number), st = new Date(sy, ly - 1, +kh.start.split("-")[2]);
   const dayN = Math.floor((new Date() - st) / 864e5) + 1, expected = Math.min(604, (dayN - (doneToday ? 0 : 1)) * kh.daily + 1);
-  const behind = !doneToday && kh.pos < expected - kh.daily;
-  box.innerHTML = `<h2>📅 ختمة في ${ar(kh.days)} يوم</h2>
-    <div class="prog"><i style="width:${100 * (kh.pos - 1) / 604}%"></i></div>
-    <div class="src">قريت ${ar(kh.pos - 1)} من ٦٠٤ صفحة${kh.count ? " • ختمت " + ar(kh.count) + " مرة 🤍" : ""}</div>
-    ${doneToday ? `<div class="khdone">✅ خلّصت ورد النهارده.. ربنا يتقبل</div>` :
-      `<div class="khtoday">ورد النهارده: من صفحة <b>${ar(from)}</b> لـ <b>${ar(to)}</b>${behind ? `<div class="note">⏳ إنت متأخر شوية عن الخطة، كمّل وربنا يعينك</div>` : ""}</div>
-      <div class="row"><button class="btn" id="khRead" style="flex:1">📖 اقرأ الورد</button><button class="btn ghost" id="khDone">✓ خلّصته</button></div>`}
-    <div class="row" style="justify-content:center;margin-top:8px"><button class="linkbtn" id="khReset">غيّر الخطة</button></div>`;
+  const behind = !doneToday && kh.pos < expected - kh.daily, pct = Math.round(100 * (kh.pos - 1) / 604);
+  box.innerHTML = `<div class="kh"><div class="pr" style="--p:${pct}"><div>${ar(pct)}٪<small>من الختمة</small></div></div>
+    <div class="t">${doneToday ? `<b>خلّصت ورد النهارده</b><p>ربنا يتقبل 🤍 • ختمة في ${ar(kh.days)} يوم${kh.count ? " • ختمت " + ar(kh.count) + " مرة" : ""}</p>`
+      : `<b>ورد النهارده</b><p>من صفحة ${ar(from)} لـ ${ar(to)} • ختمة في ${ar(kh.days)} يوم${behind ? " • متأخر شوية" : ""}</p>
+      <div class="row"><button class="btn" id="khRead">اقرأ الورد</button><button class="btn ghost" id="khDone">خلّصته</button></div>`}</div></div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button class="linkbtn" id="khReset">غيّر الخطة</button></div>`;
   if ($("khRead")) $("khRead").onclick = () => window.openQuranPage && openQuranPage(from);
   if ($("khDone")) $("khDone").onclick = () => {
     kh.pos = to + 1; kh.last = dayKey(new Date());
@@ -172,6 +170,26 @@ $("friKahf").onclick = openKahf;
 $("toolZakat").onclick = () => { goPage("zakat", "حاسبة الزكاة"); initZakat(); };
 $("toolRamadan").onclick = () => { goPage("ramadan", "إمساكية رمضان"); renderRamadan(); };
 $("ramOpen").onclick = () => $("toolRamadan").click();
+$("tileWird").onclick = () => { document.querySelector('nav button[data-p="quran"]').click(); const kh = store.get("khatma", null); if (kh) setTimeout(() => openQuranPage(kh.pos), 200); };
+$("tileQibla").onclick = () => goPage("qibla", "القبلة");
+$("trkToggle").onclick = () => { const c = $("trkCard"); c.classList.toggle("open"); $("trkToggle").textContent = c.classList.contains("open") ? "إخفاء" : "عرض الكل"; };
+$("setBtn").onclick = () => { goPage("settings", "الإعدادات"); renderTheme(); };
+const GO_TITLES = { hadith: "أحاديث نبوية", qibla: "القبلة", kids: "ركن الأطفال", zakat: "حاسبة الزكاة", ramadan: "إمساكية رمضان", settings: "الإعدادات" };
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  const p = b.dataset.go; goPage(p, GO_TITLES[p]);
+  if (p === "zakat") initZakat(); if (p === "ramadan") renderRamadan(); if (p === "settings") renderTheme();
+});
+// ---------- الوضع الليلي ----------
+const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+function applyTheme() {
+  const t = store.get("theme", "auto"), dark = t === "dark" || (t === "auto" && mq && mq.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#15110d" : "#f7f0e3";
+}
+function renderTheme() { const t = store.get("theme", "auto"); document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("on", b.dataset.themeSet === t)); }
+document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { store.set("theme", b.dataset.themeSet); applyTheme(); renderTheme(); });
+if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
+applyTheme();
 renderTracker(); renderKhatma(); renderSpecial();
 setInterval(() => {
   if (inRamadan()) { const c = ramadanCountdown(); $("ramLabel").textContent = c.label; $("ramCd").textContent = c.txt; if ($("rCd")) { $("rCdL").textContent = c.label; $("rCd").textContent = c.txt; } }

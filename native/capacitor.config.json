@@ -2,8 +2,8 @@
   "appId": "com.sadaqajariya.salati",
   "appName": "صلاتي وأذكاري",
   "webDir": "www",
-  "android": { "backgroundColor": "#fbfaf6" },
+  "android": { "backgroundColor": "#f7f0e3" },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#14614a" }
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#5a3620" }
   }
 }

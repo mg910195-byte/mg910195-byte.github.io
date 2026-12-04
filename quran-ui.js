@@ -28,10 +28,13 @@
   function renderIndex() {
     const last = store.get("qPage", 0);
     $("qResume").style.display = last > 1 ? "" : "none";
-    $("qResume").textContent = "📖 كمّل من صفحة " + ar(last);
+    $("qResume").textContent = "كمّل القراءة من صفحة " + ar(last);
     $("qTabS").classList.toggle("on", tab === "s"); $("qTabJ").classList.toggle("on", tab === "j");
+    const norm = x => x.replace(/[\u064B-\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+    const qs = norm(($("qSearch") && $("qSearch").value) || "");
+    $("qSearch").style.display = tab === "s" ? "" : "none";
     if (tab === "s") {
-      $("qList").innerHTML = Q.suras.map((s, i) => `<button class="qrow" data-p="${suraPage(i + 1)}" data-s="${i + 1}">
+      $("qList").innerHTML = Q.suras.map((s, i) => (qs && !norm(s.name).includes(qs) && String(i + 1) !== qs) ? "" : `<button class="qrow" data-p="${suraPage(i + 1)}" data-s="${i + 1}">
         <span class="qn">${ar(i + 1)}</span><span class="qt"><b>سورة ${s.name}</b><small>${s.type === "Meccan" ? "مكية" : "مدنية"} • ${ar(s.ayas)} آية</small></span>
         <span class="qp">${ar(suraPage(i + 1))}</span></button>`).join("");
     } else {
@@ -73,7 +76,7 @@
     $("qPage").innerHTML = html;
     $("qPage").querySelectorAll(".aya").forEach(el => el.onclick = () => openSheet(+el.dataset.s, +el.dataset.a));
     $("qPage").scrollTop = 0;
-    $("qPlaySura").textContent = (playing === s0 && !audio.paused ? "⏸ " : "▶️ ") + "استمع لسورة " + Q.suras[s0 - 1].name;
+    $("qPlaySura").textContent = (playing === s0 && !audio.paused ? "❚❚ إيقاف سورة " : "▶ استمع لسورة ") + Q.suras[s0 - 1].name;
     $("qPlaySura").dataset.s = s0; dlLabel(s0);
     store.set("qPage", page);
   }
@@ -86,7 +89,7 @@
   let blobUrl = null;
   async function cached(s) { try { return await (await caches.open(AC)).match(url(s)); } catch (e) { return null; } }
   async function download(s) {
-    const b = $("qDl"); b.disabled = true; b.textContent = "⏳ جاري التحميل…";
+    const b = $("qDl"); b.disabled = true; b.textContent = "جاري التحميل…";
     try {
       const r = await fetch(url(s)); if (!r.ok) throw 0;
       await (await caches.open(AC)).put(url(s), r);
@@ -94,7 +97,7 @@
     } catch (e) { showToast("التحميل محتاج نت، جرّب تاني"); }
     b.disabled = false; dlLabel(s);
   }
-  async function dlLabel(s) { const b = $("qDl"); b.dataset.s = s; b.textContent = (await cached(s)) ? "✓ متحملة" : "⬇️ حمّل"; }
+  async function dlLabel(s) { const b = $("qDl"); b.dataset.s = s; b.textContent = (await cached(s)) ? "✓ متحملة" : "↓ تحميل"; }
   async function playSura(s) {
     playing = s;
     const c = await cached(s);
@@ -113,12 +116,12 @@
     if (!playing) { bar.classList.remove("on"); return; }
     bar.classList.add("on");
     $("qBarT").textContent = "سورة " + Q.suras[playing - 1].name + " — " + rec().name;
-    $("qBarP").textContent = audio.paused ? "▶️" : "⏸";
+    $("qBarP").textContent = audio.paused ? "▶" : "❚❚";
     if ($("qReader").classList.contains("on")) renderPage();
   }
   audio.addEventListener("play", updateBar);
   audio.addEventListener("pause", updateBar);
-  audio.addEventListener("waiting", () => { $("qBarP").textContent = "⏳"; });
+  audio.addEventListener("waiting", () => { $("qBarP").textContent = "…"; });
   audio.addEventListener("playing", updateBar);
   audio.addEventListener("ended", () => {
     if (playing < 114) { const n = playing + 1; playSura(n); if ($("qReader").classList.contains("on")) { page = suraPage(n); renderPage(); } }
@@ -158,6 +161,7 @@
   function init() {
     $("qTabS").onclick = () => { tab = "s"; renderIndex(); };
     $("qTabJ").onclick = () => { tab = "j"; renderIndex(); };
+    $("qSearch").oninput = renderIndex;
     $("qResume").onclick = () => openPage(store.get("qPage", 1));
     $("qClose").onclick = () => { stopRepeat(); $("qReader").classList.remove("on"); document.body.style.overflow = ""; renderIndex(); };
     $("qNext").onclick = () => go(1);

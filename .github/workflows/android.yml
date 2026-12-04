@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "quran.js", "reciters.js"]
+    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "quran.js", "reciters.js", "style.css"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,7 +20,7 @@ jobs:
           run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
           run npm install --no-audit --no-fund
           mkdir -p www
-          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../quran.js ../reciters.js ../AmiriQuran.ttf ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png www/
+          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../quran.js ../reciters.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png www/
           run npx cap add android
           run node patch.js
           run npx cap sync android
@@ -42,7 +42,7 @@ jobs:
           mkdir -p dist
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::No signing secrets yet - uploading UNSIGNED bundle (not for Play)"
-            cp "$OUT" dist/salati-1.4.0-UNSIGNED.aab
+            cp "$OUT" dist/salati-1.5.0-UNSIGNED.aab
             exit 0
           fi
           for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -z "${!v}" ]; then echo "::error::Missing secret $v"; fi; done
@@ -57,7 +57,7 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS" > /tmp/js.log 2>&1; then
             sed 's/^/::error::jarsigner: /' /tmp/js.log | head -8; exit 1; fi
           jarsigner -verify "$OUT" | tail -1
-          cp "$OUT" dist/salati-1.4.0.aab
+          cp "$OUT" dist/salati-1.5.0.aab
           rm -f upload.keystore
       - uses: actions/upload-artifact@v5
         with:

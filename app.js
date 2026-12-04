@@ -107,7 +107,7 @@ function renderDates() {
 }
 function renderHome() {
   today = prayerTimes(new Date(), loc.lat, loc.lng);
-  $("locLabel").textContent = loc.label;
+  $("locLabel").textContent = loc.label; if ($("locLabel2")) $("locLabel2").textContent = loc.label;
   $("times").innerHTML = Object.keys(NAMES).map(k =>
     `<div class="time" id="t-${k}"><span>${NAMES[k]}</span><b>${fmt(today[k])}</b></div>`).join("");
   const h = HADITH[dayOfYear() % HADITH.length], d = DUA[dayOfYear() % DUA.length];
@@ -125,7 +125,7 @@ function tick() {
   else { next = "fajr"; const t = new Date(now); t.setDate(t.getDate() + 1); at = prayerTimes(t, loc.lat, loc.lng).fajr; }
   const s = Math.max(0, Math.floor((at - now) / 1000));
   const p = n => String(n).padStart(2, "0");
-  $("nextName").textContent = NAMES[next] + " — " + fmt(at);
+  $("nextName").textContent = "صلاة " + NAMES[next]; $("nextAt").textContent = " • " + fmt(at);
   $("nextCd").textContent = ar(p(Math.floor(s / 3600)) + ":" + p(Math.floor(s % 3600 / 60)) + ":" + p(s % 60));
   document.querySelectorAll(".time").forEach(e => e.classList.toggle("on", e.id === "t-" + next));
 }
@@ -258,7 +258,7 @@ $("pIslam").innerHTML = PILLARS.islam.map(x => `<li>${x}</li>`).join("");
 $("pIman").innerHTML = PILLARS.iman.map(x => `<li>${x}</li>`).join("");
 
 // ===== التنقل =====
-const titles = { home: "صلاتي وأذكاري", quran: "القرآن الكريم", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
+const titles = { more: "المزيد", settings: "الإعدادات", home: "صلاتي وأذكاري", quran: "القرآن الكريم", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
@@ -311,13 +311,13 @@ async function renderNotifBtn() {
       let exact = "granted";
       if (NATIVE.LocalNotifications.checkExactNotificationSetting) exact = (await NATIVE.LocalNotifications.checkExactNotificationSetting()).exact_alarm;
       b.style.display = (p.display === "granted" && exact === "granted") ? "none" : "";
-      b.textContent = p.display !== "granted" ? "🔔 شغّل الإشعارات" : "⏰ اسمح بالمواعيد الدقيقة عشان الإشعار ييجي في وقته";
+      b.textContent = p.display !== "granted" ? "شغّل الإشعارات" : "اسمح بالمواعيد الدقيقة عشان الإشعار ييجي في وقته";
     } catch (e) {}
     return;
   }
   const p = ("Notification" in window) ? Notification.permission : "unsupported";
   b.style.display = p === "granted" ? "none" : "";
-  b.textContent = p === "denied" ? "⚠️ الإشعارات مقفولة من إعدادات الموبايل" : "🔔 شغّل الإشعارات";
+  b.textContent = p === "denied" ? "الإشعارات مقفولة من إعدادات الموبايل" : "شغّل الإشعارات";
 }
 $("notifBtn").onclick = async () => {
   if (NATIVE && NATIVE.LocalNotifications) {
@@ -439,6 +439,7 @@ $("shareApp").onclick = () => shareText("🤍 حمّل تطبيق «صلاتي �
 
 // ===== التشغيل =====
 $("locBtn").onclick = () => askLocation(true);
+$("locBtn2").onclick = () => askLocation(true);
 renderHome(); renderAdhkar(); renderT(); renderQibla(); renderKids();
 setInterval(tick, 1000);
 if (!store.get("askedLoc", false)) { store.set("askedLoc", true); askLocation(false); }
