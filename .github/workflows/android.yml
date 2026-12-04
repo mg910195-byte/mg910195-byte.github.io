@@ -1,10 +1,10 @@
 name: Build Android (صلاتي وأذكاري)
-# v1.5.3
+# v1.5.4
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "quran.js", "reciters.js", "style.css"]
+    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "chat.js", "quran.js", "reciters.js", "style.css"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
           run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
           run npm install --no-audit --no-fund
           mkdir -p www
-          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../quran.js ../reciters.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png www/
+          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../quran.js ../reciters.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png www/
           run npx cap add android
           run node patch.js
           run npx cap sync android
