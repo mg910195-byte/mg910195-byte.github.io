@@ -18,7 +18,8 @@ jobs:
           set -e
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q git+https://github.com/myshell-ai/OpenVoice.git 2>&1 | tail -5
+          git clone -q --depth 1 https://github.com/myshell-ai/OpenVoice.git /tmp/OpenVoice
+          pip install -q librosa soundfile pydub unidecode inflect eng_to_ipa pypinyin jieba cn2an langid
           mkdir -p /tmp/ov/converter
           B=https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter
           curl -fsSL -o /tmp/ov/converter/config.json $B/config.json
@@ -26,6 +27,7 @@ jobs:
       - name: Convert
         run: |
           set -o pipefail
+          export PYTHONPATH=/tmp/OpenVoice
           if ! python tts/convert.py 2>&1 | tee /tmp/log; then tail -n 12 /tmp/log | sed 's/^/::error::/'; exit 1; fi
       - name: Polish
         run: |
