@@ -181,15 +181,25 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
 });
 // ---------- الوضع الليلي ----------
 const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+// تلقائي = فاتح من الفجر للمغرب، وليلي من المغرب للفجر (حسب مواقيت موقعك)
+function isNight() {
+  try {
+    const now = new Date(), t = prayerTimes(now, loc.lat, loc.lng);
+    const m = d => d.getHours() * 60 + d.getMinutes();
+    store.set("dayWin", [m(t.fajr), m(t.maghrib)]);
+    return now < t.fajr || now >= t.maghrib;
+  } catch (e) { const h = new Date().getHours(); return h < 6 || h >= 18; }
+}
 function applyTheme() {
-  const t = store.get("theme", "auto"), dark = t === "dark" || (t === "auto" && mq && mq.matches);
+  const t = store.get("theme", "auto"), dark = t === "dark" || (t === "auto" && isNight());
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#15110d" : "#f7f0e3";
 }
 function renderTheme() { const t = store.get("theme", "auto"); document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("on", b.dataset.themeSet === t)); }
 document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { store.set("theme", b.dataset.themeSet); applyTheme(); renderTheme(); });
-if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme);
 applyTheme();
+setInterval(applyTheme, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applyTheme(); });
 renderTracker(); renderKhatma(); renderSpecial();
 setInterval(() => {
   if (inRamadan()) { const c = ramadanCountdown(); $("ramLabel").textContent = c.label; $("ramCd").textContent = c.txt; if ($("rCd")) { $("rCdL").textContent = c.label; $("rCd").textContent = c.txt; } }

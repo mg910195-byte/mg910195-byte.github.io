@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
-<script>(function(){try{var t=JSON.parse(localStorage.getItem("theme")||'"auto"');var d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();</script>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("theme")||'"auto"');var w=JSON.parse(localStorage.getItem("dayWin")||"[360,1080]"),n=new Date(),m=n.getHours()*60+n.getMinutes();var d=t==="dark"||(t==="auto"&&(m<w[0]||m>=w[1]));document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -122,6 +122,7 @@
     <div class="card">
       <h2><svg class="i"><use href="#i-sun"/></svg>الشكل</h2>
       <div class="seg" style="margin:0"><button data-theme-set="auto">تلقائي</button><button data-theme-set="light">فاتح</button><button data-theme-set="dark">ليلي</button></div>
+      <div class="note">«تلقائي»: فاتح من الفجر للمغرب، وليلي من المغرب للفجر.</div>
     </div>
     <div class="card">
       <h2><svg class="i"><use href="#i-pin"/></svg>الموقع</h2>
