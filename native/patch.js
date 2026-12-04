@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 9, VERSION_NAME = "1.5.0";
+const VERSION_CODE = 10, VERSION_NAME = "1.5.1";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -28,6 +28,8 @@ fs.writeFileSync(mf, m);
 // 2) رقم النسخة
 const bg = path.join(A, "app/build.gradle");
 let g = fs.readFileSync(bg, "utf8");
+// مكتبة التحديث من جوه التطبيق (Google Play In-App Updates)
+if (!g.includes("com.google.android.play:app-update")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:app-update:2.1.0'");
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);
 fs.writeFileSync(bg, g);
 
