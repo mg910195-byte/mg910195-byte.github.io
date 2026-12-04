@@ -346,7 +346,8 @@ async function scheduleNative() {
     try {
       await LN.createChannel({ id: "prayers", name: "مواعيد الصلاة", importance: 5, vibration: true, visibility: 1 });
       await LN.createChannel({ id: "reminders", name: "الأذكار والصلاة على النبي ﷺ", importance: 4, vibration: true, visibility: 1 });
-      await LN.createChannel({ id: "salawat", name: "الصلاة على النبي ﷺ", importance: 4, vibration: true, visibility: 1, sound: "salawat.wav" });
+      try { await LN.deleteChannel({ id: "salawat" }); } catch (e) {}
+      await LN.createChannel({ id: "salawat_voice", name: "الصلاة على النبي ﷺ", importance: 4, vibration: true, visibility: 1, sound: "salawat_voice.wav" });
     } catch (e) {}
     const pend = await LN.getPending();
     if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
@@ -371,7 +372,7 @@ async function scheduleNative() {
         channelId: "reminders", schedule: { at: renew, allowWhileIdle: true } });
     }
     if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
-      channelId: "salawat", sound: "salawat.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
+      channelId: "salawat_voice", sound: "salawat_voice.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.log("schedule error", e); }
   finally { scheduling = false; }

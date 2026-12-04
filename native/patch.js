@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 5, VERSION_NAME = "1.2.2";
+const VERSION_CODE = 6, VERSION_NAME = "1.2.3";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
