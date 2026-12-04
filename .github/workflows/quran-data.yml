@@ -29,6 +29,9 @@ jobs:
           while read srv; do for f in 001.mp3 114.mp3; do
             echo "$srv$f -> $(curl -s -o /dev/null -I -A 'Mozilla/5.0' -w '%{http_code} %{content_type} acao=%header{access-control-allow-origin}' "$srv$f")" >> audio-check.txt
           done; done < /tmp/servers
+          for d in Alafasy_128kbps MaherAlMuaiqly128kbps Alafasy_64kbps; do
+            echo "everyayah $d -> $(curl -s -o /dev/null -I -A 'Mozilla/5.0' -w '%{http_code} %{content_type} acao=%header{access-control-allow-origin}' "https://everyayah.com/data/$d/002255.mp3")" >> audio-check.txt
+          done
           cat audio-check.txt
       - name: Commit
         run: |
