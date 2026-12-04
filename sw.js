@@ -1,7 +1,7 @@
-const CACHE = "salaty-v11";
+const CACHE = "salaty-v12";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./manifest.json", "./privacy.html",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png",
-  "./quran-ui.js", "./features.js", "./quran.js", "./reciters.js", "./AmiriQuran.ttf", "./style.css", "./Vazirmatn.woff2"];
+  "./quran-ui.js", "./features.js", "./chat.js", "./quran.js", "./reciters.js", "./AmiriQuran.ttf", "./style.css", "./Vazirmatn.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith("quran-audio")).map(k => caches.delete(k)))));

@@ -277,3 +277,23 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 .imsak th:first-child{border-radius:0 10px 0 0}.imsak th:last-child{border-radius:10px 0 0 0}
 .imsak td{padding:8px 2px;border-bottom:1px solid var(--line)}
 .imsak tr.on td{background:color-mix(in srgb,var(--gold) 18%,var(--card));font-weight:700}
+
+/* المساعد */
+.hbtns{display:flex;gap:8px}
+.askcard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;width:100%;text-align:right;font:inherit;color:var(--ink);cursor:pointer}
+.askcard span{grid-row:1/3;width:46px;height:46px;border-radius:15px;background:var(--g);color:var(--onP);display:flex;align-items:center;justify-content:center}
+.askcard b{font-size:16px;color:var(--g)}[data-theme="dark"] .askcard b{color:var(--goldl)}
+.askcard small{font-size:12.5px;color:var(--mut);line-height:1.7}
+#chatLog{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:92%;border-radius:20px;padding:12px 14px;font-size:14.5px;line-height:1.9;white-space:pre-line}
+.msg.me{align-self:flex-start;background:var(--g);color:var(--onP);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:0 2px 8px var(--shadow)}
+.msg .mi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.msg .mi .quote{font-size:18.5px;white-space:pre-line}
+.msg .mh{font-weight:800;color:var(--g);font-size:13.5px}[data-theme="dark"] .msg .mh{color:var(--goldl)}
+.msg .mf{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.msg .ma{margin-top:10px}.msg .ma .btn{font-size:13.5px;padding:8px 12px}
+.msg .mc{flex-wrap:wrap;margin:10px 0 0;padding:0;white-space:normal}
+.chatbar{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:8px 0;z-index:5}
+.chatbar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 14px;font:inherit;font-size:15px}
+.chatbar input:focus{outline:2px solid var(--gold);outline-offset:-1px}
