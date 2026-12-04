@@ -1,0 +1,38 @@
+name: Convert adhan lines to Mostafa's voice (OpenVoice V2)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/voice-convert.yml", "tts/convert.py"]
+permissions:
+  contents: write
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.10" }
+      - name: Install
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q git+https://github.com/myshell-ai/OpenVoice.git 2>&1 | tail -5
+          mkdir -p /tmp/ov/converter
+          B=https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter
+          curl -fsSL -o /tmp/ov/converter/config.json $B/config.json
+          curl -fsSL -o /tmp/ov/converter/checkpoint.pth $B/checkpoint.pth
+      - name: Convert
+        run: python tts/convert.py
+      - name: Polish
+        run: |
+          for k in fajr dhuhr asr maghrib isha; do
+            ffmpeg -hide_banner -loglevel error -y -i tts/conv/$k.wav -ac 1 -ar 48000 -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=85,afftdn=nr=12:nf=-42,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.3:g=2,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2,apad=pad_dur=0.3,aecho=0.9:0.6:25|45:0.08|0.05,loudnorm=I=-12:TP=-1:LRA=5,alimiter=limit=0.9,afade=t=in:d=0.03,areverse,afade=t=in:d=0.3,areverse" -ar 44100 -sample_fmt s16 tts/conv/voice_$k.wav
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add tts/conv
+          git diff --cached --quiet || git commit -m "Adhan lines converted to Mostafa's voice"
+          git pull --rebase -q && git push
