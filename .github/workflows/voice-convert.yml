@@ -24,7 +24,9 @@ jobs:
           curl -fsSL -o /tmp/ov/converter/config.json $B/config.json
           curl -fsSL -o /tmp/ov/converter/checkpoint.pth $B/checkpoint.pth
       - name: Convert
-        run: python tts/convert.py
+        run: |
+          set -o pipefail
+          if ! python tts/convert.py 2>&1 | tee /tmp/log; then tail -n 12 /tmp/log | sed 's/^/::error::/'; exit 1; fi
       - name: Polish
         run: |
           for k in fajr dhuhr asr maghrib isha; do
