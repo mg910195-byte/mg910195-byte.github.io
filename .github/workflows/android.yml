@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -64,3 +66,18 @@ jobs:
         with:
           name: salati-android
           path: dist/*.aab
+      - name: Release notes
+        if: env.PLAY_JSON != ''
+        run: |
+          mkdir -p whatsnew
+          echo "المصحف كامل بالصوت، متابعة الصلوات، الختمة، الويدجت، حاسبة الزكاة، وتصميم جديد" > whatsnew/whatsnew-ar
+      - name: Upload to Google Play (Closed testing - Alpha)
+        if: env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.sadaqajariya.salati
+          releaseFiles: dist/salati-1.5.3.aab
+          track: alpha
+          status: completed
+          whatsNewDirectory: whatsnew
