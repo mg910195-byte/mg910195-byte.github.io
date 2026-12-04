@@ -19,7 +19,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           git clone -q --depth 1 https://github.com/myshell-ai/OpenVoice.git /tmp/OpenVoice
-          pip install -q librosa soundfile pydub unidecode inflect eng_to_ipa pypinyin jieba cn2an langid
+          pip install -q wavmark librosa soundfile pydub unidecode inflect eng_to_ipa pypinyin jieba cn2an langid
           mkdir -p /tmp/ov/converter
           B=https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter
           curl -fsSL -o /tmp/ov/converter/config.json $B/config.json

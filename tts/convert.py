@@ -2,7 +2,7 @@
 import glob, os
 from openvoice.api import ToneColorConverter
 ck = "/tmp/ov/converter"
-tc = ToneColorConverter(f"{ck}/config.json", device="cpu", enable_watermark=False)
+tc = ToneColorConverter(f"{ck}/config.json", device="cpu")
 tc.load_ckpt(f"{ck}/checkpoint.pth")
 refs = sorted(glob.glob("tts/ref/*.wav"))
 tgt = tc.extract_se(refs)
