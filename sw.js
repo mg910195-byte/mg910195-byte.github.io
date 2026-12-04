@@ -1,13 +1,15 @@
-const CACHE = "salaty-v8";
+const CACHE = "salaty-v9";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./manifest.json", "./privacy.html",
-  "./icon-192.png", "./icon-512.png", "./maskable-512.png"];
+  "./icon-192.png", "./icon-512.png", "./maskable-512.png",
+  "./quran-ui.js", "./quran.js", "./reciters.js", "./AmiriQuran.ttf"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith("quran-audio")).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return; // التلاوات بتتحمل لوحدها
   e.respondWith(fetch(e.request).then(r => {
     if (r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r;
   }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));

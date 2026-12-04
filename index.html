@@ -69,6 +69,42 @@ background:radial-gradient(circle at 35% 30%,#2a8b69,var(--g2));color:#fff;font:
 .star{border:0;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;margin-top:8px;cursor:pointer}
 .star.got{background:var(--gold);color:#fff}
 .stars{font-size:18px;text-align:center;margin-bottom:12px;font-weight:700;color:var(--gold)}
+@font-face{font-family:"QuranFont";src:url("AmiriQuran.ttf") format("truetype");font-display:swap}
+.qtop{display:flex;gap:8px;margin-bottom:12px}
+.qtop .seg{flex:1;margin:0}
+#qResume{width:100%;margin-bottom:12px}
+.qrow{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font:inherit;color:var(--ink);text-align:right;cursor:pointer}
+.qrow .qn{width:38px;height:38px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#f6efdc;color:#9a6b34;border-radius:50%;font-weight:700;font-size:15px}
+.qrow .qt{flex:1;display:flex;flex-direction:column}
+.qrow .qt b{font-size:17px;color:var(--g)}
+.qrow .qt small{font-size:13px;color:var(--mut)}
+.qrow .qp{font-size:13px;color:var(--mut)}
+#qReader{position:fixed;inset:0;z-index:20;background:#fdf8ec;display:none;flex-direction:column}
+#qReader.on{display:flex}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;font-size:14px}
+.qhead button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:15px}
+.qtools{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid #eadfc4;background:#fbf3df}
+.qtools select{flex:1;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid #e2d3ad;background:#fff}
+.qtools button{border:1px solid #e2d3ad;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px;color:var(--g)}
+#qPage{flex:1;overflow-y:auto;padding:14px 16px 20px;margin:10px;border:2px solid #d8b871;border-radius:14px;background:#fffdf6;box-shadow:inset 0 0 0 4px #fbf3df,inset 0 0 0 5px #e7cf98}
+.qtext{font-family:"QuranFont","Amiri",serif;line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;color:#2a2018}
+.aya.now{background:rgba(201,162,74,.18);border-radius:6px}
+.anum{font-family:"QuranFont","Amiri",serif;color:#9a6b34;white-space:nowrap}
+.sura-head{margin:6px 0 8px;text-align:center;border:2px solid #c9a24a;border-radius:30px;padding:6px;background:linear-gradient(90deg,#f6ecd2,#fff8e6,#f6ecd2);font-family:"QuranFont","Amiri",serif;font-size:22px;color:#6b4422;font-weight:700}
+.basmala{text-align:center;font-family:"QuranFont","Amiri",serif;font-size:24px;color:#6b4422;margin-bottom:6px}
+.qfoot{display:flex;align-items:center;justify-content:space-between;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:#fbf3df;border-top:1px solid #eadfc4}
+.qfoot button{border:0;background:var(--g);color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:15px}
+.qfoot .pg{font-weight:700;color:#9a6b34;font-size:17px}
+.qplay{display:flex;gap:8px;margin:0 10px}
+#qDl{border:1px solid #c9a24a;background:#fff;color:#9a6b34;border-radius:12px;padding:9px 12px;font:inherit;font-size:15px;font-weight:700;white-space:nowrap}
+#qPlaySura{flex:1;border:0;background:#c9a24a;color:#fff;border-radius:12px;padding:9px;font:inherit;font-size:16px;font-weight:700}
+#qBar{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:25;background:var(--g2);color:#fff;border-radius:14px;padding:8px 10px 10px;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#qBar.on{display:flex}
+#qReader.on~#qBar{display:none}
+#qBar .t{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qBar button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:38px;height:34px;font-size:16px}
+#qBar .bf{position:absolute;left:10px;right:10px;bottom:4px;height:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+#qBar .bf i{display:block;height:100%;width:0;background:var(--goldl)}
 .pillars ol{margin:0;padding-inline-start:22px;font-size:18px;line-height:2}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
 nav button{flex:1;border:0;background:none;padding:8px 1px 10px;font:inherit;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -157,6 +193,14 @@ nav button.on .ic{filter:none;opacity:1}
     </div>
   </section>
 
+  <!-- القرآن -->
+  <section class="page" id="p-quran">
+    <button class="btn" id="qResume" style="display:none"></button>
+    <div class="seg"><button id="qTabS" class="on">السور</button><button id="qTabJ">الأجزاء</button></div>
+    <div id="qList"></div>
+    <div class="note center" style="margin-top:10px">نص المصحف من مشروع Tanzil (tanzil.net) برواية حفص عن عاصم — والتلاوات من MP3Quran.net</div>
+  </section>
+
   <!-- الأحاديث -->
   <section class="page" id="p-hadith">
     <div class="chips" id="hcats"></div>
@@ -219,8 +263,9 @@ nav button.on .ic{filter:none;opacity:1}
 
 <nav>
   <button data-p="home" class="on"><span class="ic">🕌</span>الرئيسية</button>
+  <button data-p="quran"><span class="ic">📖</span>القرآن</button>
   <button data-p="adhkar"><span class="ic">📿</span>الأذكار</button>
-  <button data-p="hadith"><span class="ic">📖</span>أحاديث</button>
+  <button data-p="hadith"><span class="ic">📜</span>أحاديث</button>
   <button data-p="tasbeeh"><span class="ic">🔢</span>السبحة</button>
   <button data-p="qibla"><span class="ic">🧭</span>القبلة</button>
   <button data-p="kids"><span class="ic">⭐</span>للأطفال</button>
@@ -235,9 +280,18 @@ nav button.on .ic{filter:none;opacity:1}
     <button class="btn ghost" id="stopAdhan">تمام</button>
   </div>
 </div></div>
+<div id="qReader">
+  <div class="qhead"><button id="qClose">✕ الفهرس</button><span id="qHeadR"></span><span id="qHeadL"></span></div>
+  <div class="qtools"><select id="qReciter"></select><button id="qSmaller">أ−</button><button id="qBigger">أ+</button></div>
+  <div id="qPage"></div>
+  <div class="qplay"><button id="qPlaySura" data-s="1"></button><button id="qDl" data-s="1">⬇️ حمّل</button></div>
+  <div class="qfoot"><button id="qPrev">→ السابقة</button><span class="pg" id="qPageNo"></span><button id="qNext">التالية ←</button></div>
+</div>
+<div id="qBar"><span class="t" id="qBarT"></span><button id="qBarP">⏸</button><button id="qBarX">✕</button><span class="bf"><i id="qBarFill"></i></span></div>
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="quran-ui.js"></script>
 </body>
 </html>

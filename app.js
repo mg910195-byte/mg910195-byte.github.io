@@ -258,12 +258,13 @@ $("pIslam").innerHTML = PILLARS.islam.map(x => `<li>${x}</li>`).join("");
 $("pIman").innerHTML = PILLARS.iman.map(x => `<li>${x}</li>`).join("");
 
 // ===== التنقل =====
-const titles = { home: "صلاتي وأذكاري", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
+const titles = { home: "صلاتي وأذكاري", quran: "القرآن الكريم", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
   $("title").textContent = titles[b.dataset.p];
   if (b.dataset.p === "adhkar") renderAdhkar();
+  if (b.dataset.p === "quran" && window.openQuran) openQuran();
   window.scrollTo(0, 0);
 });
 

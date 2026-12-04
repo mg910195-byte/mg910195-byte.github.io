@@ -1,0 +1,168 @@
+// ===== المصحف: قراءة + استماع =====
+(function () {
+  let BASMALA = "";
+  const pad3 = n => String(n).padStart(3, "0");
+  let Q = null, page = store.get("qPage", 1), qFont = store.get("qFont", 24), loading = null;
+  let reciter = store.get("qReciter", 0), playing = 0; // رقم السورة اللي بتتقري
+  const audio = new Audio(); audio.preload = "none";
+
+  function load() {
+    if (window.QURAN) { Q = window.QURAN; BASMALA = Q.ayat[0][0]; return Promise.resolve(); }
+    if (loading) return loading;
+    loading = Promise.all(["quran.js", "reciters.js"].map(src => new Promise((ok, no) => {
+      const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    }))).then(() => { Q = window.QURAN; BASMALA = Q.ayat[0][0]; });
+    return loading;
+  }
+
+  // ---- الفهرس ----
+  let tab = "s";
+  function suraPage(s) { for (let p = 1; p <= 604; p++) { const [ps] = Q.pages[p - 1]; if (ps > s) return p - 1; if (ps === s) return p; } return 604; }
+  function pageOf(s, a) {
+    let p = 1;
+    for (let i = 0; i < 604; i++) { const [ps, pa] = Q.pages[i]; if (ps < s || (ps === s && pa <= a)) p = i + 1; else break; }
+    return p;
+  }
+  function juzOf(p) { const [s, a] = Q.pages[p - 1]; let j = 1; Q.juz.forEach(([js, ja], i) => { if (js < s || (js === s && ja <= a)) j = i + 1; }); return j; }
+
+  function renderIndex() {
+    const last = store.get("qPage", 0);
+    $("qResume").style.display = last > 1 ? "" : "none";
+    $("qResume").textContent = "📖 كمّل من صفحة " + ar(last);
+    $("qTabS").classList.toggle("on", tab === "s"); $("qTabJ").classList.toggle("on", tab === "j");
+    if (tab === "s") {
+      $("qList").innerHTML = Q.suras.map((s, i) => `<button class="qrow" data-p="${suraPage(i + 1)}" data-s="${i + 1}">
+        <span class="qn">${ar(i + 1)}</span><span class="qt"><b>سورة ${s.name}</b><small>${s.type === "Meccan" ? "مكية" : "مدنية"} • ${ar(s.ayas)} آية</small></span>
+        <span class="qp">${ar(suraPage(i + 1))}</span></button>`).join("");
+    } else {
+      $("qList").innerHTML = Q.juz.map(([s, a], i) => `<button class="qrow" data-p="${pageOf(s, a)}">
+        <span class="qn">${ar(i + 1)}</span><span class="qt"><b>الجزء ${ar(i + 1)}</b><small>سورة ${Q.suras[s - 1].name} • آية ${ar(a)}</small></span>
+        <span class="qp">${ar(pageOf(s, a))}</span></button>`).join("");
+    }
+    $("qList").querySelectorAll(".qrow").forEach(b => b.onclick = () => openPage(+b.dataset.p));
+  }
+
+  // ---- صفحة المصحف ----
+  function pageAyat(p) {
+    const [s0, a0] = Q.pages[p - 1], end = p < 604 ? Q.pages[p] : [115, 1], out = [];
+    let s = s0, a = a0;
+    while (s < end[0] || (s === end[0] && a < end[1])) {
+      if (a > Q.suras[s - 1].ayas) { s++; a = 1; continue; }
+      out.push([s, a]); a++;
+    }
+    return out;
+  }
+  function renderPage() {
+    const list = pageAyat(page); let html = "", cur = 0;
+    for (const [s, a] of list) {
+      if (a === 1) {
+        if (cur) html += "</p>";
+        html += `<div class="sura-head"><span>سورة ${Q.suras[s - 1].name}</span></div>`;
+        if (s !== 1 && s !== 9) html += `<div class="basmala">${BASMALA}</div>`;
+        html += `<p class="qtext" style="font-size:${qFont}px">`; cur = s;
+      } else if (!cur) { html += `<p class="qtext" style="font-size:${qFont}px">`; cur = s; }
+      let t = Q.ayat[s - 1][a - 1];
+      if (a === 1 && s !== 1 && s !== 9) { const w = t.split(" "); const bw = BASMALA.split(" "); if (w[1] === bw[1] && w[2] === bw[2] && w[3] === bw[3]) t = w.slice(4).join(" "); }
+      html += `<span class="aya${playing === s ? " now" : ""}" data-s="${s}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
+    }
+    html += "</p>";
+    const [s0] = list[0];
+    $("qHeadL").textContent = "الجزء " + ar(juzOf(page));
+    $("qHeadR").textContent = "سورة " + Q.suras[s0 - 1].name;
+    $("qPageNo").textContent = ar(page);
+    $("qPage").innerHTML = html;
+    $("qPage").scrollTop = 0;
+    $("qPlaySura").textContent = (playing === s0 && !audio.paused ? "⏸ " : "▶️ ") + "استمع لسورة " + Q.suras[s0 - 1].name;
+    $("qPlaySura").dataset.s = s0; dlLabel(s0);
+    store.set("qPage", page);
+  }
+  function openPage(p) { page = Math.min(604, Math.max(1, p)); $("qReader").classList.add("on"); document.body.style.overflow = "hidden"; renderPage(); }
+  function go(d) { if (page + d >= 1 && page + d <= 604) { page += d; renderPage(); } }
+
+  // ---- الصوت ----
+  function rec() { return window.RECITERS[reciter] || window.RECITERS[0]; }
+  const AC = "quran-audio", url = s => rec().server + pad3(s) + ".mp3";
+  let blobUrl = null;
+  async function cached(s) { try { return await (await caches.open(AC)).match(url(s)); } catch (e) { return null; } }
+  async function download(s) {
+    const b = $("qDl"); b.disabled = true; b.textContent = "⏳ جاري التحميل…";
+    try {
+      const r = await fetch(url(s)); if (!r.ok) throw 0;
+      await (await caches.open(AC)).put(url(s), r);
+      showToast("اتحملت سورة " + Q.suras[s - 1].name + " ✓ تقدر تسمعها من غير نت");
+    } catch (e) { showToast("التحميل محتاج نت، جرّب تاني"); }
+    b.disabled = false; dlLabel(s);
+  }
+  async function dlLabel(s) { const b = $("qDl"); b.dataset.s = s; b.textContent = (await cached(s)) ? "✓ متحملة" : "⬇️ حمّل"; }
+  async function playSura(s) {
+    playing = s;
+    const c = await cached(s);
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    if (c) { blobUrl = URL.createObjectURL(await c.blob()); audio.src = blobUrl; } else audio.src = url(s);
+    audio.play().catch(() => showToast("محتاج نت عشان تسمع التلاوة"));
+    updateBar();
+    if ("mediaSession" in navigator) try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "سورة " + Q.suras[s - 1].name, artist: rec().name, album: "صلاتي وأذكاري", artwork: [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }] });
+      navigator.mediaSession.setActionHandler("nexttrack", () => s < 114 && playSura(s + 1));
+      navigator.mediaSession.setActionHandler("previoustrack", () => s > 1 && playSura(s - 1));
+    } catch (e) {}
+  }
+  function updateBar() {
+    const bar = $("qBar");
+    if (!playing) { bar.classList.remove("on"); return; }
+    bar.classList.add("on");
+    $("qBarT").textContent = "سورة " + Q.suras[playing - 1].name + " — " + rec().name;
+    $("qBarP").textContent = audio.paused ? "▶️" : "⏸";
+    if ($("qReader").classList.contains("on")) renderPage();
+  }
+  audio.addEventListener("play", updateBar);
+  audio.addEventListener("pause", updateBar);
+  audio.addEventListener("waiting", () => { $("qBarP").textContent = "⏳"; });
+  audio.addEventListener("playing", updateBar);
+  audio.addEventListener("ended", () => {
+    if (playing < 114) { const n = playing + 1; playSura(n); if ($("qReader").classList.contains("on")) { page = suraPage(n); renderPage(); } }
+    else { playing = 0; updateBar(); }
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.duration) return;
+    $("qBarFill").style.width = (100 * audio.currentTime / audio.duration) + "%";
+  });
+
+  // ---- الأحداث ----
+  function init() {
+    $("qTabS").onclick = () => { tab = "s"; renderIndex(); };
+    $("qTabJ").onclick = () => { tab = "j"; renderIndex(); };
+    $("qResume").onclick = () => openPage(store.get("qPage", 1));
+    $("qClose").onclick = () => { $("qReader").classList.remove("on"); document.body.style.overflow = ""; renderIndex(); };
+    $("qNext").onclick = () => go(1);
+    $("qPrev").onclick = () => go(-1);
+    $("qBigger").onclick = () => { qFont = Math.min(40, qFont + 2); store.set("qFont", qFont); renderPage(); };
+    $("qSmaller").onclick = () => { qFont = Math.max(16, qFont - 2); store.set("qFont", qFont); renderPage(); };
+    $("qPlaySura").onclick = () => {
+      const s = +$("qPlaySura").dataset.s;
+      if (playing === s) { audio.paused ? audio.play() : audio.pause(); } else playSura(s);
+    };
+    $("qDl").onclick = async () => { const s = +$("qDl").dataset.s; if (await cached(s)) { showToast("السورة دي متحملة بالفعل ✓"); return; } download(s); };
+    $("qBarP").onclick = () => { audio.paused ? audio.play() : audio.pause(); };
+    $("qBarX").onclick = () => { audio.pause(); audio.removeAttribute("src"); playing = 0; updateBar(); };
+    const sel = $("qReciter");
+    sel.innerHTML = window.RECITERS.map((r, i) => `<option value="${i}">${r.name}</option>`).join("");
+    sel.value = reciter;
+    sel.onchange = () => { reciter = +sel.value; store.set("qReciter", reciter); if (playing) playSura(playing); };
+    // سحب الصفحة: لليسار = الصفحة الجاية (زي المصحف)
+    let x0 = null, y0 = 0;
+    const pg = $("qPage");
+    pg.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    pg.addEventListener("touchend", e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  let ready = false;
+  window.openQuran = function () {
+    $("qList").innerHTML = '<div class="center src">جاري تحميل المصحف…</div>';
+    load().then(() => { if (!ready) { init(); ready = true; } renderIndex(); })
+      .catch(() => { $("qList").innerHTML = '<div class="center src">حصلت مشكلة في تحميل المصحف، جرّب تاني</div>'; loading = null; });
+  };
+})();
