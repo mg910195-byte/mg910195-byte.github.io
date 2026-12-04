@@ -22,9 +22,17 @@ jobs:
           head -c 300 /tmp/quran-uthmani.txt; echo; tail -c 600 /tmp/quran-uthmani.txt
       - name: Build
         run: node tools/build-quran.js
+      - name: Check audio URLs
+        run: |
+          node -e "global.window={};require('./reciters.js');for(const r of window.RECITERS)console.log(r.server)" > /tmp/servers
+          : > audio-check.txt
+          while read srv; do for f in 001.mp3 114.mp3; do
+            echo "$srv$f -> $(curl -s -o /dev/null -I -A 'Mozilla/5.0' -w '%{http_code} %{content_type} acao=%header{access-control-allow-origin}' "$srv$f")" >> audio-check.txt
+          done; done < /tmp/servers
+          cat audio-check.txt
       - name: Commit
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add quran.js reciters.js
+          git add quran.js reciters.js audio-check.txt
           git diff --cached --quiet || git commit -m "Update Quran data (Tanzil + MP3Quran)"
           git push
