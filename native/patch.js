@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 7, VERSION_NAME = "1.3.0";
+const VERSION_CODE = 8, VERSION_NAME = "1.4.0";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -11,6 +11,18 @@ const perms = ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHE
   "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"];
 const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
 m = m.replace(/<\/manifest>\s*$/, add + "\n</manifest>\n");
+// ويدجت الصلاة الجاية
+if (!m.includes(".PrayerWidget")) m = m.replace(/<\/application>/, `    <receiver android:name=".PrayerWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.sadaqajariya.salati.WIDGET_TICK" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+        </receiver>
+    </application>`);
 fs.writeFileSync(mf, m);
 
 // 2) رقم النسخة
@@ -34,4 +46,8 @@ for (const d of fs.readdirSync(src)) {
   fs.mkdirSync(path.join(res, d), { recursive: true });
   for (const f of fs.readdirSync(path.join(src, d))) fs.copyFileSync(path.join(src, d, f), path.join(res, d, f));
 }
+// 5) كود الويدجت + الجسر (Java)
+const jdir = path.join(A, "app/src/main/java/com/sadaqajariya/salati");
+fs.mkdirSync(jdir, { recursive: true });
+for (const f of fs.readdirSync(path.join(__dirname, "java"))) fs.copyFileSync(path.join(__dirname, "java", f), path.join(jdir, f));
 console.log("patched:", { VERSION_CODE, VERSION_NAME, sdk: v.match(/targetSdkVersion\s*=\s*\d+/)[0] });

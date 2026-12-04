@@ -63,7 +63,7 @@
       } else if (!cur) { html += `<p class="qtext" style="font-size:${qFont}px">`; cur = s; }
       let t = Q.ayat[s - 1][a - 1];
       if (a === 1 && s !== 1 && s !== 9) { const w = t.split(" "); const bw = BASMALA.split(" "); if (w[1] === bw[1] && w[2] === bw[2] && w[3] === bw[3]) t = w.slice(4).join(" "); }
-      html += `<span class="aya${playing === s ? " now" : ""}" data-s="${s}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
+      html += `<span class="aya${playing === s ? " now" : ""}${rep && rep.s === s && rep.a === a ? " rep" : ""}" data-s="${s}" data-a="${a}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
     }
     html += "</p>";
     const [s0] = list[0];
@@ -71,6 +71,7 @@
     $("qHeadR").textContent = "سورة " + Q.suras[s0 - 1].name;
     $("qPageNo").textContent = ar(page);
     $("qPage").innerHTML = html;
+    $("qPage").querySelectorAll(".aya").forEach(el => el.onclick = () => openSheet(+el.dataset.s, +el.dataset.a));
     $("qPage").scrollTop = 0;
     $("qPlaySura").textContent = (playing === s0 && !audio.paused ? "⏸ " : "▶️ ") + "استمع لسورة " + Q.suras[s0 - 1].name;
     $("qPlaySura").dataset.s = s0; dlLabel(s0);
@@ -128,12 +129,37 @@
     $("qBarFill").style.width = (100 * audio.currentTime / audio.duration) + "%";
   });
 
+  // ---- تكرار الآية للحفظ ----
+  const AYAH_DIR = { "مشاري العفاسي": "Alafasy_128kbps", "ماهر المعيقلي": "MaherAlMuaiqly128kbps" };
+  const ayahUrl = (s, a) => "https://everyayah.com/data/" + (AYAH_DIR[rec().name] || "Alafasy_128kbps") + "/" + pad3(s) + pad3(a) + ".mp3";
+  const rAudio = new Audio(); let rep = null, repTimes = store.get("qRepN", 3);
+  function openSheet(s, a) {
+    $("qsT").textContent = "سورة " + Q.suras[s - 1].name + " — آية " + ar(a);
+    $("qsTimes").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.n === repTimes));
+    $("qSheet").dataset.s = s; $("qSheet").dataset.a = a; $("qSheet").classList.add("on");
+  }
+  function startRepeat(s, a, n) {
+    audio.pause(); rep = { s, a, left: n, total: n }; playRep(); $("qSheet").classList.remove("on"); renderPage();
+  }
+  function playRep() {
+    if (!rep) return;
+    rAudio.src = ayahUrl(rep.s, rep.a); rAudio.play().catch(() => { showToast("محتاج نت عشان تسمع الآية"); stopRepeat(); });
+    $("qRepBar").classList.add("on");
+    $("qRepT").textContent = "🔁 آية " + ar(rep.a) + " — " + (rep.total === 0 ? "تكرار مستمر" : "مرة " + ar(rep.total - rep.left + 1) + " من " + ar(rep.total));
+  }
+  function stopRepeat() { rAudio.pause(); rep = null; $("qRepBar").classList.remove("on"); if ($("qReader").classList.contains("on")) renderPage(); }
+  rAudio.addEventListener("ended", () => {
+    if (!rep) return;
+    if (rep.total === 0 || --rep.left > 0) setTimeout(playRep, 700);
+    else { stopRepeat(); showToast("خلصت التكرار ✓ جرّب تقولها من غير ما تبص 🤍"); }
+  });
+
   // ---- الأحداث ----
   function init() {
     $("qTabS").onclick = () => { tab = "s"; renderIndex(); };
     $("qTabJ").onclick = () => { tab = "j"; renderIndex(); };
     $("qResume").onclick = () => openPage(store.get("qPage", 1));
-    $("qClose").onclick = () => { $("qReader").classList.remove("on"); document.body.style.overflow = ""; renderIndex(); };
+    $("qClose").onclick = () => { stopRepeat(); $("qReader").classList.remove("on"); document.body.style.overflow = ""; renderIndex(); };
     $("qNext").onclick = () => go(1);
     $("qPrev").onclick = () => go(-1);
     $("qBigger").onclick = () => { qFont = Math.min(40, qFont + 2); store.set("qFont", qFont); renderPage(); };
@@ -143,6 +169,12 @@
       if (playing === s) { audio.paused ? audio.play() : audio.pause(); } else playSura(s);
     };
     $("qDl").onclick = async () => { const s = +$("qDl").dataset.s; if (await cached(s)) { showToast("السورة دي متحملة بالفعل ✓"); return; } download(s); };
+    $("qsTimes").querySelectorAll("button").forEach(b => b.onclick = () => { repTimes = +b.dataset.n; store.set("qRepN", repTimes); $("qsTimes").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("qsRepeat").onclick = () => startRepeat(+$("qSheet").dataset.s, +$("qSheet").dataset.a, repTimes);
+    $("qsOnce").onclick = () => startRepeat(+$("qSheet").dataset.s, +$("qSheet").dataset.a, 1);
+    $("qsHide").onclick = () => { const el = $("qPage").querySelector(`.aya[data-s="${$("qSheet").dataset.s}"][data-a="${$("qSheet").dataset.a}"]`); if (el) el.classList.toggle("hid"); $("qSheet").classList.remove("on"); };
+    $("qsClose").onclick = () => $("qSheet").classList.remove("on");
+    $("qRepStop").onclick = stopRepeat;
     $("qBarP").onclick = () => { audio.paused ? audio.play() : audio.pause(); };
     $("qBarX").onclick = () => { audio.pause(); audio.removeAttribute("src"); playing = 0; updateBar(); };
     const sel = $("qReciter");
@@ -160,6 +192,9 @@
   }
 
   let ready = false;
+  function withQ(fn) { load().then(() => { if (!ready) { init(); ready = true; } fn(); }); }
+  window.openQuranPage = p => withQ(() => openPage(p));
+  window.openQuranSura = s => withQ(() => openPage(suraPage(s)));
   window.openQuran = function () {
     $("qList").innerHTML = '<div class="center src">جاري تحميل المصحف…</div>';
     load().then(() => { if (!ready) { init(); ready = true; } renderIndex(); })

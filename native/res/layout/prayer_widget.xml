@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="10dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="الصلاة الجاية" android:textColor="#C9A24A" android:textSize="12sp" />
+    <TextView android:id="@+id/w_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="صلاة العصر" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+    <Chronometer android:id="@+id/w_cd" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#F3D58A" android:textSize="24sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#E6F2EC" android:textSize="13sp" />
+</LinearLayout>

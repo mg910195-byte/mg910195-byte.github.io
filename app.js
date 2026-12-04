@@ -87,7 +87,7 @@ function askLocation(manual) {
   $("locLabel").textContent = "بنحدد موقعك…";
   navigator.geolocation.getCurrentPosition(p => {
     loc = { lat: p.coords.latitude, lng: p.coords.longitude, label: "📍 موقعك الحالي" };
-    store.set("loc", loc); renderHome(); renderQibla(); if (typeof scheduleNative === "function") scheduleNative();
+    store.set("loc", loc); renderHome(); renderQibla(); if (window.syncWidget) syncWidget(); if (typeof scheduleNative === "function") scheduleNative();
   }, () => {
     $("locLabel").textContent = loc.label + (manual ? " — مقدرناش نوصل لموقعك، اتأكد إن الـ GPS شغال" : "");
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
@@ -289,7 +289,8 @@ renderHadith();
 $("optAdhan").checked = store.get("optAdhan", true);
 $("optAdhkar").checked = store.get("optAdhkar", true);
 $("optSalawat").checked = store.get("optSalawat", true);
-["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
+$("optKahf").checked = store.get("optKahf", true);
+["optAdhan", "optAdhkar", "optSalawat", "optKahf"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 
 let goMode = "p";
 // إشعار على الموبايل (بيظهر حتى لو التطبيق في الخلفية)
@@ -360,6 +361,11 @@ async function scheduleNative() {
         if (t[k] > now) list.push({ id: 1000 + d * 10 + i, title: "🕌 حان الآن موعد صلاة " + NAMES[k],
           body: "قوموا إلى صلاتكم يرحمكم الله 🤍", channelId: "prayers", schedule: { at: t[k], allowWhileIdle: true } });
       });
+      if ($("optKahf").checked && day.getDay() === 5) {
+        const k = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 30);
+        if (k > now) list.push({ id: 7000 + d, title: "🕌 جمعة مباركة", body: "متنساش تقرأ سورة الكهف النهارده 🤍 اضغط هنا تفتحها",
+          channelId: "reminders", extra: { open: "kahf" }, schedule: { at: k, allowWhileIdle: true } });
+      }
       if ($("optAdhkar").checked) {
         const am = new Date(+t.fajr + 20 * 60000), pm = new Date(+t.asr + 20 * 60000);
         if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
@@ -380,7 +386,7 @@ async function scheduleNative() {
 }
 if (NATIVE) {
   $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل شهر عشان المواعيد تتجدد.";
-  ["optAdhan", "optAdhkar", "optSalawat"].forEach(id => $(id).addEventListener("change", scheduleNative));
+  ["optAdhan", "optAdhkar", "optSalawat", "optKahf"].forEach(id => $(id).addEventListener("change", scheduleNative));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
   setTimeout(async () => {
     try { const LN = NATIVE.LocalNotifications; if ((await LN.checkPermissions()).display !== "granted") await LN.requestPermissions(); } catch (e) {}

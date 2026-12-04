@@ -105,6 +105,58 @@ background:radial-gradient(circle at 35% 30%,#2a8b69,var(--g2));color:#fff;font:
 #qBar button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;width:38px;height:34px;font-size:16px}
 #qBar .bf{position:absolute;left:10px;right:10px;bottom:4px;height:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
 #qBar .bf i{display:block;height:100%;width:0;background:var(--goldl)}
+.aya{cursor:pointer}
+.aya.rep{background:rgba(20,97,74,.14);border-radius:6px}
+.aya.hid{color:transparent;background:repeating-linear-gradient(90deg,#efe3c3 0 8px,#f6edd5 8px 16px);border-radius:6px}
+#qSheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(110%);transition:transform .25s}
+#qSheet.on{transform:none}
+#qSheet h3{margin:0 0 10px;color:var(--g);font-size:17px;text-align:center}
+#qSheet .row button{flex:1}
+#qsTimes{display:flex;gap:6px;margin:10px 0}
+#qsTimes button{flex:1;border:1px solid var(--line);background:#faf6ea;border-radius:10px;padding:8px 0;font:inherit;font-size:15px;color:var(--g)}
+#qsTimes button.on{background:var(--g);color:#fff}
+#qRepBar{display:none;align-items:center;gap:8px;margin:0 10px 6px;background:var(--g);color:#fff;border-radius:12px;padding:8px 12px;font-size:15px}
+#qRepBar.on{display:flex}
+#qRepBar span{flex:1}
+#qRepBar button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:5px 10px;font:inherit}
+.trk h2{display:flex;justify-content:space-between;align-items:center}
+.trk h2 small{font-size:13px;color:var(--mut);font-weight:400}
+#trkPrayers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 10px}
+.pchk{border:1px solid var(--line);background:#faf8f1;border-radius:14px;padding:8px 0 6px;font:inherit;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px}
+.pchk span{width:30px;height:30px;border-radius:50%;border:2px solid #d9d0b8;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;background:#fff}
+.pchk.on span{background:var(--g);border-color:var(--g);color:#fff}
+.pchk.due span{border-color:var(--gold)}
+#trkGoals{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gchk{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 8px;font:inherit;font-size:14px;text-align:right;color:var(--ink)}
+.gchk.on{background:#eef6f1;border-color:#cfe5d8}
+#trkWeek{display:flex;justify-content:space-between;margin-top:12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}
+.wd i{font-style:normal;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--g);background:conic-gradient(var(--g) calc(var(--p)*360deg),#ece7da 0);position:relative}
+.wd i::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.wd i{isolation:isolate}.wd i::before{z-index:-1}
+.wd.today small{color:var(--g);font-weight:700}
+.streak{font-size:14px;color:#9a6b34;font-weight:700;margin-top:10px;text-align:center}
+.khopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.khopts .btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.khopts small{font-weight:400;font-size:12px;color:var(--mut)}
+.khtoday{font-size:17px;margin:10px 0}
+.khdone{background:#eef6f1;color:var(--g);border-radius:12px;padding:10px;text-align:center;font-weight:700;margin-top:10px}
+.linkbtn{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tools button{border:1px solid var(--line);background:#faf8f1;border-radius:14px;padding:14px 8px;font:inherit;font-size:15px;font-weight:700;color:var(--g)}
+.special{background:linear-gradient(160deg,#fff,#f8f0dc);border-color:#ead9ab;text-align:center}
+.special .name{font-size:20px;font-weight:700;color:#9a6b34}
+.special .cd{font-size:30px;font-weight:700;color:var(--g);direction:ltr}
+.zform label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.zform input{width:130px;font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;text-align:center;direction:ltr}
+.zres{margin-top:10px;background:var(--g);color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:18px}
+.zres b{font-size:26px;display:block}
+.zres small{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.zres.no{background:#eef6f1;color:var(--g)}
+.imsak{width:100%;border-collapse:collapse;font-size:14px;text-align:center;background:#fff}
+.imsak th{background:var(--g);color:#fff;padding:8px 2px;font-weight:700}
+.imsak td{padding:7px 2px;border-bottom:1px solid var(--line)}
+.imsak tr.on td{background:#f8efd6;font-weight:700}
 .pillars ol{margin:0;padding-inline-start:22px;font-size:18px;line-height:2}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
 nav button{flex:1;border:0;background:none;padding:8px 1px 10px;font:inherit;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -148,6 +200,16 @@ nav button.on .ic{filter:none;opacity:1}
 <main>
   <!-- الرئيسية -->
   <section class="page on" id="p-home">
+    <div class="card special" id="friCard" style="display:none">
+      <div class="name">🕌 جمعة مباركة</div>
+      <div class="note" style="margin:4px 0 10px">«من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين» — صححه الألباني</div>
+      <button class="btn" id="friKahf">📖 اقرأ سورة الكهف</button>
+    </div>
+    <div class="card special" id="ramCard" style="display:none">
+      <div class="name">🌙 رمضان كريم</div>
+      <div class="src" id="ramLabel"></div><div class="cd" id="ramCd"></div>
+      <button class="btn ghost" id="ramOpen">📅 الإمساكية</button>
+    </div>
     <div class="card next">
       <div class="src">الصلاة الجاية</div>
       <div class="name" id="nextName">…</div>
@@ -160,6 +222,18 @@ nav button.on .ic{filter:none;opacity:1}
     <div class="card">
       <h2>مواقيت الصلاة النهارده</h2>
       <div class="times" id="times"></div>
+    </div>
+    <div class="card trk">
+      <h2>✅ متابعتي النهارده <small id="trkCount"></small></h2>
+      <div class="prog"><i id="trkBar"></i></div>
+      <div id="trkPrayers"></div>
+      <div id="trkGoals"></div>
+      <div class="streak" id="trkStreak"></div>
+      <div id="trkWeek"></div>
+    </div>
+    <div class="card">
+      <h2>🧰 أدوات</h2>
+      <div class="tools"><button id="toolZakat">💰 حاسبة الزكاة</button><button id="toolRamadan">🌙 إمساكية رمضان</button></div>
     </div>
     <div class="card">
       <h2>حديث اليوم</h2>
@@ -177,6 +251,7 @@ nav button.on .ic{filter:none;opacity:1}
       <h2>🔔 التنبيهات</h2>
       <label class="set"><span>🕌 تنبيه بمواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
       <label class="set"><span>☀️🌙 تذكير بأذكار الصباح والمساء</span><span class="sw"><input type="checkbox" id="optAdhkar"><span></span></span></label>
+      <label class="set"><span>📖 تذكير بسورة الكهف يوم الجمعة</span><span class="sw"><input type="checkbox" id="optKahf"><span></span></span></label>
       <label class="set"><span>💚 تذكير بالصلاة على النبي ﷺ كل ساعة (٨ص–١٠م)</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="notifBtn">🔔 شغّل الإشعارات</button></div>
       <div class="note" id="notifNote">الإشعارات بتوصلك والتطبيق مفتوح أو في الخلفية. سيب التطبيق مفتوح في الخلفية ومتقفلهوش من قائمة التطبيقات.</div>
@@ -195,10 +270,37 @@ nav button.on .ic{filter:none;opacity:1}
 
   <!-- القرآن -->
   <section class="page" id="p-quran">
+    <div class="card" id="khatma"></div>
     <button class="btn" id="qResume" style="display:none"></button>
     <div class="seg"><button id="qTabS" class="on">السور</button><button id="qTabJ">الأجزاء</button></div>
     <div id="qList"></div>
     <div class="note center" style="margin-top:10px">نص المصحف من مشروع Tanzil (tanzil.net) برواية حفص عن عاصم — والتلاوات من MP3Quran.net</div>
+  </section>
+
+  <!-- الزكاة -->
+  <section class="page" id="p-zakat">
+    <div class="card zform">
+      <h2>💰 حاسبة زكاة المال</h2>
+      <label>سعر جرام الذهب عيار ٢٤ النهارده<input id="zGoldPrice" inputmode="decimal" placeholder="ج.م"></label>
+      <label>الفلوس (كاش + في البنك)<input id="zCash" inputmode="decimal" placeholder="ج.م"></label>
+      <label>دهب عيار ٢٤ (جرام)<input id="zG24" inputmode="decimal" placeholder="جرام"></label>
+      <label>دهب عيار ٢١ (جرام)<input id="zG21" inputmode="decimal" placeholder="جرام"></label>
+      <label>دهب عيار ١٨ (جرام)<input id="zG18" inputmode="decimal" placeholder="جرام"></label>
+      <label>قيمة الفضة<input id="zSilver" inputmode="decimal" placeholder="ج.م"></label>
+      <label>بضاعة التجارة (بسعر البيع)<input id="zTrade" inputmode="decimal" placeholder="ج.م"></label>
+      <label>فلوس ليك عند حد وهترجع<input id="zOwed" inputmode="decimal" placeholder="ج.م"></label>
+      <label>ديون عليك ومستحقة<input id="zDebt" inputmode="decimal" placeholder="ج.م"></label>
+      <div id="zOut"></div>
+      <div class="note">الحاسبة دي للتقريب. الزكاة بتجب لما المال يوصل للنصاب ويعدّي عليه سنة هجرية كاملة. وفي دهب الزينة اللي بتلبسه الست خلاف بين العلماء، فاسأل دار الإفتاء لو عندك أي حالة خاصة.</div>
+    </div>
+  </section>
+
+  <!-- رمضان -->
+  <section class="page" id="p-ramadan">
+    <div class="card special" id="rHead"></div>
+    <div class="card special" id="rCdBox" style="display:none"><div class="src" id="rCdL"></div><div class="cd" id="rCd"></div></div>
+    <div class="card"><h2>📅 إمساكية رمضان</h2><div id="rTable"></div>
+      <div class="note">المواعيد محسوبة لموقعك بطريقة الهيئة المصرية للمساحة، والإمساك قبل الفجر بـ ١٠ دقايق. بداية الشهر حسب تقويم أم القرى، وممكن تختلف يوم حسب رؤية الهلال في مصر.</div></div>
   </section>
 
   <!-- الأحاديث -->
@@ -284,8 +386,15 @@ nav button.on .ic{filter:none;opacity:1}
   <div class="qhead"><button id="qClose">✕ الفهرس</button><span id="qHeadR"></span><span id="qHeadL"></span></div>
   <div class="qtools"><select id="qReciter"></select><button id="qSmaller">أ−</button><button id="qBigger">أ+</button></div>
   <div id="qPage"></div>
+  <div id="qRepBar"><span id="qRepT"></span><button id="qRepStop">⏹ وقف</button></div>
   <div class="qplay"><button id="qPlaySura" data-s="1"></button><button id="qDl" data-s="1">⬇️ حمّل</button></div>
   <div class="qfoot"><button id="qPrev">→ السابقة</button><span class="pg" id="qPageNo"></span><button id="qNext">التالية ←</button></div>
+</div>
+<div id="qSheet"><h3 id="qsT"></h3>
+  <div class="row"><button class="btn" id="qsOnce">▶️ استمع للآية</button><button class="btn ghost" id="qsHide">🙈 اخفي/اظهر الآية</button></div>
+  <div class="src" style="margin-top:12px">🔁 كرر الآية للحفظ:</div>
+  <div id="qsTimes"><button data-n="3">٣</button><button data-n="5">٥</button><button data-n="10">١٠</button><button data-n="20">٢٠</button><button data-n="0">∞</button></div>
+  <div class="row"><button class="btn" id="qsRepeat">🔁 ابدأ التكرار</button><button class="btn ghost" id="qsClose">إغلاق</button></div>
 </div>
 <div id="qBar"><span class="t" id="qBarT"></span><button id="qBarP">⏸</button><button id="qBarX">✕</button><span class="bf"><i id="qBarFill"></i></span></div>
 <div class="toast" id="toast"></div>
@@ -293,5 +402,6 @@ nav button.on .ic{filter:none;opacity:1}
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="quran-ui.js"></script>
+<script src="features.js"></script>
 </body>
 </html>
