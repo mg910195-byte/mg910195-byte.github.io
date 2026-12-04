@@ -389,7 +389,19 @@ if (NATIVE) {
   ["optAdhan", "optAdhkar", "optSalawat", "optKahf"].forEach(id => $(id).addEventListener("change", scheduleNative));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
   setTimeout(async () => {
-    try { const LN = NATIVE.LocalNotifications; if ((await LN.checkPermissions()).display !== "granted") await LN.requestPermissions(); } catch (e) {}
+    try {
+      const LN = NATIVE.LocalNotifications;
+      if ((await LN.checkPermissions()).display !== "granted") await LN.requestPermissions();
+      // أول مرة بس: لو المواعيد الدقيقة مقفولة، نفتح الإعداد بتاعها عشان الإشعار ييجي في وقته بالظبط
+      if ((await LN.checkPermissions()).display === "granted" && LN.checkExactNotificationSetting && !store.get("askedExact", false)) {
+        const e = await LN.checkExactNotificationSetting();
+        if (e.exact_alarm !== "granted") {
+          store.set("askedExact", true);
+          showToast("فعّل «المنبهات والتذكيرات» عشان إشعار الصلاة ييجي في وقته بالظبط");
+          setTimeout(() => LN.changeExactNotificationSetting().catch(() => {}), 2500);
+        }
+      }
+    } catch (e) {}
     scheduleNative(); renderNotifBtn();
   }, 1500);
 }
