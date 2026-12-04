@@ -1,0 +1,30 @@
+name: Fetch Quran data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/quran-data.yml", "tools/build-quran.js"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Download
+        run: |
+          set -e
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/quran-uthmani.txt "https://tanzil.net/pub/download/index.php?marks=true&sajdah=true&rub=false&alef=false&tatweel=true&quranType=uthmani&outType=txt-2&agree=true"
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/quran-data.js "https://tanzil.net/res/text/metadata/quran-data.js"
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/reciters.json "https://www.mp3quran.net/api/v3/reciters?language=ar"
+          head -c 300 /tmp/quran-uthmani.txt; echo; tail -c 600 /tmp/quran-uthmani.txt
+      - name: Build
+        run: node tools/build-quran.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add quran.js reciters.js
+          git diff --cached --quiet || git commit -m "Update Quran data (Tanzil + MP3Quran)"
+          git push
