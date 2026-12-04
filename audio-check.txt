@@ -1,0 +1,4 @@
+https://cdn.mp3quran.net/audio/mishary-alafasy/r1/001.mp3 -> 200 audio/mpeg acao=*
+https://cdn.mp3quran.net/audio/mishary-alafasy/r1/114.mp3 -> 200 audio/mpeg acao=*
+https://cdn.mp3quran.net/audio/maher-muaiqly/r1/001.mp3 -> 200 audio/mpeg acao=*
+https://cdn.mp3quran.net/audio/maher-muaiqly/r1/114.mp3 -> 200 audio/mpeg acao=*
