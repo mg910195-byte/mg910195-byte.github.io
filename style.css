@@ -297,3 +297,9 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 .chatbar{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--bg);padding:8px 0;z-index:5}
 .chatbar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 14px;font:inherit;font-size:15px}
 .chatbar input:focus{outline:2px solid var(--gold);outline-offset:-1px}
+
+/* التذكير الصوتي */
+.voicebox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:4px 0 8px}
+.voicebox .vrow{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;gap:8px}
+.voicebox .vrow b{color:var(--gold)}
+.voicebox input[type=range]{width:100%;accent-color:var(--gold);margin:8px 0 4px}

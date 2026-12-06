@@ -1,14 +1,15 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 14, VERSION_NAME = "1.5.5";
+const VERSION_CODE = 15, VERSION_NAME = "1.5.6";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
 let m = fs.readFileSync(mf, "utf8");
 const perms = ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
   "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.VIBRATE", "android.permission.WAKE_LOCK",
-  "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"];
+  "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
+  "android.permission.MODIFY_AUDIO_SETTINGS"];
 const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
 m = m.replace(/<\/manifest>\s*$/, add + "\n</manifest>\n");
 // ويدجت الصلاة الجاية
@@ -21,6 +22,16 @@ if (!m.includes(".PrayerWidget")) m = m.replace(/<\/application>/, `    <receive
                 <action android:name="com.sadaqajariya.salati.WIDGET_TICK" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+        </receiver>
+    </application>`);
+// التذكير الصوتي (على صوت المنبّه)
+if (!m.includes(".VoiceReceiver")) m = m.replace(/<\/application>/, `    <receiver android:name=".VoiceReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
     </application>`);
 fs.writeFileSync(mf, m);

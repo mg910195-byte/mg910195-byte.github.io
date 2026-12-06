@@ -336,6 +336,24 @@ $("notifBtn").onclick = async () => {
   notify("صلاتي وأذكاري 🤍", "الإشعارات اشتغلت ✓ هنفكرك بكل صلاة وبالصلاة على النبي ﷺ كل ساعة", "test");
 };
 
+// ===== التذكير الصوتي (أندرويد): على صوت المنبّه بمستوى بتختاره =====
+const VOICE = (NATIVE && window.Capacitor && Capacitor.isPluginAvailable && Capacitor.isPluginAvailable("VoiceAlarm")) ? Capacitor.registerPlugin("VoiceAlarm") : null;
+function renderVoice() {
+  if (!VOICE || !$("voiceBox")) return;
+  $("voiceBox").style.display = "";
+  const v = store.get("voiceVol", 90);
+  $("voiceVol").value = v; $("voiceVolLbl").textContent = ar(v) + "٪";
+  $("optRespect").checked = store.get("respectSilent", true);
+}
+function pushVoiceOptions() { if (VOICE) return VOICE.setOptions({ volume: store.get("voiceVol", 90), respectSilent: store.get("respectSilent", true) }).catch(() => {}); }
+if (VOICE) {
+  renderVoice(); pushVoiceOptions();
+  $("voiceVol").oninput = e => { $("voiceVolLbl").textContent = ar(e.target.value) + "٪"; };
+  $("voiceVol").onchange = e => { store.set("voiceVol", +e.target.value); pushVoiceOptions(); };
+  $("optRespect").onchange = e => { store.set("respectSilent", e.target.checked); pushVoiceOptions(); };
+  $("voiceTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "salawat_voice" }).catch(() => {}); };
+}
+
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
 const DAYS_AHEAD = 30;
 const SALAWAT_FROM = 8, SALAWAT_TO = 22; // تذكير الصلاة على النبي من ٨ الصبح لـ ١٠ بالليل بس
@@ -378,7 +396,16 @@ async function scheduleNative() {
       list.push({ id: 8000, title: "📅 افتح صلاتي وأذكاري", body: "افتح التطبيق مرة عشان مواعيد الصلاة تتجدد للشهر الجاي 🤍",
         channelId: "reminders", schedule: { at: renew, allowWhileIdle: true } });
     }
-    if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
+    if (VOICE) {
+      // الصلاة على النبي ﷺ بصوت على صوت المنبّه (مش مربوط بصوت الإشعارات)
+      try { await LN.deleteChannel({ id: "salawat_voice" }); } catch (e) {}
+      const items = [];
+      if ($("optSalawat").checked) for (let d = 0; d < DAYS_AHEAD; d++) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) {
+        const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, 0, 0);
+        if (at > now) items.push({ at: +at, sound: "salawat_voice", title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ" });
+      }
+      try { await VOICE.setSchedule({ items }); } catch (e) {}
+    } else if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
       channelId: "salawat_voice", sound: "salawat_voice.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.log("schedule error", e); }
