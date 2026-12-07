@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [35]
+        api: [34]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -32,9 +32,16 @@ jobs:
           npx cap add android
           node patch.js
           npx cap sync android
-      - name: Build debug APK
+      - name: Build release APK (signed with debug key)
         working-directory: native/android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
+        run: |
+          chmod +x gradlew && ./gradlew assembleDebug assembleRelease --no-daemon -q
+          grep -n "minifyEnabled\|shrinkResources" app/build.gradle || true
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          U=$(ls app/build/outputs/apk/release/*.apk | head -1); echo "release apk: $U"
+          $BT/zipalign -f 4 "$U" /tmp/rel-aligned.apk
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --out /tmp/rel.apk /tmp/rel-aligned.apk
+          ls -la /tmp/rel.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -44,30 +51,14 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis_playstore
+          target: google_apis
           disable-animations: true
           script: |
-            adb root || true
-            sleep 3
-            adb install /tmp/old.apk
+            adb install /tmp/rel.apk
             adb shell pm grant com.sadaqajariya.salati android.permission.POST_NOTIFICATIONS || true
-            adb shell appops set com.sadaqajariya.salati SCHEDULE_EXACT_ALARM allow || true
-            adb shell monkey -p com.sadaqajariya.salati -c android.intent.category.LAUNCHER 1
-            sleep 20
-            adb install -r native/android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm grant com.sadaqajariya.salati android.permission.POST_NOTIFICATIONS || true
-            adb shell appops set com.sadaqajariya.salati SCHEDULE_EXACT_ALARM allow || true
             adb logcat -c
             adb shell monkey -p com.sadaqajariya.salati -c android.intent.category.LAUNCHER 1
             sleep 25
-            echo "== after launch"; adb logcat -d -b crash | head -60
-            adb shell input keyevent KEYCODE_HOME
-            adb shell dumpsys alarm | grep -A3 "com.sadaqajariya.salati" | head -20
-            adb shell "date -u \$(date -u +%m%d)0859\$(date -u +%Y).40" || true
-            sleep 45
-            echo "== after 09:00 alarm (salawat)"; adb logcat -d -b crash | head -80
-            adb logcat -d | grep -iE "VoiceService|VoiceReceiver|ForegroundService|FATAL|AndroidRuntime" | head -40
-            adb shell "date -u \$(date -u +%m%d)0929\$(date -u +%Y).40" || true
-            sleep 45
-            echo "== after 09:30 alarm (dhikr)"; adb logcat -d -b crash | head -80
+            echo "== CRASH"; adb logcat -d -b crash | head -80
+            adb logcat -d | grep -E " E AndroidRuntime| F |FATAL" | head -60
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
