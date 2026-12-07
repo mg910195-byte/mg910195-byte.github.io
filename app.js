@@ -307,7 +307,7 @@ $("adhanVoice").onchange = e => store.set("adhanVoice", e.target.value);
 // أذكار كل ساعة (بالترتيب) — الصوت بيشتغل لو ملف الصوت موجود، وإلا إشعار مكتوب بس
 const HOURLY_DHIKR = [
   { k: "subhan", t: "سبحان الله" }, { k: "hamd", t: "الحمد لله" }, { k: "akbar", t: "الله أكبر" },
-  { k: "tahlil", t: "لا إله إلا الله" }, { k: "hawqala", t: "لا حول ولا قوة إلا بالله" }, { k: "istighfar", t: "أستغفر الله" }
+  { k: "tahlil", t: "لا إله إلا الله" }, { k: "hawqala", t: "لا حول ولا قوة إلا بالله العلي العظيم" }, { k: "istighfar", t: "أستغفر الله" }
 ];
 
 let goMode = "p";

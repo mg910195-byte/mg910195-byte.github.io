@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "أذان الحرم المكي وأذكار الصباح والمساء بالصوت، أذكار كل ساعة، أحاديث وأدعية جديدة، آخر الأخبار، ورسائل من صدقة جارية" > whatsnew/whatsnew-ar
+          echo "أذان الحرم المكي وأذكار الصباح والمساء وذكر كل ساعة بالصوت، أحاديث وأدعية جديدة، آخر الأخبار، ورسائل من صدقة جارية" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
