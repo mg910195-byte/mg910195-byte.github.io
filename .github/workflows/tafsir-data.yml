@@ -1,0 +1,38 @@
+name: Fetch Tafsir data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/tafsir-data.yml", "tools/build-tafsir.js"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Download (Tanzil — التفسير الميسر)
+        run: |
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/muyassar.txt "https://tanzil.net/trans/?transID=ar.muyassar&type=txt-2" || rm -f /tmp/muyassar.txt
+          [ -f /tmp/muyassar.txt ] && { head -c 400 /tmp/muyassar.txt; echo; grep -c '|' /tmp/muyassar.txt; } || echo "tanzil failed"
+      - name: Download fallback (tafsir_api)
+        run: |
+          mkdir -p /tmp/tafsir-json
+          if [ ! -f /tmp/muyassar.txt ] || [ "$(grep -c '^[0-9]*|[0-9]*|' /tmp/muyassar.txt)" -lt 6236 ]; then
+            for s in $(seq 1 114); do
+              curl -fsSL -o /tmp/tafsir-json/$s.json "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafseer-al-muyassar/$s.json" || \
+              curl -fsSL -o /tmp/tafsir-json/$s.json "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/$s.json" || true
+            done
+            ls /tmp/tafsir-json | wc -l
+          fi
+      - name: Build
+        run: node tools/build-tafsir.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add tafsir.js
+          git diff --cached --quiet || git commit -m "Add Tafsir Al-Muyassar data"
+          git pull --rebase
+          git push
