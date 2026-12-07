@@ -52,20 +52,44 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
+            adb root || true
+            sleep 3
+            adb shell "setprop persist.sys.timezone Africa/Cairo" || true
+            adb shell "cmd alarm set-timezone Africa/Cairo" || true
             adb install /tmp/rel.apk
             adb shell pm grant com.sadaqajariya.salati android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.sadaqajariya.salati android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm grant com.sadaqajariya.salati android.permission.ACCESS_COARSE_LOCATION || true
+            adb shell appops set com.sadaqajariya.salati SCHEDULE_EXACT_ALARM allow || true
+            adb shell "date $(date -u +%m%d)1100$(date -u +%Y).00" || true
+            adb shell date
             adb logcat -c
             adb shell monkey -p com.sadaqajariya.salati -c android.intent.category.LAUNCHER 1
             sleep 25
-            echo "== CRASH"; adb logcat -d -b crash | head -80
-            adb logcat -d | grep -E " E AndroidRuntime| F |FATAL" | head -60
-            adb shell input keyevent KEYCODE_BACK; sleep 4
             adb shell screencap -p /sdcard/s.png
             echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
-            adb shell input tap 38 60; sleep 4; adb shell input swipe 160 500 160 150 300; sleep 2; adb shell input swipe 160 500 160 150 300; sleep 2
-            adb shell screencap -p /sdcard/s2.png
-            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s2.png | base64 -w 3000; echo "== SHOT_END"
-            echo "== CONSOLE"; adb logcat -d | grep -iE "Capacitor/Console|Capacitor:|chromium|Uncaught|TypeError|ReferenceError" | head -80
+            adb shell input tap 38 60; sleep 4
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
+            adb shell input swipe 160 500 160 120 400; sleep 2
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
+            adb shell input swipe 160 500 160 120 400; sleep 2
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
+            echo "== ALARMS"; adb shell dumpsys alarm | grep -B2 -A6 "com.sadaqajariya.salati" | head -40
+            adb shell input keyevent KEYCODE_HOME
+            adb shell am kill com.sadaqajariya.salati || true
+            sleep 3
+            adb logcat -c
+            adb shell "date $(date -u +%m%d)1145$(date -u +%Y).30" || true
+            adb shell date
+            sleep 90
+            echo "== AFTER DHUHR"; adb shell date
+            adb shell dumpsys activity services com.sadaqajariya.salati | head -30
+            adb shell dumpsys notification --noredact | grep -A3 "pkg=com.sadaqajariya.salati" | head -30
+            adb logcat -d | grep -iE "VoiceService|VoiceReceiver|MediaPlayer|ForegroundService|salati" | grep -viE "AppsFilter" | head -40
+            echo "== CRASH"; adb logcat -d -b crash | head -60
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
