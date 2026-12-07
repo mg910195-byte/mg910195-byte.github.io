@@ -27,14 +27,25 @@ public class VoiceService extends Service {
         String sound = intent == null ? null : intent.getStringExtra("sound");
         String title = intent == null ? null : intent.getStringExtra("title");
         String body = intent == null ? "" : intent.getStringExtra("body");
+        CrashLog.install(c);
+        boolean fg = false;
         try {
             ServiceCompat.startForeground(this, VoicePlayer.NOTIF_ID_PUBLIC, VoicePlayer.build(c, title, body, true),
                     Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK : 0);
-        } catch (Exception e) {
-            // لو النظام رفض، نشغّل الصوت عادي من غيرها
+            fg = true;
+        } catch (Throwable e) { }
+        if (!fg) {
+            // محاولة تانية من غير نوع
+            try { startForeground(VoicePlayer.NOTIF_ID_PUBLIC, VoicePlayer.build(c, title, body, true)); fg = true; } catch (Throwable e) { }
+        }
+        if (!fg) {
+            // النظام رافض: نشغّل الصوت من غير الخدمة ونقفلها فورًا
+            try { VoicePlayer.play(c, sound, title, body, null, false); } catch (Throwable ignored) { }
+            stopSelf();
+            return START_NOT_STICKY;
         }
         if (guard != null) h.removeCallbacks(guard);
-        VoicePlayer.play(c, sound, title, body, this::done, false);
+        try { VoicePlayer.play(c, sound, title, body, this::done, false); } catch (Throwable e) { done(); }
         final int s = VoicePlayer.currentSession();
         // أمان: أقصى مدة ٦ دقايق
         guard = () -> { if (VoicePlayer.currentSession() == s) VoicePlayer.stop(c); done(); };

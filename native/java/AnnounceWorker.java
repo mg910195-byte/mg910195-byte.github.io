@@ -45,6 +45,7 @@ public class AnnounceWorker extends Worker {
     @Override
     public Result doWork() {
         Context c = getApplicationContext();
+        CrashLog.install(c);
         try {
             HttpURLConnection con = (HttpURLConnection) new URL(URL_JSON + "?t=" + System.currentTimeMillis()).openConnection();
             con.setConnectTimeout(15000); con.setReadTimeout(15000); con.setUseCaches(false);

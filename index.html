@@ -170,6 +170,11 @@
         <div class="row" style="justify-content:center"><button class="btn ghost" id="voiceTest">▶ جرّب الصوت</button></div>
         <div class="note">الصوت بيشتغل على صوت المنبّه، فمش مربوط بصوت الإشعارات. وتقدر توقفه من زرار «إيقاف الصوت» في الإشعار.</div>
       </div>
+      <div id="crashBox" class="voicebox" style="display:none">
+        <div class="vrow"><span>⚠️ حصل خطأ في التطبيق. صوّر الكلام ده وابعته للمطوّر</span></div>
+        <pre id="crashText" style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:10.5px;max-height:260px;overflow:auto;margin:8px 0"></pre>
+        <div class="row" style="justify-content:center"><button class="btn ghost" id="crashCopy" style="margin-inline-end:8px">نسخ</button><button class="btn ghost" id="crashClear">مسح</button></div>
+      </div>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="notifBtn">شغّل الإشعارات</button></div>
       <div class="note" id="notifNote">الإشعارات بتوصلك والتطبيق مفتوح أو في الخلفية. سيب التطبيق مفتوح في الخلفية ومتقفلهوش من قائمة التطبيقات.</div>
     </div>

@@ -14,6 +14,7 @@ public class VoiceReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         final Context c = ctx.getApplicationContext();
+        CrashLog.install(c);
         String a = intent.getAction();
         if (VoicePlayer.ACTION_STOP.equals(a)) { VoicePlayer.stop(c); return; }
         if (!VoicePlayer.ACTION_FIRE.equals(a)) { VoicePlayer.scheduleNext(c); return; } // بعد إعادة التشغيل أو تغيير الوقت

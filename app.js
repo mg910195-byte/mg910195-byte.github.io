@@ -378,6 +378,13 @@ if (VOICE) {
   $("amTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_am" }).catch(() => {}); };
   $("pmTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_pm" }).catch(() => {}); };
   $("amStop").onclick = () => VOICE.stop().catch(() => {});
+  // تقرير آخر خطأ (لو حصل)
+  if (VOICE.lastCrash) VOICE.lastCrash().then(r => {
+    if (!r || !r.text) return;
+    $("crashBox").style.display = ""; $("crashText").textContent = r.text;
+    $("crashCopy").onclick = () => { try { navigator.clipboard.writeText(r.text); showToast("اتنسخ ✓"); } catch (e) {} };
+    $("crashClear").onclick = () => { VOICE.clearCrash().catch(() => {}); $("crashBox").style.display = "none"; };
+  }).catch(() => {});
 }
 
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
