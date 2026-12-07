@@ -373,6 +373,7 @@ if (VOICE) {
   $("adhanBox").style.display = "";
   $("adhanTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: $("adhanVoice").value }).catch(() => {}); };
   $("adhanStop").onclick = () => VOICE.stop().catch(() => {});
+  $("fajrTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhan_fajr" }).catch(() => {}); };
   $("adhkarVoiceBox").style.display = "";
   $("amTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_am" }).catch(() => {}); };
   $("pmTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_pm" }).catch(() => {}); };
@@ -428,7 +429,7 @@ async function scheduleNative() {
       // الأذان بالصوت (أذان الحرم المكي)
       if ($("optAdhan").checked && $("optAdhanSound").checked) for (let d = 0; d < DAYS_AHEAD; d++) {
         const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12), t = prayerTimes(day, loc.lat, loc.lng);
-        order.forEach(k => { if (t[k] > now) { adhanAt.push(+t[k]); items.push({ at: +t[k], sound: $("adhanVoice").value,
+        order.forEach(k => { if (t[k] > now) { adhanAt.push(+t[k]); items.push({ at: +t[k], sound: k === "fajr" ? "adhan_fajr" : $("adhanVoice").value,
           title: "🕌 حان الآن موعد أذان " + NAMES[k], body: "قوموا إلى صلاتكم يرحمكم الله 🤍" }); } });
       }
       // أذكار الصباح والمساء بالصوت
