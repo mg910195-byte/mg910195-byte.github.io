@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 22, VERSION_NAME = "1.6.6";
+const VERSION_CODE = 23, VERSION_NAME = "1.6.7";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -49,6 +49,21 @@ if (!g.includes("com.google.android.play:app-update")) g = g.replace(/dependenci
 if (!g.includes("androidx.work:work-runtime")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.work:work-runtime:2.10.0'");
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);
 fs.writeFileSync(bg, g);
+
+// 2.5) قواعد R8 (نسخة Play Store بتتضغط): نحافظ على WorkManager/Room وكلاسات التطبيق اللي بتتنادى بالاسم
+const pg = path.join(A, "app/proguard-rules.pro");
+let pr = fs.existsSync(pg) ? fs.readFileSync(pg, "utf8") : "";
+if (!pr.includes("salati-keep")) {
+  pr += `
+# salati-keep
+-keep class com.sadaqajariya.salati.** { *; }
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.room.** { *; }
+-dontwarn androidx.work.**
+`;
+  fs.writeFileSync(pg, pr);
+}
 
 // 3) Target SDK 36 على الأقل (شرط جوجل بلاي)
 const vg = path.join(A, "variables.gradle");
