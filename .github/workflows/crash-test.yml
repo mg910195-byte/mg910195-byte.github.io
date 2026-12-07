@@ -61,6 +61,7 @@ jobs:
             sleep 25
             echo "== CRASH"; adb logcat -d -b crash | head -80
             adb logcat -d | grep -E " E AndroidRuntime| F |FATAL" | head -60
-            echo "== UI"; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -80
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
             echo "== CONSOLE"; adb logcat -d | grep -iE "Capacitor/Console|Capacitor:|chromium|Uncaught|TypeError|ReferenceError" | head -80
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
