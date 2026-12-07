@@ -301,7 +301,9 @@ $("optKahf").checked = store.get("optKahf", true);
 $("optDhikr").checked = store.get("optDhikr", true);
 $("optAdhanSound").checked = store.get("optAdhanSound", true);
 $("optAdhkarSound").checked = store.get("optAdhkarSound", true);
-$("adhanVoice").value = store.get("adhanVoice", "adhan_zahrani");
+// تسجيل الزهراني اتشال (كان أذان فجر)، فاللي كان مختاره يتحوّل للحمداني
+if (!["adhan_hamathani", "adhan_makkah"].includes(store.get("adhanVoice", ""))) store.set("adhanVoice", "adhan_hamathani");
+$("adhanVoice").value = store.get("adhanVoice", "adhan_hamathani");
 ["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optDhikr", "optAdhanSound", "optAdhkarSound"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 $("adhanVoice").onchange = e => store.set("adhanVoice", e.target.value);
 // أذكار كل ساعة (بالترتيب) — الصوت بيشتغل لو ملف الصوت موجود، وإلا إشعار مكتوب بس
