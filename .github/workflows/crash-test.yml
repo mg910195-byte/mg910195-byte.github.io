@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34]
+        api: [35]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -32,16 +32,14 @@ jobs:
           npx cap add android
           node patch.js
           npx cap sync android
-      - name: Build release APK (signed with debug key)
+      - name: Build release bundle (same as Play) and make APKs with bundletool
         working-directory: native/android
         run: |
-          chmod +x gradlew && ./gradlew assembleDebug assembleRelease --no-daemon -q
-          grep -n "minifyEnabled\|shrinkResources" app/build.gradle || true
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          U=$(ls app/build/outputs/apk/release/*.apk | head -1); echo "release apk: $U"
-          $BT/zipalign -f 4 "$U" /tmp/rel-aligned.apk
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --out /tmp/rel.apk /tmp/rel-aligned.apk
-          ls -la /tmp/rel.apk
+          chmod +x gradlew && ./gradlew assembleDebug bundleRelease --no-daemon -q
+          curl -sL -o /tmp/bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          java -jar /tmp/bt.jar build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output=/tmp/app.apks --mode=universal \
+            --ks=$HOME/.android/debug.keystore --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+          cd /tmp && unzip -o -q app.apks universal.apk && mv universal.apk rel.apk && ls -la /tmp/rel.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
