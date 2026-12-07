@@ -212,8 +212,8 @@ if (inRamadan()) { $("rCdBox").style.display = ""; }
 // ---------- الويدجت (أندرويد) ----------
 async function syncWidget() {
   try {
-    if (!NATIVE || !window.Capacitor || !Capacitor.registerPlugin) return;
-    window._WB = window._WB || Capacitor.registerPlugin("WidgetBridge");
+    window._WB = window._WB || (window.nativePlugin && nativePlugin("WidgetBridge"));
+    if (!window._WB) return;
     await window._WB.save({ lat: loc.lat, lng: loc.lng });
   } catch (e) {}
 }

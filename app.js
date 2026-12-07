@@ -355,7 +355,17 @@ $("notifBtn").onclick = async () => {
 };
 
 // ===== التذكير الصوتي (أندرويد): على صوت المنبّه بمستوى بتختاره =====
-const VOICE = (NATIVE && window.Capacitor && Capacitor.isPluginAvailable && Capacitor.isPluginAvailable("VoiceAlarm")) ? Capacitor.registerPlugin("VoiceAlarm") : null;
+// الإضافات بتاعتنا بتيجي من Capacitor.Plugins (مفيش registerPlugin في التطبيق من غير bundler)
+function nativePlugin(name) {
+  try {
+    if (!NATIVE || !window.Capacitor) return null;
+    if (Capacitor.isPluginAvailable && !Capacitor.isPluginAvailable(name)) return null;
+    if (Capacitor.Plugins && Capacitor.Plugins[name]) return Capacitor.Plugins[name];
+    if (typeof Capacitor.registerPlugin === "function") return Capacitor.registerPlugin(name);
+  } catch (e) {}
+  return null;
+}
+const VOICE = nativePlugin("VoiceAlarm");
 function renderVoice() {
   if (!VOICE || !$("voiceBox")) return;
   $("voiceBox").style.display = "";

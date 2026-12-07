@@ -63,5 +63,8 @@ jobs:
             adb logcat -d | grep -E " E AndroidRuntime| F |FATAL" | head -60
             adb shell screencap -p /sdcard/s.png
             echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
+            adb shell input tap 38 60; sleep 4; adb shell input swipe 160 500 160 150 300; sleep 2; adb shell input swipe 160 500 160 150 300; sleep 2
+            adb shell screencap -p /sdcard/s2.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s2.png | base64 -w 3000; echo "== SHOT_END"
             echo "== CONSOLE"; adb logcat -d | grep -iE "Capacitor/Console|Capacitor:|chromium|Uncaught|TypeError|ReferenceError" | head -80
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
