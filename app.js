@@ -307,7 +307,7 @@ $("adhanVoice").onchange = e => store.set("adhanVoice", e.target.value);
 // أذكار كل ساعة (بالترتيب) — الصوت بيشتغل لو ملف الصوت موجود، وإلا إشعار مكتوب بس
 const HOURLY_DHIKR = [
   { k: "subhan", t: "سبحان الله" }, { k: "hamd", t: "الحمد لله" }, { k: "akbar", t: "الله أكبر" },
-  { k: "tahlil", t: "لا إله إلا الله" }, { k: "hawqala", t: "لا حول ولا قوة إلا بالله العلي العظيم" }, { k: "istighfar", t: "أستغفر الله" }
+  { k: "tahlil", t: "لا إله إلا الله" }, { k: "hawqala", t: "لا حول ولا قوة إلا بالله العلي العظيم" }, { k: "istighfar", t: "أستغفر الله", b: "﴿وَاسْتَغْفِرُوا اللَّهَ إِنَّ اللَّهَ غَفُورٌ رَحِيمٌ﴾ 🤍" }
 ];
 
 let goMode = "p";
@@ -447,7 +447,7 @@ async function scheduleNative() {
       }
       if ($("optDhikr").checked) for (let d = 0; d < DAYS_AHEAD; d++) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) {
         const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, 30, 0), x = HOURLY_DHIKR[(h - SALAWAT_FROM) % HOURLY_DHIKR.length];
-        if (at > now && !nearAdhan(+at)) items.push({ at: +at, sound: "dhikr_" + x.k, title: "📿 " + x.t, body: "قول معايا: " + x.t + " 🤍" });
+        if (at > now && !nearAdhan(+at)) items.push({ at: +at, sound: "dhikr_" + x.k, title: "📿 " + x.t, body: x.b || ("قول معايا: " + x.t + " 🤍") });
       }
       try { await VOICE.setSchedule({ items }); } catch (e) {}
     } else if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
