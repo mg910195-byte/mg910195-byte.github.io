@@ -308,3 +308,15 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 .newsbox{padding:8px;overflow:hidden}
 .newsframe{display:flex;justify-content:center;width:100%}
 .newsframe iframe{border:0;border-radius:12px;background:#fff;max-width:100%}
+
+/* التفسير الميسّر تحت الآية */
+.tafbox{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.taft{font-weight:800;color:var(--g);font-size:14px;margin-bottom:4px}
+[data-theme="dark"] .taft{color:var(--goldl)}
+.taf{max-height:30vh;overflow:auto;font-size:15.5px;line-height:1.95;color:var(--ink);margin-bottom:8px;-webkit-overflow-scrolling:touch}
+/* قصص الأنبياء */
+.prbody p{margin:0 0 12px;font-size:16px;line-height:2}
+.prbody.kid p{font-size:18px}
+.praya{font-size:21px;margin-top:6px}
+.prless{margin:0;padding-inline-start:20px;line-height:1.9}
+.prless li{margin-bottom:6px}

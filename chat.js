@@ -101,6 +101,7 @@
     wird: () => ({ l: "📖 ورد اليوم", f: () => $("tileWird").click() }),
     hadith: () => ({ l: "كل الأحاديث", f: () => goPage("hadith", "أحاديث نبوية") }),
     kids: () => ({ l: "⭐ ركن الأطفال", f: () => goPage("kids", "ركن الأطفال") }),
+    prophets: () => ({ l: "📜 قصص الأنبياء", f: () => { goPage("prophets", "قصص الأنبياء"); renderProphets(); } }),
     settings: () => ({ l: "⚙️ الإعدادات", f: () => $("setBtn").click() }),
     share: () => ({ l: "شارك التطبيق", f: () => $("shareApp").click() }),
     fb: () => ({ l: "صفحة فيسبوك", f: () => window.open(LINKS.facebook, "_blank") }),
@@ -181,6 +182,8 @@
     } else if (has("اقرا", "اسمع", "تلاوه", "شغل", "شغللي", "قران", "مصحف")) {
       sura = SURA_N.findIndex(x => x.length >= 2 && tokA.includes(x)) + 1;
     }
+    if (hasT("قصص", "قصه", "حكايه", "انبياء", "الانبياء")) return done({ text: "في التطبيق قصص الأنبياء الـ٢٥ اللي في القرآن، من آدم لسيدنا محمد ﷺ، ولكل قصة آيات ودروس ونسخة مبسّطة للأطفال 🧒", acts: [ACT.prophets()] });
+    if (hasT("تفسير", "تفسيرها", "التفسير", "الميسر") || has("معنى الاية", "معني الايه", "يعني ايه الايه")) return done({ text: "افتح المصحف واضغط على أي آية، هيظهرلك التفسير الميسّر بتاعها تحتها، وتقدر تشاركه 📖", acts: [ACT.quran()] });
     if (sura) {
       if (sura === 18) return done({ text: "سورة الكهف — ١١٠ آية.", items: [{ t: "«من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين»", s: "صححه الألباني" }], acts: [ACT.sura(18), ACT.sura(18, true)] });
       return done({ text: "سورة " + SURA_NAMES[sura - 1] + " — رقم " + ar(sura) + " في المصحف، وعدد آياتها " + ar(SURA_AYAS[sura - 1]) + ".", acts: [ACT.sura(sura), ACT.sura(sura, true)] });

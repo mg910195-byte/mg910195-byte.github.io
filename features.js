@@ -174,9 +174,10 @@ $("tileWird").onclick = () => { document.querySelector('nav button[data-p="quran
 $("tileQibla").onclick = () => goPage("qibla", "القبلة");
 $("trkToggle").onclick = () => { const c = $("trkCard"); c.classList.toggle("open"); $("trkToggle").textContent = c.classList.contains("open") ? "إخفاء" : "عرض الكل"; };
 $("setBtn").onclick = () => { goPage("settings", "الإعدادات"); renderTheme(); };
-const GO_TITLES = { hadith: "أحاديث نبوية", dua: "الأدعية", news: "آخر الأخبار", qibla: "القبلة", kids: "ركن الأطفال", zakat: "حاسبة الزكاة", ramadan: "إمساكية رمضان", settings: "الإعدادات" };
+const GO_TITLES = { hadith: "أحاديث نبوية", dua: "الأدعية", prophets: "قصص الأنبياء", news: "آخر الأخبار", qibla: "القبلة", kids: "ركن الأطفال", zakat: "حاسبة الزكاة", ramadan: "إمساكية رمضان", settings: "الإعدادات" };
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   const p = b.dataset.go; goPage(p, GO_TITLES[p]);
+  if (p === "prophets") renderProphets();
   if (p === "dua") renderDua(); if (p === "news") renderNews(); if (p === "zakat") initZakat(); if (p === "ramadan") renderRamadan(); if (p === "settings") renderTheme();
 });
 // ---------- الوضع الليلي ----------
@@ -258,4 +259,51 @@ async function renderNews() {
   f.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share");
   f.onload = () => { msg.style.display = "none"; };
   box.innerHTML = ""; box.appendChild(f);
+}
+
+// ---------- قصص الأنبياء ----------
+let prLoading = null, prKids = store.get("prKids", false);
+function prScript(src) {
+  return new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+}
+function loadProphets() {
+  if (window.PROPHETS && window.QURAN) return Promise.resolve();
+  if (!prLoading) prLoading = Promise.all([window.PROPHETS ? 0 : prScript("prophets.js"), window.QURAN ? 0 : prScript("quran.js")])
+    .catch(e => { prLoading = null; throw e; });
+  return prLoading;
+}
+const prName = p => "سيدنا " + p.n + (p.n.includes("ﷺ") ? "" : " عليه السلام");
+function renderProphets() {
+  $("prView").style.display = "none"; $("prList").style.display = "";
+  if (!window.PROPHETS || !window.QURAN) {
+    $("prList").innerHTML = '<div class="card center src">بيحمّل القصص…</div>';
+    loadProphets().then(renderProphets).catch(() => { $("prList").innerHTML = '<div class="card center src">حصلت مشكلة في التحميل، جرّب تاني</div>'; });
+    return;
+  }
+  $("prList").innerHTML = '<div class="card"><div class="note" style="margin:0">قصص الأنبياء الـ٢٥ المذكورين في القرآن الكريم، من القرآن والسنة الصحيحة، ولكل قصة نسخة مبسّطة للأطفال 🧒</div></div>' +
+    '<div class="card">' + PROPHETS.map((p, i) => `<button class="qrow" data-i="${i}"><span class="qn">${ar(i + 1)}</span><span class="qt"><b>${prName(p)}</b><small>${p.e}</small></span></button>`).join("") + '</div>';
+  $("prList").querySelectorAll("[data-i]").forEach(b => b.onclick = () => openProphet(+b.dataset.i));
+}
+function openProphet(i) {
+  const p = PROPHETS[i], v = $("prView");
+  $("prList").style.display = "none"; v.style.display = "";
+  const ayat = p.q.map(([s, a, b]) => `<div class="quote praya">${QURAN.ayat[s - 1].slice(a - 1, b).map((t, j) => t + " ﴿" + ar(a + j) + "﴾").join(" ")}</div>
+    <div class="src" style="margin-bottom:10px">[سورة ${QURAN.suras[s - 1].name}: ${ar(a)}${b > a ? "–" + ar(b) : ""}]</div>`).join("");
+  const body = () => prKids ? `<p>${p.k}</p>` : p.s.map(x => `<p>${x}</p>`).join("");
+  v.innerHTML = `<div class="row" style="justify-content:flex-start;margin-bottom:10px"><button class="btn ghost" id="prBack">→ كل القصص</button></div>
+    <div class="card"><h2>${prName(p)}</h2><div class="src" style="margin-top:0">${p.e}</div>
+      <div class="seg" style="margin-top:12px"><button data-k="0" class="${prKids ? "" : "on"}">القصة</button><button data-k="1" class="${prKids ? "on" : ""}">للأطفال 🧒</button></div>
+      <div id="prBody" class="prbody${prKids ? " kid" : ""}">${body()}</div></div>
+    <div class="card"><h2>من القرآن الكريم</h2>${ayat}</div>
+    <div class="card"><h2>دروس وعِبَر</h2><ul class="prless">${p.l.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" id="prShare"><svg class="i"><use href="#i-share"/></svg>شارك القصة</button>${i < PROPHETS.length - 1 ? `<button class="btn ghost" id="prNext">قصة ${prName(PROPHETS[i + 1])} ←</button>` : ""}</div>`;
+  $("prBack").onclick = () => { renderProphets(); window.scrollTo(0, 0); };
+  v.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    prKids = b.dataset.k === "1"; store.set("prKids", prKids);
+    v.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+    $("prBody").className = "prbody" + (prKids ? " kid" : ""); $("prBody").innerHTML = body();
+  });
+  $("prShare").onclick = () => shareText("📜 قصة " + prName(p) + "\n\n" + (prKids ? p.k : p.s.join("\n\n")) + "\n\n✨ دروس وعِبَر:\n• " + p.l.join("\n• "), $("prShare"));
+  if ($("prNext")) $("prNext").onclick = () => openProphet(i + 1);
+  window.scrollTo(0, 0);
 }

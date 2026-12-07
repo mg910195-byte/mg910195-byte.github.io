@@ -7,9 +7,10 @@
   const audio = new Audio(); audio.preload = "none";
 
   function load() {
-    if (window.QURAN) { Q = window.QURAN; BASMALA = Q.ayat[0][0]; return Promise.resolve(); }
+    if (window.QURAN && window.RECITERS) { Q = window.QURAN; BASMALA = Q.ayat[0][0]; return Promise.resolve(); }
     if (loading) return loading;
-    loading = Promise.all(["quran.js", "reciters.js"].map(src => new Promise((ok, no) => {
+    // ممكن quran.js يكون اتحمّل قبل كده من صفحة قصص الأنبياء، فنحمّل الناقص بس
+    loading = Promise.all([window.QURAN ? "" : "quran.js", window.RECITERS ? "" : "reciters.js"].filter(Boolean).map(src => new Promise((ok, no) => {
       const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
     }))).then(() => { Q = window.QURAN; BASMALA = Q.ayat[0][0]; });
     return loading;
@@ -80,7 +81,10 @@
     $("qPlaySura").dataset.s = s0; dlLabel(s0);
     store.set("qPage", page);
   }
-  function openPage(p) { page = Math.min(604, Math.max(1, p)); $("qReader").classList.add("on"); document.body.style.overflow = "hidden"; renderPage(); }
+  function openPage(p) {
+    page = Math.min(604, Math.max(1, p)); $("qReader").classList.add("on"); document.body.style.overflow = "hidden"; renderPage();
+    if (!store.get("tafHint", false)) { store.set("tafHint", true); setTimeout(() => showToast("📖 اضغط على أي آية عشان تشوف تفسيرها"), 600); }
+  }
   function go(d) { if (page + d >= 1 && page + d <= 604) { page += d; renderPage(); } }
 
   // ---- الصوت ----
@@ -136,8 +140,25 @@
   const AYAH_DIR = { "مشاري العفاسي": "Alafasy_128kbps", "ماهر المعيقلي": "MaherAlMuaiqly128kbps" };
   const ayahUrl = (s, a) => "https://everyayah.com/data/" + (AYAH_DIR[rec().name] || "Alafasy_128kbps") + "/" + pad3(s) + pad3(a) + ".mp3";
   const rAudio = new Audio(); let rep = null, repTimes = store.get("qRepN", 3);
+  let tafLoading = null;
+  function loadTafsir() {
+    if (window.TAFSIR) return Promise.resolve();
+    if (!tafLoading) tafLoading = new Promise((ok, no) => {
+      const el = document.createElement("script"); el.src = "tafsir.js"; el.onload = ok;
+      el.onerror = () => { tafLoading = null; no(); }; document.head.appendChild(el);
+    });
+    return tafLoading;
+  }
+  function showTafsir(s, a) {
+    const box = $("qsTaf"); box.scrollTop = 0;
+    if (window.TAFSIR) { box.textContent = window.TAFSIR[s - 1][a - 1]; return; }
+    box.textContent = "جاري تحميل التفسير…";
+    loadTafsir().then(() => { if (+$("qSheet").dataset.s === s && +$("qSheet").dataset.a === a) box.textContent = window.TAFSIR[s - 1][a - 1]; })
+      .catch(() => { box.textContent = "حصلت مشكلة في تحميل التفسير، جرّب تاني"; });
+  }
   function openSheet(s, a) {
     $("qsT").textContent = "سورة " + Q.suras[s - 1].name + " — آية " + ar(a);
+    showTafsir(s, a);
     $("qsTimes").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.n === repTimes));
     $("qSheet").dataset.s = s; $("qSheet").dataset.a = a; $("qSheet").classList.add("on");
   }
@@ -178,6 +199,10 @@
     $("qsOnce").onclick = () => startRepeat(+$("qSheet").dataset.s, +$("qSheet").dataset.a, 1);
     $("qsHide").onclick = () => { const el = $("qPage").querySelector(`.aya[data-s="${$("qSheet").dataset.s}"][data-a="${$("qSheet").dataset.a}"]`); if (el) el.classList.toggle("hid"); $("qSheet").classList.remove("on"); };
     $("qsClose").onclick = () => $("qSheet").classList.remove("on");
+    $("qsTafShare").onclick = () => {
+      const s = +$("qSheet").dataset.s, a = +$("qSheet").dataset.a;
+      loadTafsir().then(() => shareText("﴿" + Q.ayat[s - 1][a - 1] + "﴾ [" + Q.suras[s - 1].name + ": " + ar(a) + "]\n\n📖 التفسير الميسّر:\n" + window.TAFSIR[s - 1][a - 1], $("qsTafShare"))).catch(() => {});
+    };
     $("qRepStop").onclick = stopRepeat;
     $("qBarP").onclick = () => { audio.paused ? audio.play() : audio.pause(); };
     $("qBarX").onclick = () => { audio.pause(); audio.removeAttribute("src"); playing = 0; updateBar(); };

@@ -94,7 +94,7 @@
     <input id="qSearch" type="search" placeholder="ابحث عن سورة…">
     <div class="seg"><button id="qTabS" class="on">السور</button><button id="qTabJ">الأجزاء</button></div>
     <div id="qList"></div>
-    <div class="note center" style="margin-top:10px">نص المصحف من مشروع Tanzil (tanzil.net) برواية حفص عن عاصم — والتلاوات من MP3Quran.net</div>
+    <div class="note center" style="margin-top:10px">نص المصحف من مشروع Tanzil (tanzil.net) برواية حفص عن عاصم — والتلاوات من MP3Quran.net — والتفسير الميسّر من مجمع الملك فهد لطباعة المصحف الشريف</div>
   </section>
 
   <!-- المزيد -->
@@ -104,6 +104,7 @@
       <button class="tile" data-go="news"><span><svg class="i"><use href="#i-news"/></svg></span>آخر الأخبار</button>
       <button class="tile" data-go="hadith"><span><svg class="i"><use href="#i-scroll"/></svg></span>الأحاديث</button>
       <button class="tile" data-go="dua"><span><svg class="i"><use href="#i-heart"/></svg></span>الأدعية</button>
+      <button class="tile" data-go="prophets"><span><svg class="i"><use href="#i-book"/></svg></span>قصص الأنبياء</button>
       <button class="tile" data-go="qibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
       <button class="tile" data-go="kids"><span><svg class="i"><use href="#i-kid"/></svg></span>للأطفال</button>
       <button class="tile" data-go="zakat"><span><svg class="i"><use href="#i-coin"/></svg></span>الزكاة</button>
@@ -203,6 +204,12 @@
     <div class="card special" id="rCdBox" style="display:none"><div class="src" id="rCdL"></div><div class="cd" id="rCd"></div></div>
     <div class="card"><h2><svg class="i"><use href="#i-cal"/></svg>إمساكية رمضان</h2><div id="rTable"></div>
       <div class="note">المواعيد محسوبة لموقعك بطريقة الهيئة المصرية للمساحة، والإمساك قبل الفجر بـ ١٠ دقايق. بداية الشهر حسب تقويم أم القرى، وممكن تختلف يوم حسب رؤية الهلال في مصر.</div></div>
+  </section>
+
+  <!-- قصص الأنبياء -->
+  <section class="page" id="p-prophets">
+    <div id="prList"></div>
+    <div id="prView" style="display:none"></div>
   </section>
 
   <!-- الأدعية -->
@@ -307,6 +314,8 @@
   <div class="qfoot"><button id="qPrev">→ السابقة</button><span class="pg" id="qPageNo"></span><button id="qNext">التالية ←</button></div>
 </div>
 <div id="qSheet"><h3 id="qsT"></h3>
+  <div class="tafbox"><div class="taft">📖 التفسير الميسّر</div><div id="qsTaf" class="taf"></div>
+    <div class="row" style="justify-content:flex-start;margin:0 0 8px"><button class="btn ghost" id="qsTafShare"><svg class="i"><use href="#i-share"/></svg>شارك الآية وتفسيرها</button></div></div>
   <div class="row"><button class="btn" id="qsOnce">▶ استمع للآية</button><button class="btn ghost" id="qsHide">اخفي / اظهر الآية</button></div>
   <div class="src" style="margin-top:12px">كرر الآية للحفظ:</div>
   <div id="qsTimes"><button data-n="3">٣</button><button data-n="5">٥</button><button data-n="10">١٠</button><button data-n="20">٢٠</button><button data-n="0">∞</button></div>
