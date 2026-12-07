@@ -316,6 +316,12 @@
 <div id="qBar"><span class="t" id="qBarT"></span><button id="qBarP">❚❚</button><button id="qBarX">✕</button><span class="bf"><i id="qBarFill"></i></span></div>
 <div class="toast" id="toast"></div>
 
+<script>
+// لو حصل أي خطأ في الكود، نعرضه في شريط صغير تحت عشان نعرف سببه
+(function(){var shown=0;function show(m){try{if(shown>2)return;shown++;var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:90px;z-index:99999;background:#7a1f1f;color:#fff;font:12px/1.4 monospace;direction:ltr;text-align:left;padding:8px 10px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto";d.textContent="⚠️ "+m;d.onclick=function(){d.remove()};document.body.appendChild(d);}catch(e){}}
+window.addEventListener("error",function(e){show((e.message||"error")+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno+(e.error&&e.error.stack?"\n"+String(e.error.stack).slice(0,600):""));});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/not implemented|unavailable/i.test(String(r)))return;});})();
+</script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="quran-ui.js"></script>
