@@ -17,7 +17,7 @@ import androidx.core.app.NotificationCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-// التذكير الصوتي (الأذان، والصلاة على النبي ﷺ، وأذكار كل ساعة):
+// التذكير الصوتي (الصلاة على النبي ﷺ، والأذان بعدين):
 // بيشتغل على صوت المنبّه، فمش مربوط بصوت الإشعارات، ومستواه بيتظبط من جوه التطبيق.
 public class VoicePlayer {
     public static final String PREFS = "salati_voice";
@@ -73,52 +73,43 @@ public class VoicePlayer {
     }
 
     // ---------- الإشعار ----------
-    public static final int NOTIF_ID_PUBLIC = NOTIF_ID;
-
-    public static Notification build(Context c, String title, String body, boolean withStop) {
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26 && nm != null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "التذكير الصوتي والأذان", NotificationManager.IMPORTANCE_HIGH);
-            ch.setSound(null, null);
-            ch.enableVibration(true);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(ch);
-        }
-        int icon = c.getResources().getIdentifier("ic_stat_notify", "drawable", c.getPackageName());
-        if (icon == 0) icon = c.getApplicationInfo().icon;
-        NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
-                .setSmallIcon(icon)
-                .setContentTitle(title == null ? "صلاتي وأذكاري" : title)
-                .setContentText(body == null ? "" : body)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(body == null ? "" : body))
-                .setColor(0xFF5A3620)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOnlyAlertOnce(true)
-                .setAutoCancel(true);
-        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-        if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 4244, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        if (withStop) {
-            Intent stop = new Intent(c, VoiceReceiver.class).setAction(ACTION_STOP);
-            PendingIntent sp = PendingIntent.getBroadcast(c, 4245, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            b.addAction(0, "إيقاف الصوت", sp);
-            b.setDeleteIntent(sp);
-        }
-        return b.build();
-    }
-
     private static void notifyUser(Context c, String title, String body, boolean withStop) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            nm.notify(NOTIF_ID, build(c, title, body, withStop));
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CHANNEL, "التذكير الصوتي", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                ch.enableVibration(true);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
+            int icon = c.getResources().getIdentifier("ic_stat_notify", "drawable", c.getPackageName());
+            if (icon == 0) icon = c.getApplicationInfo().icon;
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
+                    .setSmallIcon(icon)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setColor(0xFF5A3620)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setOnlyAlertOnce(true)
+                    .setAutoCancel(true);
+            Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+            if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 4244, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            if (withStop) {
+                Intent stop = new Intent(c, VoiceReceiver.class).setAction(ACTION_STOP);
+                PendingIntent sp = PendingIntent.getBroadcast(c, 4245, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                b.addAction(0, "إيقاف الصوت", sp);
+                b.setDeleteIntent(sp);
+            }
+            nm.notify(NOTIF_ID, b.build());
         } catch (Exception ignored) { }
     }
 
     // ---------- التشغيل ----------
     public static int currentSession() { return session; }
-    public static synchronized boolean playing() { return player != null; }
 
     // force = true: تجربة من الإعدادات (بيتجاهل وضع الصامت)
     public static synchronized void play(Context ctx, String sound, String title, String body, Runnable done, boolean force) {

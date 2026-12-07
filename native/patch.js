@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 24, VERSION_NAME = "1.6.8";
+const VERSION_CODE = 25, VERSION_NAME = "1.6.9";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -9,8 +9,7 @@ let m = fs.readFileSync(mf, "utf8");
 const perms = ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
   "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.VIBRATE", "android.permission.WAKE_LOCK",
   "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
-  "android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.FOREGROUND_SERVICE",
-  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
+  "android.permission.MODIFY_AUDIO_SETTINGS"];
 const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
 m = m.replace(/<\/manifest>\s*$/, add + "\n</manifest>\n");
 // ويدجت الصلاة الجاية
@@ -35,9 +34,6 @@ if (!m.includes(".VoiceReceiver")) m = m.replace(/<\/application>/, `    <receiv
             </intent-filter>
         </receiver>
     </application>`);
-// خدمة تشغيل الأذان للآخر
-if (!m.includes(".VoiceService")) m = m.replace(/<\/application>/, `    <service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-    </application>`);
 fs.writeFileSync(mf, m);
 
 // 2) رقم النسخة
@@ -45,25 +41,8 @@ const bg = path.join(A, "app/build.gradle");
 let g = fs.readFileSync(bg, "utf8");
 // مكتبة التحديث من جوه التطبيق (Google Play In-App Updates)
 if (!g.includes("com.google.android.play:app-update")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:app-update:2.1.0'");
-// الإشعارات العامة (WorkManager)
-if (!g.includes("androidx.work:work-runtime")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.work:work-runtime:2.10.0'");
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);
 fs.writeFileSync(bg, g);
-
-// 2.5) قواعد R8 (نسخة Play Store بتتضغط): نحافظ على WorkManager/Room وكلاسات التطبيق اللي بتتنادى بالاسم
-const pg = path.join(A, "app/proguard-rules.pro");
-let pr = fs.existsSync(pg) ? fs.readFileSync(pg, "utf8") : "";
-if (!pr.includes("salati-keep")) {
-  pr += `
-# salati-keep
--keep class com.sadaqajariya.salati.** { *; }
--keep class androidx.work.** { *; }
--keep class * extends androidx.room.RoomDatabase { <init>(); }
--keep class androidx.room.** { *; }
--dontwarn androidx.work.**
-`;
-  fs.writeFileSync(pg, pr);
-}
 
 // 3) Target SDK 36 على الأقل (شرط جوجل بلاي)
 const vg = path.join(A, "variables.gradle");

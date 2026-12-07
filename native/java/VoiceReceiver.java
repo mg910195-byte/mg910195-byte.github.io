@@ -14,7 +14,6 @@ public class VoiceReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         final Context c = ctx.getApplicationContext();
-        CrashLog.install(c);
         String a = intent.getAction();
         if (VoicePlayer.ACTION_STOP.equals(a)) { VoicePlayer.stop(c); return; }
         if (!VoicePlayer.ACTION_FIRE.equals(a)) { VoicePlayer.scheduleNext(c); return; } // بعد إعادة التشغيل أو تغيير الوقت
@@ -33,12 +32,6 @@ public class VoiceReceiver extends BroadcastReceiver {
         VoicePlayer.scheduleNext(c);
 
         if (!onTime) { done.run(); return; }
-        // الأفضل: خدمة في المقدمة عشان الأذان يكمل للآخر
-        try {
-            VoiceService.start(c, n.optString("sound", "salawat_voice"), n.optString("title", null), n.optString("body", ""));
-            done.run();
-            return;
-        } catch (Exception ignored) { }
         VoicePlayer.play(c, n.optString("sound", "salawat_voice"), n.optString("title", null), n.optString("body", ""), done, false);
         // أمان: منسيبش الصوت شغال أكتر من ٥٥ ثانية من غير خدمة
         final int s = VoicePlayer.currentSession();

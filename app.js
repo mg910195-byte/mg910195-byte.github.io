@@ -258,7 +258,7 @@ $("pIslam").innerHTML = PILLARS.islam.map(x => `<li>${x}</li>`).join("");
 $("pIman").innerHTML = PILLARS.iman.map(x => `<li>${x}</li>`).join("");
 
 // ===== التنقل =====
-const titles = { more: "المزيد", settings: "الإعدادات", home: "صلاتي وأذكاري", quran: "القرآن الكريم", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية", dua: "الأدعية", news: "آخر الأخبار" };
+const titles = { more: "المزيد", settings: "الإعدادات", home: "صلاتي وأذكاري", quran: "القرآن الكريم", adhkar: "الأذكار", tasbeeh: "السبحة", qibla: "القبلة", kids: "ركن الأطفال", hadith: "أحاديث نبوية" };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
@@ -285,30 +285,12 @@ function renderHadith() {
 }
 renderHadith();
 
-// ===== الأدعية =====
-function renderDua() {
-  $("duaList").innerHTML = DUA.map((d, i) => `<div class="card"><div class="quote">${d.t}</div>
-    <div class="foot" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-    <span class="src">${d.s}</span><button class="btn ghost" data-d="${i}">مشاركة</button></div></div>`).join("");
-  $("duaList").querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = DUA[+b.dataset.d]; shareText("🤲 " + d.t + "\n(" + d.s + ")", b); });
-}
-
 // ===== التنبيهات: الأذان والصلاة على النبي =====
 $("optAdhan").checked = store.get("optAdhan", true);
 $("optAdhkar").checked = store.get("optAdhkar", true);
 $("optSalawat").checked = store.get("optSalawat", true);
 $("optKahf").checked = store.get("optKahf", true);
-$("optDhikr").checked = store.get("optDhikr", true);
-$("optAdhanSound").checked = store.get("optAdhanSound", true);
-$("optAdhkarSound").checked = store.get("optAdhkarSound", true);
-$("adhanVoice").value = store.get("adhanVoice", "adhan_zahrani");
-["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optDhikr", "optAdhanSound", "optAdhkarSound"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
-$("adhanVoice").onchange = e => store.set("adhanVoice", e.target.value);
-// أذكار كل ساعة (بالترتيب) — الصوت بيشتغل لو ملف الصوت موجود، وإلا إشعار مكتوب بس
-const HOURLY_DHIKR = [
-  { k: "subhan", t: "سبحان الله" }, { k: "hamd", t: "الحمد لله" }, { k: "akbar", t: "الله أكبر" },
-  { k: "tahlil", t: "لا إله إلا الله" }, { k: "hawqala", t: "لا حول ولا قوة إلا بالله العلي العظيم" }, { k: "istighfar", t: "أستغفر الله", b: "﴿وَاسْتَغْفِرُوا اللَّهَ إِنَّ اللَّهَ غَفُورٌ رَحِيمٌ﴾ 🤍" }
-];
+["optAdhan", "optAdhkar", "optSalawat", "optKahf"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 
 let goMode = "p";
 // إشعار على الموبايل (بيظهر حتى لو التطبيق في الخلفية)
@@ -370,21 +352,6 @@ if (VOICE) {
   $("voiceVol").onchange = e => { store.set("voiceVol", +e.target.value); pushVoiceOptions(); };
   $("optRespect").onchange = e => { store.set("respectSilent", e.target.checked); pushVoiceOptions(); };
   $("voiceTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "salawat_voice" }).catch(() => {}); };
-  $("adhanBox").style.display = "";
-  $("adhanTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: $("adhanVoice").value }).catch(() => {}); };
-  $("adhanStop").onclick = () => VOICE.stop().catch(() => {});
-  $("fajrTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhan_fajr" }).catch(() => {}); };
-  $("adhkarVoiceBox").style.display = "";
-  $("amTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_am" }).catch(() => {}); };
-  $("pmTest").onclick = async () => { await pushVoiceOptions(); VOICE.test({ sound: "adhkar_pm" }).catch(() => {}); };
-  $("amStop").onclick = () => VOICE.stop().catch(() => {});
-  // تقرير آخر خطأ (لو حصل)
-  if (VOICE.lastCrash) VOICE.lastCrash().then(r => {
-    if (!r || !r.text) return;
-    $("crashBox").style.display = ""; $("crashText").textContent = r.text;
-    $("crashCopy").onclick = () => { try { navigator.clipboard.writeText(r.text); showToast("اتنسخ ✓"); } catch (e) {} };
-    $("crashClear").onclick = () => { VOICE.clearCrash().catch(() => {}); $("crashBox").style.display = "none"; };
-  }).catch(() => {});
 }
 
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
@@ -408,7 +375,7 @@ async function scheduleNative() {
     for (let d = 0; d < DAYS_AHEAD; d++) {
       const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12);
       const t = prayerTimes(day, loc.lat, loc.lng);
-      if ($("optAdhan").checked && !(VOICE && $("optAdhanSound").checked)) order.forEach((k, i) => {
+      if ($("optAdhan").checked) order.forEach((k, i) => {
         if (t[k] > now) list.push({ id: 1000 + d * 10 + i, title: "🕌 حان الآن موعد صلاة " + NAMES[k],
           body: "قوموا إلى صلاتكم يرحمكم الله 🤍", channelId: "prayers", schedule: { at: t[k], allowWhileIdle: true } });
       });
@@ -417,7 +384,7 @@ async function scheduleNative() {
         if (k > now) list.push({ id: 7000 + d, title: "🕌 جمعة مباركة", body: "متنساش تقرأ سورة الكهف النهارده 🤍 اضغط هنا تفتحها",
           channelId: "reminders", extra: { open: "kahf" }, schedule: { at: k, allowWhileIdle: true } });
       }
-      if ($("optAdhkar").checked && !(VOICE && $("optAdhkarSound").checked)) {
+      if ($("optAdhkar").checked) {
         const am = new Date(+t.fajr + 20 * 60000), pm = new Date(+t.asr + 20 * 60000);
         if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
         if (pm > now) list.push({ id: 3001 + d * 2, title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍", channelId: "reminders", schedule: { at: pm, allowWhileIdle: true } });
@@ -432,43 +399,21 @@ async function scheduleNative() {
     if (VOICE) {
       // الصلاة على النبي ﷺ بصوت على صوت المنبّه (مش مربوط بصوت الإشعارات)
       try { await LN.deleteChannel({ id: "salawat_voice" }); } catch (e) {}
-      const items = [], adhanAt = [];
-      // الأذان بالصوت (أذان الحرم المكي)
-      if ($("optAdhan").checked && $("optAdhanSound").checked) for (let d = 0; d < DAYS_AHEAD; d++) {
-        const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12), t = prayerTimes(day, loc.lat, loc.lng);
-        order.forEach(k => { if (t[k] > now) { adhanAt.push(+t[k]); items.push({ at: +t[k], sound: k === "fajr" ? "adhan_fajr" : $("adhanVoice").value,
-          title: "🕌 حان الآن موعد أذان " + NAMES[k], body: "قوموا إلى صلاتكم يرحمكم الله 🤍" }); } });
-      }
-      // أذكار الصباح والمساء بالصوت
-      const adhkarAt = [];
-      if ($("optAdhkar").checked && $("optAdhkarSound").checked) for (let d = 0; d < DAYS_AHEAD; d++) {
-        const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12), t = prayerTimes(day, loc.lat, loc.lng);
-        const am = +t.fajr + 20 * 60000, pm = +t.asr + 20 * 60000;
-        if (am > +now) { adhkarAt.push(am); items.push({ at: am, sound: "adhkar_am", title: "☀️ أذكار الصباح", body: "حصّن يومك بأذكار الصباح 🤍 افتح التطبيق وكمّلها" }); }
-        if (pm > +now) { adhkarAt.push(pm); items.push({ at: pm, sound: "adhkar_pm", title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍 افتح التطبيق وكمّلها" }); }
-      }
-      // منشغّلش تذكير وقت الأذان (٦ دقايق بعده) ولا وقت أذكار الصباح والمساء (دقيقتين بعدها)
-      const nearAdhan = at => adhanAt.some(a => at >= a - 60000 && at < a + 6 * 60000) || adhkarAt.some(a => at >= a - 60000 && at < a + 2 * 60000);
+      const items = [];
       if ($("optSalawat").checked) for (let d = 0; d < DAYS_AHEAD; d++) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) {
         const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, 0, 0);
-        if (at > now && !nearAdhan(+at)) items.push({ at: +at, sound: "salawat_voice", title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ" });
-      }
-      if ($("optDhikr").checked) for (let d = 0; d < DAYS_AHEAD; d++) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) {
-        const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, h, 30, 0), x = HOURLY_DHIKR[(h - SALAWAT_FROM) % HOURLY_DHIKR.length];
-        if (at > now && !nearAdhan(+at)) items.push({ at: +at, sound: "dhikr_" + x.k, title: "📿 " + x.t, body: x.b || ("قول معايا: " + x.t + " 🤍") });
+        if (at > now) items.push({ at: +at, sound: "salawat_voice", title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ" });
       }
       try { await VOICE.setSchedule({ items }); } catch (e) {}
     } else if ($("optSalawat").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) list.push({ id: 9000 + h, title: "💚 صلِّ على النبي ﷺ", body: "اللهم صلِّ وسلم على سيدنا محمد ﷺ",
       channelId: "salawat_voice", sound: "salawat_voice.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
-    if (!VOICE && $("optDhikr").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) { const x = HOURLY_DHIKR[(h - SALAWAT_FROM) % HOURLY_DHIKR.length];
-      list.push({ id: 9100 + h, title: "📿 " + x.t, body: "قول معايا: " + x.t + " 🤍", channelId: "reminders", schedule: { on: { hour: h, minute: 30 }, allowWhileIdle: true } }); }
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.log("schedule error", e); }
   finally { scheduling = false; }
 }
 if (NATIVE) {
   $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل شهر عشان المواعيد تتجدد.";
-  ["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optDhikr", "optAdhanSound", "adhanVoice", "optAdhkarSound"].forEach(id => $(id).addEventListener("change", scheduleNative));
+  ["optAdhan", "optAdhkar", "optSalawat", "optKahf"].forEach(id => $(id).addEventListener("change", scheduleNative));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
   setTimeout(async () => {
     try {
@@ -525,14 +470,7 @@ function checkSalawat() {
   const hr = new Date().getHours(); if (hr < SALAWAT_FROM || hr > SALAWAT_TO) return;
   if (Date.now() - lastSalawat >= 60 * 60000) { lastSalawat = Date.now(); notify("💚 صلِّ على النبي ﷺ", "اللهم صلِّ وسلم على سيدنا محمد ﷺ", "salawat"); showToast("اللهم صلِّ وسلم على سيدنا محمد ﷺ"); vib(80); }
 }
-function checkDhikr() {
-  if (NATIVE || !$("optDhikr").checked) return;
-  const n = new Date(), h = n.getHours(); if (h < SALAWAT_FROM || h > SALAWAT_TO || n.getMinutes() !== 30) return;
-  if (!fireOnce(todayKey() + "-dh" + h)) return;
-  const x = HOURLY_DHIKR[(h - SALAWAT_FROM) % HOURLY_DHIKR.length];
-  notify("📿 " + x.t, "قول معايا: " + x.t + " 🤍", "dhikr"); showToast("📿 " + x.t); vib(80);
-}
-setInterval(() => { checkAlerts(); checkSalawat(); checkDhikr(); }, 5000);
+setInterval(() => { checkAlerts(); checkSalawat(); }, 5000);
 
 // ===== تابعنا =====
 $("fbBtn").href = LINKS.facebook; $("igBtn").href = LINKS.instagram; $("ttBtn").href = LINKS.tiktok;

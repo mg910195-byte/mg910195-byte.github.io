@@ -39,16 +39,6 @@ public class VoicePlugin extends Plugin {
     }
 
     @PluginMethod
-    public void lastCrash(PluginCall call) {
-        JSObject r = new JSObject();
-        r.put("text", CrashLog.last(getContext()));
-        call.resolve(r);
-    }
-
-    @PluginMethod
-    public void clearCrash(PluginCall call) { CrashLog.clear(getContext()); call.resolve(); }
-
-    @PluginMethod
     public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> VoicePlayer.stop(getContext()));
         call.resolve();
