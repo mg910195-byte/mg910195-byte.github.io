@@ -47,17 +47,27 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
+            adb root || true
+            sleep 3
             adb install /tmp/old.apk
+            adb shell pm grant com.sadaqajariya.salati android.permission.POST_NOTIFICATIONS || true
+            adb shell appops set com.sadaqajariya.salati SCHEDULE_EXACT_ALARM allow || true
             adb shell monkey -p com.sadaqajariya.salati -c android.intent.category.LAUNCHER 1
             sleep 20
-            adb shell am force-stop com.sadaqajariya.salati
-            adb logcat -c
             adb install -r native/android/app/build/outputs/apk/debug/app-debug.apk
-            sleep 5
+            adb shell pm grant com.sadaqajariya.salati android.permission.POST_NOTIFICATIONS || true
+            adb shell appops set com.sadaqajariya.salati SCHEDULE_EXACT_ALARM allow || true
+            adb logcat -c
             adb shell monkey -p com.sadaqajariya.salati -c android.intent.category.LAUNCHER 1
-            sleep 30
-            adb logcat -d -b crash > /tmp/crash.txt || true
-            adb logcat -d | grep -E "AndroidRuntime|FATAL|salati|WorkManager|Capacitor" | head -150 > /tmp/log.txt || true
-            echo "===== CRASH BUFFER ====="; cat /tmp/crash.txt | head -80
-            echo "===== LOG ====="; cat /tmp/log.txt
+            sleep 25
+            echo "== after launch"; adb logcat -d -b crash | head -60
+            adb shell input keyevent KEYCODE_HOME
+            adb shell dumpsys alarm | grep -A3 "com.sadaqajariya.salati" | head -20
+            adb shell "date -u \$(date -u +%m%d)0859\$(date -u +%Y).40" || true
+            sleep 45
+            echo "== after 09:00 alarm (salawat)"; adb logcat -d -b crash | head -80
+            adb logcat -d | grep -iE "VoiceService|VoiceReceiver|ForegroundService|FATAL|AndroidRuntime" | head -40
+            adb shell "date -u \$(date -u +%m%d)0929\$(date -u +%Y).40" || true
+            sleep 45
+            echo "== after 09:30 alarm (dhikr)"; adb logcat -d -b crash | head -80
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
