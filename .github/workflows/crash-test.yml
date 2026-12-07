@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 36]
+        api: [29, 31, 33]
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
@@ -44,7 +44,7 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.api == 29 && 'default' || 'google_apis' }}
           disable-animations: true
           script: |
             adb root || true
