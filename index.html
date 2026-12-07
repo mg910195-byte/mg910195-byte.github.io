@@ -33,6 +33,7 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7 9h10M7 12.5h10M7 16h6"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4m8-4v4"/></symbol>
 </defs></svg>
 <header>
@@ -100,7 +101,9 @@
   <section class="page" id="p-more">
     <button class="card askcard" data-chat><span><svg class="i"><use href="#i-chat"/></svg></span><b>اسأل صلاتي</b><small>اسأل عن دعاء أو حديث أو ميعاد صلاة أو سورة، وهيرد عليك من محتوى التطبيق</small></button>
     <div class="tiles t3">
+      <button class="tile" data-go="news"><span><svg class="i"><use href="#i-news"/></svg></span>آخر الأخبار</button>
       <button class="tile" data-go="hadith"><span><svg class="i"><use href="#i-scroll"/></svg></span>الأحاديث</button>
+      <button class="tile" data-go="dua"><span><svg class="i"><use href="#i-heart"/></svg></span>الأدعية</button>
       <button class="tile" data-go="qibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
       <button class="tile" data-go="kids"><span><svg class="i"><use href="#i-kid"/></svg></span>للأطفال</button>
       <button class="tile" data-go="zakat"><span><svg class="i"><use href="#i-coin"/></svg></span>الزكاة</button>
@@ -142,11 +145,21 @@
     <div class="card">
       <h2><svg class="i"><use href="#i-bell"/></svg>التنبيهات</h2>
       <label class="set"><span>تنبيه بمواعيد الصلاة</span><span class="sw"><input type="checkbox" id="optAdhan"><span></span></span></label>
+      <div id="adhanBox" class="voicebox" style="display:none">
+        <label class="set"><span>صوت الأذان (أذان الحرم المكي)</span><span class="sw"><input type="checkbox" id="optAdhanSound"><span></span></span></label>
+        <select id="adhanVoice" class="sel" style="margin:6px 0 10px" aria-label="صوت المؤذن">
+          <option value="adhan_zahrani">الحرم المكي — منصور الزهراني</option>
+          <option value="adhan_hamathani">الحرم المكي — ماجد الحمداني</option>
+          <option value="adhan_makkah">الحرم المكي — تسجيل قديم</option>
+        </select>
+        <div class="row" style="justify-content:center"><button class="btn ghost" id="adhanTest" style="margin-inline-end:8px">▶ اسمع الأذان</button><button class="btn ghost" id="adhanStop">■ وقّف</button></div>
+      </div>
       <label class="set"><span>تذكير بأذكار الصباح والمساء</span><span class="sw"><input type="checkbox" id="optAdhkar"><span></span></span></label>
       <label class="set"><span>تذكير بسورة الكهف يوم الجمعة</span><span class="sw"><input type="checkbox" id="optKahf"><span></span></span></label>
       <label class="set"><span>تذكير بالصلاة على النبي ﷺ كل ساعة (٨ص–١٠م)</span><span class="sw"><input type="checkbox" id="optSalawat"><span></span></span></label>
+      <label class="set"><span>ذِكر كل ساعة: سبحان الله، الحمد لله، الله أكبر، لا إله إلا الله، لا حول ولا قوة إلا بالله، أستغفر الله (على الساعة ونص، ٨:٣٠ص–١٠:٣٠م)</span><span class="sw"><input type="checkbox" id="optDhikr"><span></span></span></label>
       <div id="voiceBox" class="voicebox" style="display:none">
-        <div class="vrow"><span>مستوى صوت «اللهم صلِّ على سيدنا محمد»</span><b id="voiceVolLbl"></b></div>
+        <div class="vrow"><span>مستوى صوت الأذان والتذكير</span><b id="voiceVolLbl"></b></div>
         <input type="range" id="voiceVol" min="10" max="100" step="10" aria-label="مستوى الصوت">
         <label class="set"><span>اسكت لما الموبايل يكون صامت أو هزاز</span><span class="sw"><input type="checkbox" id="optRespect"><span></span></span></label>
         <div class="row" style="justify-content:center"><button class="btn ghost" id="voiceTest">▶ جرّب الصوت</button></div>
@@ -181,6 +194,22 @@
     <div class="card special" id="rCdBox" style="display:none"><div class="src" id="rCdL"></div><div class="cd" id="rCd"></div></div>
     <div class="card"><h2><svg class="i"><use href="#i-cal"/></svg>إمساكية رمضان</h2><div id="rTable"></div>
       <div class="note">المواعيد محسوبة لموقعك بطريقة الهيئة المصرية للمساحة، والإمساك قبل الفجر بـ ١٠ دقايق. بداية الشهر حسب تقويم أم القرى، وممكن تختلف يوم حسب رؤية الهلال في مصر.</div></div>
+  </section>
+
+  <!-- الأدعية -->
+  <section class="page" id="p-dua">
+    <div id="duaList"></div>
+  </section>
+
+  <!-- آخر الأخبار من صفحة صدقة جارية -->
+  <section class="page" id="p-news">
+    <div class="card newshead">
+      <h2><svg class="i"><use href="#i-news"/></svg>آخر الأخبار من صفحة «صدقة جارية»</h2>
+      <div class="note" style="margin:0">كل اللي بينزل على الصفحة من بوستات وريلز بيظهر هنا أول بأول</div>
+    </div>
+    <div class="card newsbox"><div id="newsFrame" class="newsframe"></div>
+      <div class="note center" id="newsMsg">بيحمّل…</div></div>
+    <div class="row" style="justify-content:center"><a class="btn" id="newsOpen" href="#" target="_blank" rel="noopener">افتح الصفحة على فيسبوك</a></div>
   </section>
 
   <!-- الأحاديث -->

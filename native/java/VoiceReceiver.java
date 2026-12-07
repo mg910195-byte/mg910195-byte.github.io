@@ -32,6 +32,12 @@ public class VoiceReceiver extends BroadcastReceiver {
         VoicePlayer.scheduleNext(c);
 
         if (!onTime) { done.run(); return; }
+        // الأفضل: خدمة في المقدمة عشان الأذان يكمل للآخر
+        try {
+            VoiceService.start(c, n.optString("sound", "salawat_voice"), n.optString("title", null), n.optString("body", ""));
+            done.run();
+            return;
+        } catch (Exception ignored) { }
         VoicePlayer.play(c, n.optString("sound", "salawat_voice"), n.optString("title", null), n.optString("body", ""), done, false);
         // أمان: منسيبش الصوت شغال أكتر من ٥٥ ثانية من غير خدمة
         final int s = VoicePlayer.currentSession();

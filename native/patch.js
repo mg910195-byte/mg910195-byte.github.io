@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 15, VERSION_NAME = "1.5.6";
+const VERSION_CODE = 16, VERSION_NAME = "1.6.0";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -9,7 +9,8 @@ let m = fs.readFileSync(mf, "utf8");
 const perms = ["android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM",
   "android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.VIBRATE", "android.permission.WAKE_LOCK",
   "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
-  "android.permission.MODIFY_AUDIO_SETTINGS"];
+  "android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
 const add = perms.filter(p => !m.includes(`"${p}"`)).map(p => `    <uses-permission android:name="${p}" />`).join("\n");
 m = m.replace(/<\/manifest>\s*$/, add + "\n</manifest>\n");
 // ويدجت الصلاة الجاية
@@ -33,6 +34,9 @@ if (!m.includes(".VoiceReceiver")) m = m.replace(/<\/application>/, `    <receiv
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+    </application>`);
+// خدمة تشغيل الأذان للآخر
+if (!m.includes(".VoiceService")) m = m.replace(/<\/application>/, `    <service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>`);
 fs.writeFileSync(mf, m);
 

@@ -1,5 +1,5 @@
 name: Build Android (صلاتي وأذكاري)
-# v1.5.4
+# v1.6.0
 on:
   workflow_dispatch:
   push:
@@ -12,6 +12,8 @@ jobs:
       PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v5
+      - name: Version
+        run: echo "VERSION=$(node -p "require('./native/package.json').version")" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - uses: actions/setup-java@v5
@@ -45,7 +47,7 @@ jobs:
           mkdir -p dist
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::No signing secrets yet - uploading UNSIGNED bundle (not for Play)"
-            cp "$OUT" dist/salati-1.5.3-UNSIGNED.aab
+            cp "$OUT" dist/salati-${VERSION}-UNSIGNED.aab
             exit 0
           fi
           for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -z "${!v}" ]; then echo "::error::Missing secret $v"; fi; done
@@ -60,7 +62,7 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS" > /tmp/js.log 2>&1; then
             sed 's/^/::error::jarsigner: /' /tmp/js.log | head -8; exit 1; fi
           jarsigner -verify "$OUT" | tail -1
-          cp "$OUT" dist/salati-1.5.3.aab
+          cp "$OUT" dist/salati-${VERSION}.aab
           rm -f upload.keystore
       - uses: actions/upload-artifact@v5
         with:
@@ -70,14 +72,14 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "المصحف كامل بالصوت، متابعة الصلوات، الختمة، الويدجت، حاسبة الزكاة، وتصميم جديد" > whatsnew/whatsnew-ar
+          echo "أذان الحرم المكي بالصوت، أذكار كل ساعة، أحاديث وأدعية جديدة، وآخر الأخبار من صفحة صدقة جارية" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.sadaqajariya.salati
-          releaseFiles: dist/salati-1.5.3.aab
+          releaseFiles: dist/salati-${{ env.VERSION }}.aab
           track: alpha
           status: completed
           whatsNewDirectory: whatsnew
