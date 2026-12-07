@@ -1,4 +1,4 @@
-const CACHE = "salaty-v14";
+const CACHE = "salaty-v15";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./manifest.json", "./privacy.html",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png",
   "./quran-ui.js", "./features.js", "./chat.js", "./quran.js", "./reciters.js", "./AmiriQuran.ttf", "./style.css", "./Vazirmatn.woff2"];

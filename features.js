@@ -174,10 +174,10 @@ $("tileWird").onclick = () => { document.querySelector('nav button[data-p="quran
 $("tileQibla").onclick = () => goPage("qibla", "القبلة");
 $("trkToggle").onclick = () => { const c = $("trkCard"); c.classList.toggle("open"); $("trkToggle").textContent = c.classList.contains("open") ? "إخفاء" : "عرض الكل"; };
 $("setBtn").onclick = () => { goPage("settings", "الإعدادات"); renderTheme(); };
-const GO_TITLES = { hadith: "أحاديث نبوية", qibla: "القبلة", kids: "ركن الأطفال", zakat: "حاسبة الزكاة", ramadan: "إمساكية رمضان", settings: "الإعدادات" };
+const GO_TITLES = { hadith: "أحاديث نبوية", dua: "الأدعية", news: "آخر الأخبار", qibla: "القبلة", kids: "ركن الأطفال", zakat: "حاسبة الزكاة", ramadan: "إمساكية رمضان", settings: "الإعدادات" };
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   const p = b.dataset.go; goPage(p, GO_TITLES[p]);
-  if (p === "zakat") initZakat(); if (p === "ramadan") renderRamadan(); if (p === "settings") renderTheme();
+  if (p === "dua") renderDua(); if (p === "news") renderNews(); if (p === "zakat") initZakat(); if (p === "ramadan") renderRamadan(); if (p === "settings") renderTheme();
 });
 // ---------- الوضع الليلي ----------
 const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -212,8 +212,8 @@ if (inRamadan()) { $("rCdBox").style.display = ""; }
 // ---------- الويدجت (أندرويد) ----------
 async function syncWidget() {
   try {
-    if (!NATIVE || !window.Capacitor || !Capacitor.registerPlugin) return;
-    window._WB = window._WB || Capacitor.registerPlugin("WidgetBridge");
+    window._WB = window._WB || (window.nativePlugin && nativePlugin("WidgetBridge"));
+    if (!window._WB) return;
     await window._WB.save({ lat: loc.lat, lng: loc.lng });
   } catch (e) {}
 }
@@ -227,3 +227,35 @@ try {
     if (x && x.open === "kahf") openKahf();
   });
 } catch (e) {}
+
+// ---------- آخر الأخبار من صفحة «صدقة جارية» (بوستات + ريلز) ----------
+// لينك الصفحة بيتقري من config.json على الموقع، فلو اتغيّر بنغيّره من غير تحديث للتطبيق
+let newsCfg = null;
+async function newsConfig() {
+  if (newsCfg) return newsCfg;
+  try {
+    const r = await fetch("https://mg910195-byte.github.io/config.json?t=" + Date.now(), { cache: "no-store" });
+    newsCfg = await r.json(); store.set("cfg", newsCfg);
+  } catch (e) { newsCfg = store.get("cfg", null) || {}; }
+  return newsCfg;
+}
+async function renderNews() {
+  const box = $("newsFrame"), msg = $("newsMsg");
+  const cfg = await newsConfig(), page = cfg.fbPage || LINKS.facebook;
+  $("newsOpen").href = page;
+  if (!navigator.onLine) { box.innerHTML = ""; msg.style.display = ""; msg.textContent = "آخر الأخبار محتاجة نت. اتصل بالنت وارجع هنا تاني."; return; }
+  const w = Math.max(180, Math.min(500, Math.floor(box.clientWidth || 340)));
+  const h = Math.max(420, Math.floor(window.innerHeight - 250));
+  const key = page + "|" + w + "|" + h;
+  if (box.dataset.k === key && box.firstChild) return;
+  box.dataset.k = key;
+  const src = "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent(page) +
+    "&tabs=timeline&width=" + w + "&height=" + h + "&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&locale=ar_AR";
+  msg.style.display = ""; msg.textContent = "بيحمّل آخر البوستات…";
+  const f = document.createElement("iframe");
+  f.src = src; f.width = w; f.height = h; f.title = "آخر الأخبار";
+  f.setAttribute("scrolling", "yes"); f.setAttribute("frameborder", "0"); f.setAttribute("allowfullscreen", "true");
+  f.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share");
+  f.onload = () => { msg.style.display = "none"; };
+  box.innerHTML = ""; box.appendChild(f);
+}

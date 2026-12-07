@@ -15,10 +15,12 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        CrashLog.install(this);
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(VoicePlugin.class);
         super.onCreate(savedInstanceState);
         try { updates = AppUpdateManagerFactory.create(this); } catch (Exception e) { updates = null; }
+        try { AnnounceWorker.schedule(getApplicationContext()); } catch (Throwable ignored) { }
     }
 
     // كل ما التطبيق يتفتح: لو فيه نسخة جديدة على جوجل بلاي، نعرض شاشة التحديث على طول
