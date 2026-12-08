@@ -23,7 +23,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 18px 6px;max-width:620px;margin:auto}
 header h1{margin:0;font-family:"QuranFont","Amiri",serif;font-size:27px;font-weight:700;color:var(--g);line-height:1.25}
 [data-theme="dark"] header h1{color:var(--goldl)}
-header .dates{font-size:12px;color:var(--mut);margin-top:9px}
+header .dates{font-size:12px;color:var(--mut);margin-top:9px;white-space:pre-line;line-height:1.6}
 .ib{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--g);cursor:pointer;padding:0}
 [data-theme="dark"] .ib{color:var(--goldl)}
 main{position:relative;z-index:1;padding:8px 16px 110px;max-width:620px;margin:auto}
@@ -41,14 +41,23 @@ main{position:relative;z-index:1;padding:8px 16px 110px;max-width:620px;margin:a
 .hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 14px;margin-bottom:12px;color:#fff;
   background:linear-gradient(155deg,#6b4325,#3a2212);box-shadow:0 12px 26px rgba(58,34,18,.3)}
 [data-theme="dark"] .hero{background:linear-gradient(155deg,#3b2a1a,#1d140d);border:1px solid #4a3622}
-.hero::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 4l5 13 13 5-13 5-5 13-5-13-13-5 13-5z' fill='none' stroke='%23e2c07a' stroke-width='1'/%3E%3C/svg%3E")}
+/* خلفية الكارت: صورة مساجد بالليل، متلوّنة بألوان التطبيق (بني ودهبي) */
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("hero-bg.webp") 36% 44%/auto 133% no-repeat;filter:sepia(.55) saturate(1.15) hue-rotate(-8deg) brightness(.85)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(58,34,18,.72),rgba(58,34,18,.25) 55%,rgba(58,34,18,.15)),linear-gradient(to top,rgba(40,22,10,.85),rgba(40,22,10,0) 45%)}
+[data-theme="dark"] .hero::before{filter:sepia(.55) saturate(1.1) hue-rotate(-8deg) brightness(.7)}
+/* النهاري: صورة نهار طبيعية (شمس وسما زرقا)، والليلي بالهلال */
+:root:not([data-theme="dark"]) .hero::before{background-image:url("hero-bg-day.webp");background-position:20% 100%;background-size:auto 122%;filter:none}
+:root:not([data-theme="dark"]) .hero .lbl,:root:not([data-theme="dark"]) .hero .nm,:root:not([data-theme="dark"]) .hero .cd,:root:not([data-theme="dark"]) .hero .loc{text-shadow:0 1px 10px rgba(30,16,6,.75),0 0 2px rgba(30,16,6,.5)}
+:root:not([data-theme="dark"]) .hero::after{background:linear-gradient(to left,rgba(40,24,12,.62),rgba(40,24,12,.2) 55%,rgba(40,24,12,.05)),linear-gradient(to top,rgba(40,22,10,.8),rgba(40,22,10,0) 42%)}
+.hero>*{position:relative;z-index:1}
+.hero .arch,.hero .lantern{position:absolute}
 .hero .arch{position:absolute;left:-8px;top:-4px;width:150px;opacity:.6;pointer-events:none}
 .hero .lbl{font-size:13px;color:var(--goldl);position:relative}
 .hero .nm{font-family:"QuranFont","Amiri",serif;font-size:32px;font-weight:700;line-height:1.5;position:relative;margin-top:2px}
 .hero .cd{font-size:34px;font-weight:800;letter-spacing:1px;direction:ltr;text-align:right;color:#f6e2b0;position:relative;line-height:1.3;margin-top:4px}
 .hero .loc{font-size:12.5px;color:rgba(255,255,255,.8);position:relative;display:flex;gap:5px;align-items:center;border:0;background:none;font-family:inherit;padding:4px 0;cursor:pointer}
 .hero .loc svg.i{width:14px;height:14px;color:var(--goldl)}
+.hero .loc.gps svg.i{display:none}
 .times{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;position:relative}
 .time{background:rgba(255,255,255,.09);border-radius:12px;padding:6px 0;text-align:center;font-size:11px;display:flex;flex-direction:column}
 .time b{font-size:13px;font-weight:700}

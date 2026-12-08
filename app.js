@@ -82,13 +82,17 @@ function prayerTimes(date, lat, lng) {
 // ===== الموقع =====
 const CAIRO = { lat: 30.0444, lng: 31.2357, label: "القاهرة (افتراضي)" };
 let loc = store.get("loc", null) || CAIRO;
-function askLocation(manual) {
+loc.label = (loc.label || "").replace("📍 ", ""); // علامة موقع واحدة بس (الأيقونة)
+function askLocation(manual, silent) {
   if (!navigator.geolocation) return;
-  $("locLabel").textContent = "بنحدد موقعك…";
+  if (!silent) $("locLabel").textContent = "بنحدد موقعك…";
   navigator.geolocation.getCurrentPosition(p => {
-    loc = { lat: p.coords.latitude, lng: p.coords.longitude, label: "📍 موقعك الحالي" };
+    const moved = loc.label === CAIRO.label || Math.abs(p.coords.latitude - loc.lat) > 0.03 || Math.abs(p.coords.longitude - loc.lng) > 0.03;
+    if (silent && !moved) return; // نفس المكان: مفيش داعي نعيد حساب أي حاجة
+    loc = { lat: p.coords.latitude, lng: p.coords.longitude, label: "موقعك الحالي" };
     store.set("loc", loc); renderHome(); renderQibla(); if (window.syncWidget) syncWidget(); if (typeof scheduleNative === "function") scheduleNative();
   }, () => {
+    if (silent) return;
     $("locLabel").textContent = loc.label + (manual ? " — مقدرناش نوصل لموقعك، اتأكد إن الـ GPS شغال" : "");
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
 }
@@ -103,11 +107,14 @@ function renderDates() {
   let hijri = "";
   try { hijri = new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now); } catch (e) {}
   const greg = now.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  $("dates").textContent = greg + (hijri ? " — " + hijri : "");
+  $("dates").textContent = greg + (hijri ? "\n" + hijri : ""); // الميلادي فوق والهجري تحته
 }
 function renderHome() {
   today = prayerTimes(new Date(), loc.lat, loc.lng);
-  $("locLabel").textContent = loc.label; if ($("locLabel2")) $("locLabel2").textContent = loc.label;
+  // لما الموقع يتحدد من الـ GPS مفيش داعي نكتب «موقعك الحالي»؛ بنكتب الاسم بس لو لسه على القاهرة الافتراضية
+  const gps = loc.label !== CAIRO.label;
+  $("locBtn").classList.toggle("gps", gps);
+  $("locLabel").textContent = gps ? "" : loc.label; if ($("locLabel2")) $("locLabel2").textContent = loc.label;
   $("times").innerHTML = Object.keys(NAMES).map(k =>
     `<div class="time" id="t-${k}"><span>${NAMES[k]}</span><b>${fmt(today[k])}</b></div>`).join("");
   const h = HADITH[dayOfYear() % HADITH.length], d = DUA[dayOfYear() % DUA.length];
@@ -125,7 +132,7 @@ function tick() {
   else { next = "fajr"; const t = new Date(now); t.setDate(t.getDate() + 1); at = prayerTimes(t, loc.lat, loc.lng).fajr; }
   const s = Math.max(0, Math.floor((at - now) / 1000));
   const p = n => String(n).padStart(2, "0");
-  $("nextName").textContent = "صلاة " + NAMES[next]; $("nextAt").textContent = " • " + fmt(at);
+  $("nextName").textContent = "صلاة " + NAMES[next]; $("nextAt").textContent = ($("locLabel").textContent ? " • " : "الأذان ") + fmt(at);
   $("nextCd").textContent = ar(p(Math.floor(s / 3600)) + ":" + p(Math.floor(s % 3600 / 60)) + ":" + p(s % 60));
   document.querySelectorAll(".time").forEach(e => e.classList.toggle("on", e.id === "t-" + next));
 }
@@ -401,6 +408,9 @@ if (VOICE) {
 
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
 const DAYS_AHEAD = 30;
+const FAJR_DHIKR_AFTER = 60 * 60000; // إشعار «سبحان الله وبحمده عدد خلقه» بعد الفجر بساعة
+const FAJR_DHIKR = { title: "🌅 ٤ كلمات بس.. قولهم ٣ مرات", body: "سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته 🤍 (رواه مسلم)" };
+const ADHKAR_AFTER = 45 * 60000; // أذكار الصباح بعد الفجر بـ ٤٥ دقيقة، والمساء بعد العصر بـ ٤٥ دقيقة
 const SALAWAT_FROM = 8, SALAWAT_TO = 22; // تذكير الصلاة على النبي من ٨ الصبح لـ ١٠ بالليل بس
 let scheduling = false;
 async function scheduleNative() {
@@ -430,8 +440,10 @@ async function scheduleNative() {
           channelId: "reminders", extra: { open: "kahf" }, schedule: { at: k, allowWhileIdle: true } });
       }
       if ($("optAdhkar").checked && !(VOICE && $("optAdhkarSound").checked)) {
-        const am = new Date(+t.fajr + 20 * 60000), pm = new Date(+t.asr + 20 * 60000);
+        const am = new Date(+t.fajr + ADHKAR_AFTER), pm = new Date(+t.asr + ADHKAR_AFTER);
         if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
+        const fd = new Date(+t.fajr + FAJR_DHIKR_AFTER);
+        if (fd > now) list.push({ id: 3500 + d, title: FAJR_DHIKR.title, body: FAJR_DHIKR.body, channelId: "reminders", schedule: { at: fd, allowWhileIdle: true } });
         if (pm > now) list.push({ id: 3001 + d * 2, title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍", channelId: "reminders", schedule: { at: pm, allowWhileIdle: true } });
       }
     }
@@ -455,8 +467,10 @@ async function scheduleNative() {
       const adhkarAt = [];
       if ($("optAdhkar").checked && $("optAdhkarSound").checked) for (let d = 0; d < DAYS_AHEAD; d++) {
         const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12), t = prayerTimes(day, loc.lat, loc.lng);
-        const am = +t.fajr + 20 * 60000, pm = +t.asr + 20 * 60000;
+        const am = +t.fajr + ADHKAR_AFTER, pm = +t.asr + ADHKAR_AFTER;
         if (am > +now) { adhkarAt.push(am); items.push({ at: am, sound: "adhkar_am", title: "☀️ أذكار الصباح", body: "حصّن يومك بأذكار الصباح 🤍 افتح التطبيق وكمّلها" }); }
+        const fd = +t.fajr + FAJR_DHIKR_AFTER;
+        if (fd > +now) { adhkarAt.push(fd); items.push({ at: fd, sound: "fajr_dhikr", title: FAJR_DHIKR.title, body: FAJR_DHIKR.body }); }
         if (pm > +now) { adhkarAt.push(pm); items.push({ at: pm, sound: "adhkar_pm", title: "🌙 أذكار المساء", body: "متنساش أذكار المساء 🤍 افتح التطبيق وكمّلها" }); }
       }
       // منشغّلش تذكير وقت الأذان (٦ دقايق بعده) ولا وقت أذكار الصباح والمساء (دقيقتين بعدها)
@@ -520,7 +534,7 @@ function checkAlerts() {
     if (win(today[k]) && fireOnce(day + "-" + k)) showAlert("🕌", "حان الآن موعد", "صلاة " + NAMES[k], "🤲 أذكار بعد الصلاة", "p");
   });
   if ($("optAdhkar").checked) {
-    const m = new Date(+today.fajr + 20 * 60000), e = new Date(+today.asr + 20 * 60000);
+    const m = new Date(+today.fajr + ADHKAR_AFTER), e = new Date(+today.asr + ADHKAR_AFTER);
     if (win(m) && fireOnce(day + "-am")) showAlert("☀️", "متنساش", "أذكار الصباح", "☀️ افتح أذكار الصباح", "m");
     if (win(e) && fireOnce(day + "-pm")) showAlert("🌙", "متنساش", "أذكار المساء", "🌙 افتح أذكار المساء", "e");
   }
@@ -556,4 +570,18 @@ $("locBtn2").onclick = () => askLocation(true);
 renderHome(); renderAdhkar(); renderT(); renderQibla(); renderKids();
 setInterval(tick, 1000);
 if (!store.get("askedLoc", false)) { store.set("askedLoc", true); askLocation(false); }
+// تحديث الموقع تلقائي: كل ما التطبيق يتفتح (بحد أقصى مرة كل ساعة) لو الإذن متاح، من غير ما نسأل تاني لو اترفض
+async function autoLocation() {
+  if (!navigator.geolocation) return;
+  let st = "prompt";
+  try { st = (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {}
+  if (st === "denied" || (st === "prompt" && loc.label !== CAIRO.label)) return;
+  // لو الإذن متاح: كل ساعة بالكتير. لو لسه على القاهرة الافتراضية ومحتاجين نسأل: مرة في اليوم بس عشان منزهقش المستخدم
+  if (Date.now() - store.get("locAt", 0) < (st === "granted" ? 3600000 : 86400000)) return;
+  store.set("locAt", Date.now());
+  askLocation(false, true);
+}
+setTimeout(autoLocation, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) autoLocation(); });
 if (!NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
