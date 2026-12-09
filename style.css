@@ -365,3 +365,75 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 .pbi{width:150px;height:96px;flex:0 0 auto}
 #rHead{background-repeat:no-repeat;background-image:url("img/lantern-d.webp"),url("img/moon-d.webp");background-size:auto 92px,auto 86px;background-position:left 14px bottom 10px,left 52px top 8px;min-height:130px;padding-left:150px}
 [data-theme="dark"] #rHead{background-image:url("img/lantern-n.webp"),url("img/moon-n.webp")}
+
+
+/* ===== التصميم الجديد — هيكل الشاشات (ديسمبر 2026) ===== */
+header.dh{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;text-align:center}
+header.dh .htitle h1{font-size:25px}
+header.dh .dates{margin-top:2px;font-size:11.5px}
+.hero{cursor:pointer;min-height:168px;display:flex;flex-direction:column;justify-content:center}
+.hero .loc{justify-content:flex-start}
+/* شريط المواقيت تحت الكارت */
+.timesbar{padding:8px;cursor:pointer}
+.timesbar .times{margin:0;grid-template-columns:repeat(6,1fr);gap:4px}
+.time,[data-theme="dark"] .time,:root:not([data-theme="dark"]) .time{background:none;border:0;border-radius:14px;padding:6px 0 7px;color:var(--mut);font-size:11px;gap:2px;align-items:center}
+.time b,[data-theme="dark"] .time b,:root:not([data-theme="dark"]) .time b{color:var(--ink);font-size:12.5px;font-weight:700}
+.time::before{content:"";width:20px;height:20px;background:var(--gold);-webkit-mask:var(--pi) center/contain no-repeat;mask:var(--pi) center/contain no-repeat;margin-bottom:2px}
+.time.on,[data-theme="dark"] .time.on,:root:not([data-theme="dark"]) .time.on{background:var(--chip);color:var(--g)}
+.time.on b,[data-theme="dark"] .time.on b,:root:not([data-theme="dark"]) .time.on b{color:var(--g)}
+#t-sunrise{display:flex}
+#t-fajr,#t-isha,.pi-fajr,.pi-isha{--pi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2014.5A8%208%200%201%201%209.5%204a6.5%206.5%200%200%200%2010.5%2010.5z%27/%3E%3C/svg%3E")}
+#t-sunrise,#t-maghrib,.pi-sunrise,.pi-maghrib{--pi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2018h16M7%2018a5%205%200%200%201%2010%200M12%204v3M5.6%209.6l1.5%201.5M18.4%209.6l-1.5%201.5M3%2014h1.5M19.5%2014H21%27/%3E%3C/svg%3E")}
+#t-dhuhr,.pi-dhuhr{--pi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M12%202v2m0%2016v2M4.9%204.9l1.4%201.4m11.4%2011.4l1.4%201.4M2%2012h2m16%200h2M4.9%2019.1l1.4-1.4M17.7%206.3l1.4-1.4%27/%3E%3C/svg%3E")}
+#t-asr,.pi-asr{--pi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%279%27%20r%3D%273.5%27/%3E%3Cpath%20d%3D%27M10%202.5v1.5M4.2%204.7l1%201M15.8%204.7l-1%201M7%2020h10a3.5%203.5%200%200%200%200-7%204.5%204.5%200%200%200-8.6%201.2A3%203%200%200%200%207%2020z%27/%3E%3C/svg%3E")}
+/* أزرار الرئيسية المدوّرة */
+.rtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.rtile{background:none;border:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;padding:0}
+.rtile span{width:64px;height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.rtile span svg.i{width:26px;height:26px}
+.dayq{position:relative}
+/* شاشة المواقيت */
+.ptdate .dates{white-space:pre-line;font-size:13px;color:var(--mut);line-height:1.7}
+.ptloc{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px}
+.ptloc svg.i{width:15px;height:15px;color:var(--gold)}
+.ptlist{padding:6px}
+.ptrow{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;border-bottom:1px solid var(--line)}
+.ptrow:last-child{border-bottom:0}
+.ptrow .pti{width:22px;height:22px;background:var(--gold);-webkit-mask:var(--pi) center/contain no-repeat;mask:var(--pi) center/contain no-repeat;flex:0 0 auto}
+.ptrow .ptn{flex:1;font-weight:700;font-size:15px}
+.ptrow .ptt{font-size:16px;font-weight:800;color:var(--ink)}
+.ptrow.on{background:var(--chip);border-bottom-color:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
+.ptrow.on .ptn,.ptrow.on .ptt{color:var(--g)}
+/* المحفوظات */
+.favb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mut);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
+.favb svg.i{width:17px;height:17px}
+.favb.on{color:var(--gold);border-color:var(--gold)}
+.favb.on svg.i{fill:var(--gold)}
+.dayq .ch .row{align-items:center;gap:6px;flex-wrap:nowrap}
+.dhikr .foot .row{gap:6px}
+.saved .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.saved .foot .row{flex-wrap:nowrap;align-items:center;gap:6px}
+.empty{padding:30px 18px}
+.empty .emi{width:64px;height:64px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--gold)}
+.empty .emi svg.i{width:28px;height:28px}
+.empty b{display:block;font-size:16px;margin-bottom:6px;color:var(--g)}
+header.dh .htitle h1{line-height:1.6}
+header.dh .dates{margin-top:4px}
+body:not(.onhome) header.dh .dates{display:none}
+body:not(.onhome) header.dh{padding-bottom:12px}
+/* المزيد: قايمة صفوف */
+.mlist{padding:6px 8px}
+.mrow{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 6px;font:inherit;color:var(--ink);cursor:pointer;text-align:right}
+.mrow:last-child{border-bottom:0}
+.mrow .mi{width:42px;height:42px;border-radius:50%;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);display:flex;align-items:center;justify-content:center;color:var(--gold);flex:0 0 auto}
+.mrow .mt{flex:1;display:flex;flex-direction:column;gap:2px}
+.mrow .mt b{font-size:15px;color:var(--g)}
+.mrow .mt small{font-size:12px;color:var(--mut)}
+.mrow .chev{width:18px;height:18px;color:var(--mut)}
+/* القرآن */
+.pill{margin-top:8px;align-self:flex-start;border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:13px;font-weight:700;background:var(--chip);color:var(--g);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent)}
+.tsbcard{width:100%;font:inherit;color:inherit;text-align:right;cursor:pointer}
+/* القبلة والسبحة زي التصميم */
+:root:not([data-theme="dark"]) .compass{border:3px solid var(--gold);background:radial-gradient(circle,#fffdf8 0,#f6efe2 70%);box-shadow:inset 0 0 0 10px #fbf6ec,inset 0 0 0 11px #e8dcc3,0 8px 22px rgba(74,52,32,.1)}
+.compass::before{content:"";position:absolute;inset:22px;border-radius:50%;background:repeating-conic-gradient(from -1deg,color-mix(in srgb,var(--gold) 55%,transparent) 0 2deg,transparent 2deg 30deg);-webkit-mask:radial-gradient(circle,transparent 0 calc(100% - 10px),#000 calc(100% - 9px));mask:radial-gradient(circle,transparent 0 calc(100% - 10px),#000 calc(100% - 9px))}
+#p-tasbeeh .tap{width:230px;height:230px}

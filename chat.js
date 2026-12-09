@@ -89,7 +89,7 @@
   function scrollEnd() { setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 30); }
 
   // ---------- أزرار الانتقال ----------
-  const navTo = p => document.querySelector('nav button[data-p="' + p + '"]').click();
+  const navTo = p => { const b = document.querySelector('nav button[data-p="' + p + '"]'); if (b) b.click(); else if (window.showPage) showPage(p); };
   const ACT = {
     adhkar: m => ({ l: "افتح " + (m === "m" ? "أذكار الصباح" : m === "e" ? "أذكار المساء" : "أذكار بعد الصلاة"), f: () => { mode = m; navTo("adhkar"); } }),
     tasbeeh: () => ({ l: "📿 افتح السبحة", f: () => navTo("tasbeeh") }),

@@ -34,11 +34,15 @@
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol>
 <symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7 9h10M7 12.5h10M7 16h6"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4m8-4v4"/></symbol>
 </defs></svg>
-<header>
-  <div><h1 id="title">صلاتي وأذكاري</h1><div class="dates" id="dates"></div></div>
-  <div class="hbtns"><button class="ib" data-chat aria-label="اسأل صلاتي"><svg class="i"><use href="#i-chat"/></svg></button><button class="ib" id="setBtn" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button></div>
+<header class="dh">
+  <button class="ib" id="setBtn" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
+  <div class="htitle"><h1 id="title">صلاتي وأذكاري</h1><div class="dates" id="dates"></div></div>
+  <button class="ib" data-chat aria-label="اسأل صلاتي"><svg class="i"><use href="#i-chat"/></svg></button>
 </header>
 
 <main>
@@ -61,37 +65,51 @@
       <div class="nm" id="nextName">…</div>
       <div class="cd" id="nextCd">--:--:--</div>
       <button class="loc" id="locBtn"><svg class="i"><use href="#i-pin"/></svg><span id="locLabel"></span><span id="nextAt"></span></button>
-      <div class="times" id="times"></div>
     </div>
-    <div class="card trk" id="trkCard">
-      <div class="ch"><h2>متابعتي النهارده</h2><button class="linka" id="trkToggle">عرض الكل</button></div>
-      <div id="trkPrayers"></div>
-      <div class="bar"><i id="trkBar"></i></div>
-      <div class="trkmeta"><span id="trkCount"></span><b id="trkStreak"></b></div>
-      <div class="trkmore"><div id="trkGoals"></div><div id="trkWeek"></div></div>
-    </div>
-    <div class="tiles">
-      <button class="tile" id="tileWird"><span><svg class="i"><use href="#i-book"/></svg></span>ورد اليوم</button>
-      <button class="tile" id="tileQibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
-      <button class="tile" id="toolZakat"><span><svg class="i"><use href="#i-coin"/></svg></span>الزكاة</button>
-      <button class="tile" id="toolRamadan"><span><svg class="i"><use href="#i-lamp"/></svg></span>رمضان</button>
-    </div>
-    <div class="card">
-      <div class="ch"><h2>حديث اليوم</h2><button class="linka" data-share="hadith">مشاركة</button></div>
+    <div class="card timesbar" id="timesBar"><div class="times" id="times"></div></div>
+    <div class="card dayq">
+      <div class="ch"><h2>حديث اليوم</h2><span class="row"><button class="linka" data-share="hadith">مشاركة</button><button class="favb" data-fav="hadith" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>
       <div class="quote" id="hadith"></div>
       <div class="src" id="hadithSrc"></div>
     </div>
+    <div class="rtiles">
+      <button class="rtile" id="tileWird"><span><svg class="i"><use href="#i-book"/></svg></span>ورد اليوم</button>
+      <button class="rtile" id="tileAm"><span><svg class="i"><use href="#i-sun"/></svg></span>أذكار الصباح</button>
+      <button class="rtile" id="tileTsb"><span><svg class="i"><use href="#i-beads"/></svg></span>التسبيح</button>
+      <button class="rtile" id="tileQibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
+      <button id="toolZakat" hidden></button><button id="toolRamadan" hidden></button>
+    </div>
     <div class="card">
-      <div class="ch"><h2>دعاء اليوم</h2><button class="linka" data-share="dua">مشاركة</button></div>
+      <div class="ch"><h2>دعاء اليوم</h2><span class="row"><button class="linka" data-share="dua">مشاركة</button><button class="favb" data-fav="dua" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>
       <div class="quote" id="dua"></div>
       <div class="src" id="duaSrc"></div>
     </div>
   </section>
 
+  <!-- مواقيت الصلاة -->
+  <section class="page" id="p-times">
+    <div class="card center ptdate"><div class="dates" id="dates2"></div><div class="src ptloc"><svg class="i"><use href="#i-pin"/></svg><span id="ptLoc"></span></div></div>
+    <div class="card ptlist" id="ptList"></div>
+    <div class="card trk" id="trkCard">
+      <div class="ch"><h2>متابعة الصلاة</h2><button class="linka" id="trkToggle">عرض الكل</button></div>
+      <div class="note center" style="margin:-6px 0 8px">التزم بصلاتك في وقتها</div>
+      <div id="trkPrayers"></div>
+      <div class="bar"><i id="trkBar"></i></div>
+      <div class="trkmeta"><span id="trkCount"></span><b id="trkStreak"></b></div>
+      <div class="trkmore"><div id="trkGoals"></div><div id="trkWeek"></div></div>
+    </div>
+  </section>
+
+  <!-- المحفوظات -->
+  <section class="page" id="p-saved">
+    <div id="savedList"></div>
+  </section>
+
   <!-- القرآن -->
   <section class="page" id="p-quran">
-    <div class="card pbanner"><div class="pbt"><b>القرآن الكريم</b><span>ابدأ يومك بآيات من القرآن</span></div><div class="pbi"><img class="pic d" src="img/quran-d.webp" alt=""><img class="pic n" src="img/quran-n.webp" alt=""></div></div>
+    <div class="card pbanner"><div class="pbt"><b>القرآن الكريم</b><span>ابدأ يومك بآيات من القرآن</span><button class="pill" id="qBanGo">متابعة القراءة</button></div><div class="pbi"><img class="pic d" src="img/quran-d.webp" alt=""><img class="pic n" src="img/quran-n.webp" alt=""></div></div>
     <div class="card" id="khatma"></div>
+    <button class="card pbanner tsbcard" id="qTsb"><div class="pbt"><b>السبحة الإلكترونية</b><span>اضغط للعد</span></div><div class="pbi"><img class="pic d" src="img/tasbih-d.webp" alt=""><img class="pic n" src="img/tasbih-n.webp" alt=""></div></button>
     <button class="btn" id="qResume" style="display:none"></button>
     <input id="qSearch" type="search" placeholder="ابحث عن سورة…">
     <div class="seg"><button id="qTabS" class="on">السور</button><button id="qTabJ">الأجزاء</button></div>
@@ -102,16 +120,17 @@
   <!-- المزيد -->
   <section class="page" id="p-more">
     <button class="card askcard" data-chat><span><svg class="i"><use href="#i-chat"/></svg></span><b>اسأل صلاتي</b><small>اسأل عن دعاء أو حديث أو ميعاد صلاة أو سورة، وهيرد عليك من محتوى التطبيق</small></button>
-    <div class="tiles t3">
-      <button class="tile" data-go="news"><span><svg class="i"><use href="#i-news"/></svg></span>آخر الأخبار</button>
-      <button class="tile" data-go="hadith"><span><svg class="i"><use href="#i-scroll"/></svg></span>الأحاديث</button>
-      <button class="tile" data-go="dua"><span><svg class="i"><use href="#i-heart"/></svg></span>الأدعية</button>
-      <button class="tile" data-go="prophets"><span><svg class="i"><use href="#i-book"/></svg></span>قصص الأنبياء</button>
-      <button class="tile" data-go="qibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
-      <button class="tile" data-go="kids"><span><svg class="i"><use href="#i-kid"/></svg></span>للأطفال</button>
-      <button class="tile" data-go="zakat"><span><svg class="i"><use href="#i-coin"/></svg></span>الزكاة</button>
-      <button class="tile" data-go="ramadan"><span><svg class="i"><use href="#i-lamp"/></svg></span>رمضان</button>
-      <button class="tile" data-go="settings"><span><svg class="i"><use href="#i-gear"/></svg></span>الإعدادات</button>
+    <div class="card mlist">
+      <button class="mrow" data-go="qibla"><span class="mi"><svg class="i"><use href="#i-compass"/></svg></span><span class="mt"><b>القبلة</b><small>اعرف اتجاه القبلة بدقة</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="ramadan"><span class="mi"><svg class="i"><use href="#i-lamp"/></svg></span><span class="mt"><b>رمضان</b><small>مواقيت الإمساك والإفطار</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="zakat"><span class="mi"><svg class="i"><use href="#i-coin"/></svg></span><span class="mt"><b>الزكاة</b><small>احسب زكاة مالك بسهولة</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="prophets"><span class="mi"><svg class="i"><use href="#i-book"/></svg></span><span class="mt"><b>قصص الأنبياء</b><small>تعرّف على سير الأنبياء</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="kids"><span class="mi"><svg class="i"><use href="#i-kid"/></svg></span><span class="mt"><b>للأطفال</b><small>أدعية وقصص للأطفال</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="hadith"><span class="mi"><svg class="i"><use href="#i-scroll"/></svg></span><span class="mt"><b>الأحاديث</b><small>أحاديث نبوية صحيحة</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="dua"><span class="mi"><svg class="i"><use href="#i-heart"/></svg></span><span class="mt"><b>الأدعية</b><small>أدعية من القرآن والسنة</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="news"><span class="mi"><svg class="i"><use href="#i-news"/></svg></span><span class="mt"><b>آخر الأخبار</b><small>جديد صفحة صدقة جارية</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-nav="saved"><span class="mi"><svg class="i"><use href="#i-bookmark"/></svg></span><span class="mt"><b>المحفوظات</b><small>أذكار وأحاديث حفظتها</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+      <button class="mrow" data-go="settings"><span class="mi"><svg class="i"><use href="#i-gear"/></svg></span><span class="mt"><b>الإعدادات</b><small>التنبيهات والشكل والموقع</small></span><svg class="i chev"><use href="#i-chev"/></svg></button>
     </div>
     <div class="card">
       <h2><svg class="i"><use href="#i-heart"/></svg>تابع صفحة «صدقة جارية»</h2>
@@ -246,7 +265,6 @@
 
   <!-- السبحة -->
   <section class="page" id="p-tasbeeh">
-    <div class="card pbanner"><div class="pbt"><b>السبحة الإلكترونية</b><span>اضغط على الدايرة للعدّ</span></div><div class="pbi"><img class="pic d" src="img/tasbih-d.webp" alt=""><img class="pic n" src="img/tasbih-n.webp" alt=""></div></div>
     <div class="card beads">
       <select id="tsel"></select>
       <button class="tap" id="tap"><span class="num" id="tnum">0</span><span id="tlabel"></span></button>
@@ -295,7 +313,7 @@
   <button data-p="home" class="on"><svg class="i"><use href="#i-home"/></svg>الرئيسية</button>
   <button data-p="quran"><svg class="i"><use href="#i-book"/></svg>القرآن</button>
   <button data-p="adhkar"><svg class="i"><use href="#i-moon"/></svg>الأذكار</button>
-  <button data-p="tasbeeh"><svg class="i"><use href="#i-beads"/></svg>السبحة</button>
+  <button data-p="saved"><svg class="i"><use href="#i-bookmark"/></svg>المحفوظات</button>
   <button data-p="more"><svg class="i"><use href="#i-grid"/></svg>المزيد</button>
 </nav>
 
@@ -338,5 +356,6 @@ window.addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/n
 <script src="quran-ui.js"></script>
 <script src="features.js"></script>
 <script src="chat.js"></script>
+<script src="design.js"></script>
 </body>
 </html>
