@@ -51,10 +51,10 @@
   const getFavs = () => store.get("favs", []);
   const setFavs = f => store.set("favs", f);
   const isFav = t => getFavs().some(x => x.t === t);
-  function toggleFav(t, s, kind) {
+  function toggleFav(t, s, kind, q) {
     let f = getFavs();
     if (f.some(x => x.t === t)) f = f.filter(x => x.t !== t);
-    else f.unshift({ t, s, k: kind, d: Date.now() });
+    else f.unshift(q ? { t, s, k: kind, q, d: Date.now() } : { t, s, k: kind, d: Date.now() });
     setFavs(f); return f.some(x => x.t === t);
   }
   window.toggleFav = toggleFav;
@@ -84,13 +84,28 @@
   }
   new MutationObserver(addDhikrFavs).observe($("adhkarList"), { childList: true });
 
+  let sCat = "الكل";
+  function ayahPage(q) {
+    const Q = window.QURAN; if (!Q || !q) return 0;
+    let p = 1; Q.pages.forEach(([ps, pa], i) => { if (ps < q[0] || (ps === q[0] && pa <= q[1])) p = i + 1; }); return p;
+  }
   function renderSaved() {
-    const f = getFavs();
-    $("savedList").innerHTML = f.length ? f.map((x, i) => `<div class="card saved"><div class="quote">${x.t}</div>
-      <div class="foot"><span class="src">${x.k ? x.k + " — " : ""}${x.s || ""}</span><span class="row"><button class="shr" data-i="${i}">↗ مشاركة</button><button class="favb on" data-r="${i}" aria-label="شيل من المحفوظات">${favIcon}</button></span></div></div>`).join("")
-      : `<div class="card center empty"><span class="emi"><svg class="i"><use href="#i-bookmark"/></svg></span><b>مفيش محفوظات لسه</b><div class="note">دوس على علامة الحفظ جنب أي ذِكر أو حديث أو دعاء، وهتلاقيه هنا.</div></div>`;
-    $("savedList").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const x = f[+b.dataset.i]; shareText(x.t + "\n(" + (x.s || "") + ")", b); });
-    $("savedList").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const x = f[+b.dataset.r]; toggleFav(x.t); renderSaved(); syncDayFavs(); });
+    const all = getFavs();
+    const cats = ["الكل", ...["آية", "حديث", "دعاء", "ذكر"].filter(k => all.some(x => x.k === k))];
+    if (!cats.includes(sCat)) sCat = "الكل";
+    $("savedCats").innerHTML = all.length ? cats.map(c => `<button class="${c === sCat ? "on" : ""}" data-c="${c}">${c === "الكل" ? "الكل" : c === "آية" ? "آيات" : c === "حديث" ? "أحاديث" : c === "دعاء" ? "أدعية" : "أذكار"}</button>`).join("") : "";
+    $("savedCats").querySelectorAll("button").forEach(b => b.onclick = () => { sCat = b.dataset.c; renderSaved(); });
+    const f = all.map((x, i) => ({ ...x, i })).filter(x => sCat === "الكل" || x.k === sCat);
+    $("savedList").innerHTML = all.length ? f.map(x => `<div class="card saved"><div class="quote${x.k === "آية" ? " qayah" : ""}">${x.t}</div>
+      <div class="foot"><span class="src">${x.k ? x.k + " — " : ""}${x.s || ""}</span><span class="row">${x.q ? `<button class="shr" data-o="${x.i}">📖 افتح</button>` : ""}<button class="shr" data-i="${x.i}">↗ مشاركة</button><button class="favb on" data-r="${x.i}" aria-label="شيل من المحفوظات">${favIcon}</button></span></div></div>`).join("")
+      : `<div class="card center empty"><span class="emi"><svg class="i"><use href="#i-bookmark"/></svg></span><b>مفيش محفوظات لسه</b><div class="note">دوس على علامة الحفظ جنب أي ذِكر أو حديث أو دعاء، أو على أي آية في المصحف، وهتلاقيه هنا.</div></div>`;
+    $("savedList").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const x = all[+b.dataset.i]; shareText(x.t + "\n(" + (x.s || "") + ")", b); });
+    $("savedList").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const x = all[+b.dataset.r]; toggleFav(x.t); renderSaved(); syncDayFavs(); });
+    $("savedList").querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      const x = all[+b.dataset.o];
+      document.querySelector('nav button[data-p="quran"]').click();
+      setTimeout(() => { const pg = ayahPage(x.q); if (pg && window.openQuranPage) openQuranPage(pg); else if (window.openQuranSura) openQuranSura(x.q[0]); }, 250);
+    });
   }
   window.renderSaved = renderSaved;
 
@@ -215,7 +230,23 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
     try { history.pushState({ p }, ""); } catch (e) {}
   }
   new MutationObserver(sync).observe($("p-home").parentNode, { attributes: true, subtree: true, attributeFilter: ["class"] });
+  // المصحف والقايمة بتاعة الآية: زرار الرجوع يقفلهم الأول
+  let ignorePop = 0; const byBack = {};
+  function overlay(id, key) {
+    let was = $(id).classList.contains("on");
+    new MutationObserver(() => {
+      const on = $(id).classList.contains("on");
+      if (on === was) return; was = on;
+      if (on) { try { history.pushState({ p: cur(), [key]: 1 }, ""); } catch (e) {} return; }
+      if (byBack[key]) { byBack[key] = false; return; }
+      if (history.state && history.state[key]) { ignorePop++; history.back(); }
+    }).observe($(id), { attributes: true, attributeFilter: ["class"] });
+  }
+  overlay("qReader", "reader"); overlay("qSheet", "sheet");
   window.addEventListener("popstate", e => {
+    if (ignorePop) { ignorePop--; return; }
+    if ($("qSheet").classList.contains("on")) { byBack.sheet = true; $("qSheet").classList.remove("on"); return; }
+    if ($("qReader").classList.contains("on")) { byBack.reader = true; $("qClose").click(); return; }
     const p = (e.state && e.state.p) || "home";
     if (p === cur()) return;
     restoring = true; openPage(p);
@@ -226,4 +257,31 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
     else document.querySelector('nav button[data-p="home"]').click();
   };
   sync();
+})();
+
+// ===== الحفظ في الأحاديث والأدعية والمصحف =====
+(function () {
+  const icon = '<svg class="i"><use href="#i-bookmark"/></svg>';
+  const isFav = t => store.get("favs", []).some(x => x.t === t);
+  function addListFavs(listId, kind) {
+    document.querySelectorAll("#" + listId + " > .card").forEach(c => {
+      if (c.querySelector(".favb")) return;
+      const q = c.querySelector(".quote"), sh = c.querySelector(".foot button"); if (!q || !sh) return;
+      const t = q.textContent, s = ((c.querySelector(".src") || {}).textContent || "").split(" — ")[0];
+      const b = document.createElement("button");
+      b.className = "favb" + (isFav(t) ? " on" : ""); b.setAttribute("aria-label", "حفظ"); b.innerHTML = icon;
+      b.onclick = ev => { ev.stopPropagation(); b.classList.toggle("on", toggleFav(t, s, kind)); };
+      const wrap = document.createElement("span"); wrap.className = "row favrow";
+      sh.parentNode.insertBefore(wrap, sh); wrap.appendChild(b); wrap.appendChild(sh);
+    });
+  }
+  [["hadithList", "حديث"], ["duaList", "دعاء"]].forEach(([id, k]) => {
+    new MutationObserver(() => addListFavs(id, k)).observe($(id), { childList: true });
+    addListFavs(id, k);
+  });
+  // المصحف: زرار «احفظ الآية» في القايمة اللي بتطلع لما تدوس على آية
+  const ayahText = () => { const Q = window.QURAN, s = +$("qSheet").dataset.s, a = +$("qSheet").dataset.a; return Q && s ? { t: "﴿" + Q.ayat[s - 1][a - 1] + "﴾", s: "سورة " + Q.suras[s - 1].name + " - " + ar(a), q: [s, a] } : null; };
+  function syncAyahFav() { const x = ayahText(); const on = !!(x && isFav(x.t)); $("qsFav").classList.toggle("on", on); $("qsFav").querySelector("span").textContent = on ? "محفوظة في المحفوظات ✓" : "احفظ الآية في المحفوظات"; }
+  new MutationObserver(syncAyahFav).observe($("qSheet"), { attributes: true, attributeFilter: ["class", "data-a"] });
+  $("qsFav").onclick = () => { const x = ayahText(); if (!x) return; toggleFav(x.t, x.s, "آية", x.q); syncAyahFav(); };
 })();
