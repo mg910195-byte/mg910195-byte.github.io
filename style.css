@@ -464,3 +464,48 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:210px;point
 .tgoal select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 .tgoal.done{background:color-mix(in srgb,var(--gold) 22%,var(--card))}
 .tgoal.done span::after{content:" ✓"}
+
+/* ===== شاشة البداية ===== */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding-top:calc(90px + env(safe-area-inset-top));transition:opacity .5s;overflow:hidden}
+#splash.out{opacity:0;pointer-events:none}
+#splash .spl-in{width:120px;height:120px}
+#splash .spl-t{font-family:"QuranFont","Amiri",serif;font-size:40px;font-weight:700;color:var(--g);margin-top:18px}
+[data-theme="dark"] #splash .spl-t{color:var(--goldl)}
+#splash .spl-s{font-size:15px;color:var(--mut);margin-top:4px}
+#splash .spl-orn{color:var(--gold);font-size:12px;margin-top:12px;letter-spacing:30px}
+#splash .spl-scene{position:absolute;left:0;right:0;bottom:0;height:46%;-webkit-mask:linear-gradient(to top,#000 65%,transparent);mask:linear-gradient(to top,#000 65%,transparent)}
+#splash .spl-scene .pic{object-fit:cover;object-position:center bottom}
+
+/* آية اليوم */
+.qayah{font-family:"QuranFont","Amiri",serif;font-size:22px;line-height:2;text-align:center;color:var(--g)}
+.ayq .src{text-align:center}
+.ayq{background-image:radial-gradient(circle at 0 0,color-mix(in srgb,var(--gold) 10%,transparent) 0 60px,transparent 61px),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--gold) 10%,transparent) 0 60px,transparent 61px)}
+
+/* ورد اليوم */
+.wcard{padding:20px 18px}
+.wtop{text-align:center;display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.wjuz{font-family:"QuranFont","Amiri",serif;font-size:28px;color:var(--g)}
+[data-theme="dark"] .wjuz{color:var(--goldl)}
+.wbar{height:8px;border-radius:8px;background:var(--chip);overflow:hidden}
+.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--goldl));border-radius:8px}
+.wmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin:6px 0 16px}
+.pill.big{font-size:15px;padding:11px 28px;background:color-mix(in srgb,var(--gold) 30%,var(--card));margin:0 auto 16px;display:inline-block}
+.wst{margin-bottom:10px}
+
+/* الأذكار: كارت واحد + أسهم */
+#p-adhkar:not(.allmode) #adhkarList .dhikr:not(.cur){display:none}
+#p-adhkar:not(.allmode) #adhkarList .dhikr{min-height:330px;display:flex;flex-direction:column;justify-content:space-between;padding:22px 18px;background-image:radial-gradient(circle at 0 0,color-mix(in srgb,var(--gold) 10%,transparent) 0 70px,transparent 71px),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--gold) 10%,transparent) 0 70px,transparent 71px)}
+#p-adhkar:not(.allmode) #adhkarList .dhikr .quote{text-align:center;font-size:21px;line-height:2.05;margin:auto 0}
+.apager{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 14px}
+.apager button:not(.linka){width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--g);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.apager #aPrev svg{transform:scaleX(-1)}
+.apager button:disabled{opacity:.35}
+.apager #aPos{font-weight:800;color:var(--g);min-width:60px;text-align:center}
+#p-adhkar.allmode .apager button:not(.linka),#p-adhkar.allmode #aPos{display:none}
+
+/* الإعدادات: صفوف بسيطة */
+#p-settings .card h2{font-size:13px;color:var(--mut);font-weight:700;margin-bottom:6px}
+#p-settings .card h2 svg.i{width:16px;height:16px}
+#p-settings .set{padding:12px 2px;border-bottom:1px solid var(--line)}
+#p-settings .set:last-of-type{border-bottom:0}
+#p-settings .note{font-size:11.5px}

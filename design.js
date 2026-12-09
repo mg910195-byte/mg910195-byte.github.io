@@ -1,7 +1,15 @@
 // ===== التصميم الجديد (ديسمبر 2026): شاشة المواقيت، المحفوظات، أزرار الرئيسية =====
 (function () {
   titles.saved = "المحفوظات"; titles.times = "مواقيت الصلاة";
-  const PT_TITLES = { tasbeeh: "التسبيح", times: "مواقيت الصلاة" };
+  // آية اليوم
+  function renderAyah() {
+    const A = window.AYAT_DAY || []; if (!A.length) return;
+    const x = A[dayOfYear() % A.length];
+    $("ayah").textContent = "﴿" + x.t + "﴾";
+    $("ayahSrc").textContent = x.s.replace(/\d+/g, d => ar(d));
+  }
+  renderAyah();
+  const PT_TITLES = { tasbeeh: "التسبيح", times: "مواقيت الصلاة", wird: "ورد اليوم" };
 
   // صفحة من غير زرار في الشريط (الرئيسية تفضل منورة تحت)
   window.showPage = function (p, navOn) {
@@ -9,6 +17,7 @@
     document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
     $("title").textContent = PT_TITLES[p] || titles[p] || "";
     if (p === "times") renderTimesPage();
+    if (p === "wird") renderWird();
     window.scrollTo(0, 0);
   };
 
@@ -57,7 +66,7 @@
   }
   document.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => {
     const k = b.dataset.fav;
-    b.classList.toggle("on", toggleFav($(k).textContent, $(k + "Src").textContent, k === "dua" ? "دعاء" : "حديث"));
+    b.classList.toggle("on", toggleFav($(k).textContent, $(k + "Src").textContent, k === "dua" ? "دعاء" : k === "ayah" ? "آية" : "حديث"));
   });
   new MutationObserver(syncDayFavs).observe($("hadith"), { childList: true, characterData: true, subtree: true });
   syncDayFavs();
@@ -122,3 +131,62 @@ $("qTsb").onclick = () => showPage("tasbeeh");
   new MutationObserver(applyGoal).observe($("ttotal"), { childList: true, characterData: true, subtree: true });
   applyGoal();
 })();
+
+// ===== ورد اليوم =====
+function renderWird() {
+  const kh = store.get("khatma", null), box = $("wirdBox"), J = window.JUZ_START || [];
+  const juzOfPage = p => { let j = 1; J.forEach((s, i) => { if (s <= p) j = i + 1; }); return j; };
+  if (!kh) {
+    box.innerHTML = `<div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">ابدأ خطة ختمة</b></div>
+      <div class="note center">اختار هتختم القرآن في قد إيه، وإحنا نقسّملك الورد كل يوم.</div>
+      <div class="center"><button class="pill big" id="wPlan">اختار الخطة</button></div>`;
+    $("wPlan").onclick = () => document.querySelector('nav button[data-p="quran"]').click();
+    return;
+  }
+  const pos = Math.min(604, kh.pos), juz = juzOfPage(pos), pct = Math.round(100 * (kh.pos - 1) / 604);
+  const doneJuz = J.filter((s, i) => (J[i + 1] || 605) <= kh.pos).length;
+  const NUM = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون","الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
+  const doneToday = kh.last === dayKey(new Date());
+  box.innerHTML = `<div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">الجزء ${NUM[juz - 1]}</b></div>
+    <div class="wbar"><i style="width:${pct}%"></i></div><div class="wmeta"><span>${ar(pct)}٪</span><span>صفحة ${ar(pos)} - جزء ${ar(juz)}</span></div>
+    <div class="center"><button class="pill big" id="wGo">${doneToday ? "اقرأ زيادة" : "متابعة القراءة"}</button></div>
+    <div class="tstats wst"><div><b>${ar(doneJuz)}</b><span>أجزاء خلصت</span></div><div><b>${ar(kh.daily)}</b><span>صفحة يوميًا</span></div><div><b>${ar(kh.count || 0)}</b><span>ختمة</span></div></div>
+    <div class="note center">${doneToday ? "خلّصت ورد النهارده، ربنا يتقبل 🤍" : "ورد النهارده: من صفحة " + ar(pos) + " لـ " + ar(Math.min(604, pos + kh.daily - 1))}</div>`;
+  $("wGo").onclick = () => { document.querySelector('nav button[data-p="quran"]').click(); setTimeout(() => window.openQuranPage && openQuranPage(pos), 200); };
+}
+$("tileWird").onclick = () => showPage("wird");
+$("qBanGo").onclick = () => showPage("wird");
+
+// ===== رمضان: صف الإمساكية =====
+$("rGoTable").onclick = () => $("rTableCard").scrollIntoView({ behavior: "smooth", block: "start" });
+
+// ===== الأذكار: ذِكر واحد في كل مرة بأسهم (زي التصميم) =====
+(function () {
+  let idx = 0, lastMode = null, lastDone = null, all = store.get("adhAll", false);
+  const cards = () => [...document.querySelectorAll("#adhkarList .dhikr")];
+  function show() {
+    const cs = cards(); if (!cs.length) return;
+    idx = Math.max(0, Math.min(idx, cs.length - 1));
+    cs.forEach((c, i) => c.classList.toggle("cur", i === idx));
+    $("aPos").textContent = ar(idx + 1) + " من " + ar(cs.length);
+    $("aPrev").disabled = idx === 0; $("aNext").disabled = idx === cs.length - 1;
+  }
+  function onRender() {
+    const cs = cards(); if (!cs.length) return;
+    if (mode !== lastMode) { lastMode = mode; idx = Math.max(0, cs.findIndex(c => !c.classList.contains("done"))); }
+    else if (lastDone === false && cs[idx] && cs[idx].classList.contains("done")) {
+      const nx = cs.findIndex((c, i) => i > idx && !c.classList.contains("done"));
+      if (nx > -1) setTimeout(() => { idx = nx; show(); }, 450);
+    }
+    show(); lastDone = cs[idx] ? cs[idx].classList.contains("done") : null;
+  }
+  new MutationObserver(onRender).observe($("adhkarList"), { childList: true });
+  $("aPrev").onclick = () => { idx--; show(); lastDone = cards()[idx].classList.contains("done"); };
+  $("aNext").onclick = () => { idx++; show(); lastDone = cards()[idx].classList.contains("done"); };
+  function setAll(v) { all = v; store.set("adhAll", v); $("p-adhkar").classList.toggle("allmode", v); $("aAll").textContent = v ? "واحد واحد" : "عرض الكل"; }
+  $("aAll").onclick = () => setAll(!all);
+  setAll(all);
+})();
+
+// ===== شاشة البداية =====
+setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 600); } }, 1300);

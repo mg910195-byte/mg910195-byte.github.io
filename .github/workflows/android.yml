@@ -25,7 +25,7 @@ jobs:
           run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
           run npm install --no-audit --no-fund
           mkdir -p www
-          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../design.js ../quran.js ../reciters.js ../tafsir.js ../prophets.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png ../hero-bg.webp ../hero-bg-day.webp www/ && cp -r ../img www/
+          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../design.js ../design-data.js ../quran.js ../reciters.js ../tafsir.js ../prophets.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png ../hero-bg.webp ../hero-bg-day.webp www/ && cp -r ../img www/
           run npx cap add android
           run node patch.js
           run npx cap sync android
