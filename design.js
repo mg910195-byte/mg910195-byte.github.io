@@ -95,3 +95,17 @@
 document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => document.querySelector('nav button[data-p="' + b.dataset.nav + '"]').click());
 $("qBanGo").onclick = () => $("tileWird").click();
 $("qTsb").onclick = () => showPage("tasbeeh");
+// ===== السبحة: حلقة الدورة (٣٣) + الدورات + أذكار مقترحة =====
+(function () {
+  const FADL = ["سبحان الله وبحمده: من قالها مائة مرة حُطّت خطاياه", "الحمد لله تملأ الميزان", "أفضل الذكر لا إله إلا الله", "من الباقيات الصالحات", "أستغفر الله وأتوب إليه", "كنز من كنوز الجنة", "من صلى عليّ صلاة صلى الله عليه بها عشرًا"];
+  function sync() {
+    const c = tCount % 33, rounds = Math.floor(tCount / 33);
+    $("tap").style.setProperty("--tp", tCount && !c ? 1 : c / 33);
+    $("tRounds").textContent = ar(rounds);
+    document.querySelectorAll("#tSug button").forEach((b, i) => b.classList.toggle("on", i === tIdx));
+  }
+  $("tSug").innerHTML = TASBEEH.map((t, i) => `<button data-i="${i}"><b>${t}</b><small>${FADL[i] || ""}</small></button>`).join("");
+  $("tSug").querySelectorAll("button").forEach(b => b.onclick = () => { $("tsel").value = b.dataset.i; $("tsel").onchange({ target: $("tsel") }); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  new MutationObserver(sync).observe($("tnum"), { childList: true, characterData: true, subtree: true });
+  sync();
+})();

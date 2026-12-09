@@ -266,11 +266,13 @@
   <!-- السبحة -->
   <section class="page" id="p-tasbeeh">
     <div class="card beads">
+      <div class="tsbimg"><img class="pic d" src="img/tasbih-d.webp" alt=""><img class="pic n" src="img/tasbih-d.webp" alt=""></div>
       <select id="tsel"></select>
       <button class="tap" id="tap"><span class="num" id="tnum">0</span><span id="tlabel"></span></button>
-      <div class="src">إجمالي النهارده: <b id="ttotal">0</b></div>
+      <div class="tstats"><div><b id="tRounds">٠</b><span>دورة (٣٣)</span></div><div><b id="ttotal">0</b><span>إجمالي النهارده</span></div><div><b id="tGoal">١٠٠</b><span>هدف اليوم</span></div></div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="treset">تصفير</button></div>
     </div>
+    <div class="card"><h2>أذكار مقترحة</h2><div class="tsug" id="tSug"></div></div>
   </section>
 
   <!-- القبلة -->
@@ -278,13 +280,13 @@
     <div class="card center">
       <h2>اتجاه القبلة</h2>
       <div class="compass" id="compass"><div class="kaaba">🕋</div><div class="rug" id="rug"><svg viewBox="0 0 92 150" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#c9a24a" stroke-width="1.4">
+          <g stroke="#d9b26a" stroke-width="1.4">
             <line x1="12" y1="2" x2="12" y2="10"/><line x1="22" y1="2" x2="22" y2="10"/><line x1="32" y1="2" x2="32" y2="10"/><line x1="42" y1="2" x2="42" y2="10"/><line x1="50" y1="2" x2="50" y2="10"/><line x1="60" y1="2" x2="60" y2="10"/><line x1="70" y1="2" x2="70" y2="10"/><line x1="80" y1="2" x2="80" y2="10"/>
             <line x1="12" y1="140" x2="12" y2="148"/><line x1="22" y1="140" x2="22" y2="148"/><line x1="32" y1="140" x2="32" y2="148"/><line x1="42" y1="140" x2="42" y2="148"/><line x1="50" y1="140" x2="50" y2="148"/><line x1="60" y1="140" x2="60" y2="148"/><line x1="70" y1="140" x2="70" y2="148"/><line x1="80" y1="140" x2="80" y2="148"/>
           </g>
-          <rect x="6" y="10" width="80" height="130" rx="4" fill="#8c1d2c"/>
+          <rect x="6" y="10" width="80" height="130" rx="4" fill="#4a3220"/>
           <rect x="11" y="15" width="70" height="120" rx="2" fill="none" stroke="#e8c36a" stroke-width="2.5"/>
-          <path d="M18 128 V52 Q18 24 46 22 Q74 24 74 52 V128 Z" fill="#b02a3c" stroke="#e8c36a" stroke-width="2"/>
+          <path d="M18 128 V52 Q18 24 46 22 Q74 24 74 52 V128 Z" fill="#7a5230" stroke="#e8c36a" stroke-width="2"/>
           <path d="M46 30 Q56 36 54 46 L46 40 L38 46 Q36 36 46 30Z" fill="#e8c36a"/>
           <g fill="#e8c36a"><circle cx="46" cy="70" r="4"/><circle cx="46" cy="90" r="3"/><circle cx="46" cy="108" r="3"/><circle cx="32" cy="90" r="2.2"/><circle cx="60" cy="90" r="2.2"/></g>
           <path d="M18 128 H74" stroke="#e8c36a" stroke-width="2"/>
