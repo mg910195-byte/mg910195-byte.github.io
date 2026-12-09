@@ -27,7 +27,7 @@ function adhkarDone(m) {
   return ADHKAR.map((x, i) => ({ i, n: x.n, ok: x.t || x[m] })).filter(x => x.ok).every(x => (done[x.i] || 0) >= x.n);
 }
 function autoTicks(t) {
-  if (store.get("tTotal-" + todayKey(), 0) >= 100) t.tasbeeh = 1;
+  if (store.get("tTotal-" + todayKey(), 0) >= store.get("tGoal", 100)) t.tasbeeh = 1;
   try { if (adhkarDone("m")) t.am = 1; if (adhkarDone("e")) t.pm = 1; } catch (e) {}
   const kh = store.get("khatma", null); if (kh && kh.last === dayKey(new Date())) t.quran = 1;
   return t;

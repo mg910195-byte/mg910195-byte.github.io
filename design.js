@@ -109,3 +109,16 @@ $("qTsb").onclick = () => showPage("tasbeeh");
   new MutationObserver(sync).observe($("tnum"), { childList: true, characterData: true, subtree: true });
   sync();
 })();
+// ===== هدف السبحة اليومي (اختياري لحد ١٠٠٠) =====
+(function () {
+  function applyGoal() {
+    const g = store.get("tGoal", 100);
+    $("tGoalSel").value = g; $("tGoal").textContent = ar(g);
+    const goal = GOALS.find(x => x.k === "tasbeeh"); if (goal) goal.t = "📿 " + ar(g) + " تسبيحة";
+    const done = store.get("tTotal-" + todayKey(), 0) >= g;
+    document.querySelector(".tgoal").classList.toggle("done", done);
+  }
+  $("tGoalSel").onchange = e => { store.set("tGoal", +e.target.value); applyGoal(); if (window.renderTracker) renderTracker(); };
+  new MutationObserver(applyGoal).observe($("ttotal"), { childList: true, characterData: true, subtree: true });
+  applyGoal();
+})();
