@@ -509,3 +509,20 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:210px;point
 #p-settings .set{padding:12px 2px;border-bottom:1px solid var(--line)}
 #p-settings .set:last-of-type{border-bottom:0}
 #p-settings .note{font-size:11.5px}
+
+
+/* ===== الليلي: رجوع لإحساس البني القديم ===== */
+[data-theme="dark"] body::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 6l6 16 16 6-16 6-6 16-6-16-16-6 16-6z' fill='none' stroke='%23e3d4b5' stroke-width='.8'/%3E%3C/svg%3E");background-size:auto;opacity:.07}
+[data-theme="dark"] body::after{opacity:.05}
+[data-theme="dark"] .time.on{background:var(--goldl);color:#3a2212}
+[data-theme="dark"] .time.on b{color:#3a2212}
+[data-theme="dark"] .time.on::before{background:#3a2212}
+[data-theme="dark"] .timesbar .time{background:var(--chip)}
+[data-theme="dark"] .timesbar .time.on{background:var(--goldl)}
+[data-theme="dark"] .ptrow.on{background:var(--goldl);box-shadow:none}
+[data-theme="dark"] .ptrow.on .ptn,[data-theme="dark"] .ptrow.on .ptt{color:#3a2212}
+[data-theme="dark"] .ptrow.on .pti{background:#3a2212}
+[data-theme="dark"] .rtile span,[data-theme="dark"] .mrow .mi,[data-theme="dark"] .favb,[data-theme="dark"] .apager button:not(.linka){background:var(--chip);border-color:#3a2e22}
+[data-theme="dark"] .card,[data-theme="dark"] .rtile span{box-shadow:0 2px 10px var(--shadow)}
+[data-theme="dark"] .pill,[data-theme="dark"] .pill.big{background:var(--goldl);color:#3a2212;box-shadow:none}
+[data-theme="dark"] .tstats div,[data-theme="dark"] .tgoal{background:var(--chip)}
