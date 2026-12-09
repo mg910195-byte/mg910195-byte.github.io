@@ -1,4 +1,4 @@
-const CACHE = "salaty-v22";
+const CACHE = "salaty-v23";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./manifest.json", "./privacy.html",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png",
   "./quran-ui.js", "./features.js", "./chat.js", "./design.js", "./design-data.js", "./img/logo-d.webp", "./img/logo-n.webp", "./img/scene-d.webp", "./img/scene-n.webp", "./quran.js", "./reciters.js", "./AmiriQuran.ttf", "./style.css", "./Vazirmatn.woff2", "./hero-bg.webp", "./hero-bg-day.webp", "./img/quran-d.webp", "./img/quran-n.webp", "./img/compass-d.webp", "./img/compass-n.webp", "./img/lantern-d.webp", "./img/lantern-n.webp", "./img/moon-d.webp", "./img/moon-n.webp", "./img/tasbih-d.webp", "./img/tasbih-n.webp"];

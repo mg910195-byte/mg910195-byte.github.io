@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "شكل جديد للتطبيق: شاشة مواقيت الصلاة، المحفوظات، آية اليوم، ورد اليوم، سبحة بهدف يومي وأذكار جديدة، والأذكار ذِكر ذِكر" > whatsnew/whatsnew-ar
+          echo "زرار رجوع في كل الصفحات، وزرار الرجوع في الموبايل بيرجعك للصفحة اللي قبلها، ومتابعتي النهارده رجعت للرئيسية" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
