@@ -194,7 +194,7 @@ function isNight() {
 function applyTheme() {
   const t = store.get("theme", "auto"), dark = t === "dark" || (t === "auto" && isNight());
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#15110d" : "#f7f0e3";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dark ? "#0f1a2e" : "#f8f3ea";
 }
 function renderTheme() { const t = store.get("theme", "auto"); document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("on", b.dataset.themeSet === t)); }
 document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => { store.set("theme", b.dataset.themeSet); applyTheme(); renderTheme(); });
