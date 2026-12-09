@@ -358,3 +358,29 @@ body::before{opacity:.35}
 [data-theme="dark"] .kid{filter:brightness(.92)}
 .dhikr.done .cnt,#qRepBar,.sw input:checked+span{color:#fff}
 [data-theme="dark"] .dhikr.done .cnt,[data-theme="dark"] #qRepBar{color:#0f1a2e}
+
+/* كارت الصلاة بصور التصميم الجديد: الجامع على الشمال وبيختفي ناحية الكلام */
+.hero{background:#f6f0e7;border:1px solid #ede3d1;box-shadow:0 6px 18px rgba(74,52,32,.1);color:var(--ink)}
+.hero::before,:root:not([data-theme="dark"]) .hero::before{background:url("hero-bg-day.webp") left center/cover no-repeat;filter:none}
+.hero::after,:root:not([data-theme="dark"]) .hero::after{background:none}
+:root:not([data-theme="dark"]) .hero .lbl,:root:not([data-theme="dark"]) .hero .nm,:root:not([data-theme="dark"]) .hero .cd,:root:not([data-theme="dark"]) .hero .loc{text-shadow:none}
+.hero .lbl{color:#8a6424}
+.hero .nm{color:#3a2a1a}
+.hero .cd{color:#7a5420}
+.hero .loc{color:#7a6a55}
+.hero .loc svg.i{color:#b8893f}
+.time{background:rgba(255,255,255,.65);border:1px solid #ede3d1;color:#7a6a55}
+.time b{color:#3a2a1a}
+.time.on{background:#ecd9b0;border-color:#dfc489;color:#5a3c14}
+.time.on b{color:#3a2a1a}
+[data-theme="dark"] .hero{background:#031526;border:1px solid rgba(226,185,100,.35);box-shadow:0 10px 26px rgba(0,0,0,.45);color:#fff}
+[data-theme="dark"] .hero::before{background:url("hero-bg.webp") left center/cover no-repeat;filter:none}
+[data-theme="dark"] .hero::after{background:linear-gradient(to top,rgba(3,21,38,.7),rgba(3,21,38,0) 40%)}
+[data-theme="dark"] .hero .lbl{color:var(--goldl)}
+[data-theme="dark"] .hero .nm{color:#fff}
+[data-theme="dark"] .hero .cd{color:#ecca85}
+[data-theme="dark"] .hero .loc{color:#c9d1e0}
+[data-theme="dark"] .time{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#9aa6bd}
+[data-theme="dark"] .time b{color:#fff}
+[data-theme="dark"] .time.on{background:rgba(226,185,100,.18);border-color:var(--gold);color:var(--goldl)}
+[data-theme="dark"] .time.on b{color:var(--goldl)}
