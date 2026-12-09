@@ -64,17 +64,25 @@
       
       
       <div class="lbl">الصلاة الجاية</div>
+      <span class="herogo">المواقيت <svg class="i"><use href="#i-chev"/></svg></span>
       <div class="nm" id="nextName">…</div>
       <div class="cd" id="nextCd">--:--:--</div>
       <button class="loc" id="locBtn"><svg class="i"><use href="#i-pin"/></svg><span id="locLabel"></span><span id="nextAt"></span></button>
     </div>
-    <div class="card timesbar" id="timesBar"><div class="times" id="times"></div></div>
+    <div class="card timesbar" id="timesBar"><div class="times" id="times"></div><div class="tbmore">كل المواقيت <svg class="i"><use href="#i-chev"/></svg></div></div>
     <div class="rtiles">
       <button class="rtile" id="tileWird"><span><svg class="i"><use href="#i-book"/></svg></span>ورد اليوم</button>
       <button class="rtile" id="tileAm"><span><svg class="i"><use href="#i-sun"/></svg></span>أذكار الصباح</button>
       <button class="rtile" id="tileTsb"><span><svg class="i"><use href="#i-beads"/></svg></span>التسبيح</button>
       <button class="rtile" id="tileQibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
       <button id="toolZakat" hidden></button><button id="toolRamadan" hidden></button>
+    </div>
+    <div class="card trk" id="trkCard">
+      <div class="ch"><h2>متابعتي النهارده</h2><button class="linka" id="trkToggle">عرض الكل</button></div>
+        <div id="trkPrayers"></div>
+      <div class="bar"><i id="trkBar"></i></div>
+      <div class="trkmeta"><span id="trkCount"></span><b id="trkStreak"></b></div>
+      <div class="trkmore"><div id="trkGoals"></div><div id="trkWeek"></div></div>
     </div>
     <div class="card dayq ayq">
       <div class="ch"><h2>آية اليوم</h2><span class="row"><button class="linka" data-share="ayah">مشاركة</button><button class="favb" data-fav="ayah" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>
@@ -97,14 +105,6 @@
   <section class="page" id="p-times">
     <div class="card center ptdate"><div class="dates" id="dates2"></div><div class="src ptloc"><svg class="i"><use href="#i-pin"/></svg><span id="ptLoc"></span></div></div>
     <div class="card ptlist" id="ptList"></div>
-    <div class="card trk" id="trkCard">
-      <div class="ch"><h2>متابعة الصلاة</h2><button class="linka" id="trkToggle">عرض الكل</button></div>
-      <div class="note center" style="margin:-6px 0 8px">التزم بصلاتك في وقتها</div>
-      <div id="trkPrayers"></div>
-      <div class="bar"><i id="trkBar"></i></div>
-      <div class="trkmeta"><span id="trkCount"></span><b id="trkStreak"></b></div>
-      <div class="trkmore"><div id="trkGoals"></div><div id="trkWeek"></div></div>
-    </div>
   </section>
 
   <!-- ورد اليوم -->
