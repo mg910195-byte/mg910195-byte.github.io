@@ -352,9 +352,16 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 :root:not([data-theme="dark"]) .time b{color:#3a2a1a}
 :root:not([data-theme="dark"]) .time.on{background:#ecd9b0;border-color:#dfc489;color:#5a3c14}
 
-/* صور بدل الأيقونات (المصحف، القبلة، الفانوس، الهلال، السبحة) */
+/* صور التصميم (نسخة نهاري ونسخة ليلي) */
 .pic{display:block;width:100%;height:100%;object-fit:contain}
 [data-theme="dark"] .pic.d,:root:not([data-theme="dark"]) .pic.n{display:none}
-.tile span.picw{width:54px;height:46px;background:none;border-radius:0}
-.navpic{display:block;width:30px;height:26px;margin-bottom:1px}
-nav button:not(.on) .navpic{opacity:.85}
+
+/* صور الشاشات (زي التصميم): بانر فوق القرآن والسبحة، وهلال وفانوس في رمضان */
+.pbanner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;min-height:112px;overflow:hidden}
+.pbt{display:flex;flex-direction:column;gap:4px}
+.pbt b{font-family:"QuranFont","Amiri",serif;font-size:22px;color:var(--g);line-height:1.4}
+[data-theme="dark"] .pbt b{color:var(--goldl)}
+.pbt span{font-size:13px;color:var(--mut)}
+.pbi{width:150px;height:96px;flex:0 0 auto}
+#rHead{background-repeat:no-repeat;background-image:url("img/lantern-d.webp"),url("img/moon-d.webp");background-size:auto 92px,auto 86px;background-position:left 14px bottom 10px,left 52px top 8px;min-height:130px;padding-left:150px}
+[data-theme="dark"] #rHead{background-image:url("img/lantern-n.webp"),url("img/moon-n.webp")}
