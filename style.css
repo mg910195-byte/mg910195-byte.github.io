@@ -528,3 +528,4 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:210px;point
 [data-theme="dark"] .tstats div,[data-theme="dark"] .tgoal{background:var(--chip)}
 .wimg{height:150px;max-width:240px;margin:0 auto 10px}
 .wimg.sm{height:110px;max-width:180px}
+#tlabel{padding:0 30px;font-size:15px;line-height:1.55;text-align:center}
