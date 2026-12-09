@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "chat.js", "quran.js", "reciters.js", "tafsir.js", "prophets.js", "style.css"]
+    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "chat.js", "quran.js", "reciters.js", "tafsir.js", "prophets.js", "style.css", "design.js", "design-data.js", "img/**", "sw.js"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "أذان الحرم المكي وأذكار الصباح والمساء وذكر كل ساعة بالصوت، أحاديث وأدعية جديدة، آخر الأخبار، ورسائل من صدقة جارية" > whatsnew/whatsnew-ar
+          echo "شكل جديد للتطبيق: شاشة مواقيت الصلاة، المحفوظات، آية اليوم، ورد اليوم، سبحة بهدف يومي وأذكار جديدة، والأذكار ذِكر ذِكر" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
