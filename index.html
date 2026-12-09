@@ -41,6 +41,7 @@
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4m8-4v4"/></symbol>
 </defs></svg>
 <header class="dh">
+  <button class="ib" id="backBtn" aria-label="رجوع"><svg class="i"><use href="#i-chev"/></svg></button>
   <button class="ib" id="setBtn" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
   <div class="htitle"><h1 id="title">صلاتي وأذكاري</h1><div class="dates" id="dates"></div></div>
   <button class="ib" data-chat aria-label="اسأل صلاتي"><svg class="i"><use href="#i-chat"/></svg></button>
@@ -68,6 +69,13 @@
       <button class="loc" id="locBtn"><svg class="i"><use href="#i-pin"/></svg><span id="locLabel"></span><span id="nextAt"></span></button>
     </div>
     <div class="card timesbar" id="timesBar"><div class="times" id="times"></div></div>
+    <div class="rtiles">
+      <button class="rtile" id="tileWird"><span><svg class="i"><use href="#i-book"/></svg></span>ورد اليوم</button>
+      <button class="rtile" id="tileAm"><span><svg class="i"><use href="#i-sun"/></svg></span>أذكار الصباح</button>
+      <button class="rtile" id="tileTsb"><span><svg class="i"><use href="#i-beads"/></svg></span>التسبيح</button>
+      <button class="rtile" id="tileQibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
+      <button id="toolZakat" hidden></button><button id="toolRamadan" hidden></button>
+    </div>
     <div class="card dayq ayq">
       <div class="ch"><h2>آية اليوم</h2><span class="row"><button class="linka" data-share="ayah">مشاركة</button><button class="favb" data-fav="ayah" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>
       <div class="quote qayah" id="ayah"></div>
@@ -77,13 +85,6 @@
       <div class="ch"><h2>حديث اليوم</h2><span class="row"><button class="linka" data-share="hadith">مشاركة</button><button class="favb" data-fav="hadith" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>
       <div class="quote" id="hadith"></div>
       <div class="src" id="hadithSrc"></div>
-    </div>
-    <div class="rtiles">
-      <button class="rtile" id="tileWird"><span><svg class="i"><use href="#i-book"/></svg></span>ورد اليوم</button>
-      <button class="rtile" id="tileAm"><span><svg class="i"><use href="#i-sun"/></svg></span>أذكار الصباح</button>
-      <button class="rtile" id="tileTsb"><span><svg class="i"><use href="#i-beads"/></svg></span>التسبيح</button>
-      <button class="rtile" id="tileQibla"><span><svg class="i"><use href="#i-compass"/></svg></span>القبلة</button>
-      <button id="toolZakat" hidden></button><button id="toolRamadan" hidden></button>
     </div>
     <div class="card">
       <div class="ch"><h2>دعاء اليوم</h2><span class="row"><button class="linka" data-share="dua">مشاركة</button><button class="favb" data-fav="dua" aria-label="حفظ"><svg class="i"><use href="#i-bookmark"/></svg></button></span></div>

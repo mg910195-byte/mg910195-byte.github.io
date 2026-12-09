@@ -190,3 +190,40 @@ $("rGoTable").onclick = () => $("rTableCard").scrollIntoView({ behavior: "smooth
 
 // ===== شاشة البداية =====
 setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 600); } }, 1300);
+
+// ===== زرار الرجوع + زرار الرجوع بتاع الموبايل =====
+(function () {
+  const MAIN = ["home", "quran", "adhkar", "saved", "more"];
+  const cur = () => { const p = document.querySelector(".page.on"); return p ? p.id.slice(2) : "home"; };
+  let restoring = false, last = cur();
+  try { history.replaceState({ p: last }, ""); } catch (e) {}
+  function openPage(p) {
+    if (MAIN.includes(p)) return document.querySelector('nav button[data-p="' + p + '"]').click();
+    if (p === "times" || p === "wird" || p === "tasbeeh") return showPage(p);
+    if (p === "chat") return document.querySelector("[data-chat]").click();
+    if (p === "settings") return $("setBtn").click();
+    const g = document.querySelector('#p-more [data-go="' + p + '"]') || document.querySelector('[data-go="' + p + '"]');
+    if (g) return g.click();
+    document.querySelector('nav button[data-p="home"]').click();
+  }
+  function sync() {
+    const p = cur();
+    document.body.classList.toggle("sub", !MAIN.includes(p));
+    if (p === last) return;
+    last = p;
+    if (restoring) { restoring = false; return; }
+    try { history.pushState({ p }, ""); } catch (e) {}
+  }
+  new MutationObserver(sync).observe($("p-home").parentNode, { attributes: true, subtree: true, attributeFilter: ["class"] });
+  window.addEventListener("popstate", e => {
+    const p = (e.state && e.state.p) || "home";
+    if (p === cur()) return;
+    restoring = true; openPage(p);
+    setTimeout(() => { restoring = false; }, 50);
+  });
+  $("backBtn").onclick = () => {
+    if (history.state && history.length > 1) history.back();
+    else document.querySelector('nav button[data-p="home"]').click();
+  };
+  sync();
+})();

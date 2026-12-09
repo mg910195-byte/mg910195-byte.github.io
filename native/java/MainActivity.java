@@ -1,6 +1,8 @@
 package com.sadaqajariya.salati;
 
 import android.os.Bundle;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
@@ -21,6 +23,18 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         try { updates = AppUpdateManagerFactory.create(this); } catch (Exception e) { updates = null; }
         try { AnnounceWorker.schedule(getApplicationContext()); } catch (Throwable ignored) { }
+        // زرار الرجوع في الموبايل: يرجع للصفحة اللي قبلها جوه التطبيق، ولو مفيش يقفل زي العادي
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView wv = null;
+                try { wv = getBridge().getWebView(); } catch (Throwable ignored) { }
+                if (wv != null && wv.canGoBack()) { wv.goBack(); return; }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
     }
 
     // كل ما التطبيق يتفتح: لو فيه نسخة جديدة على جوجل بلاي، نعرض شاشة التحديث على طول
