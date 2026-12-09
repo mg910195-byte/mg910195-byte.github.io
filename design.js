@@ -137,7 +137,7 @@ function renderWird() {
   const kh = store.get("khatma", null), box = $("wirdBox"), J = window.JUZ_START || [];
   const juzOfPage = p => { let j = 1; J.forEach((s, i) => { if (s <= p) j = i + 1; }); return j; };
   if (!kh) {
-    box.innerHTML = `<div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">ابدأ خطة ختمة</b></div>
+    box.innerHTML = `<div class="wimg"><img class="pic d" src="img/quran-d.webp" alt=""><img class="pic n" src="img/quran-n.webp" alt=""></div><div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">ابدأ خطة ختمة</b></div>
       <div class="note center">اختار هتختم القرآن في قد إيه، وإحنا نقسّملك الورد كل يوم.</div>
       <div class="center"><button class="pill big" id="wPlan">اختار الخطة</button></div>`;
     $("wPlan").onclick = () => document.querySelector('nav button[data-p="quran"]').click();
@@ -147,7 +147,7 @@ function renderWird() {
   const doneJuz = J.filter((s, i) => (J[i + 1] || 605) <= kh.pos).length;
   const NUM = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون","الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
   const doneToday = kh.last === dayKey(new Date());
-  box.innerHTML = `<div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">الجزء ${NUM[juz - 1]}</b></div>
+  box.innerHTML = `<div class="wimg sm"><img class="pic d" src="img/quran-d.webp" alt=""><img class="pic n" src="img/quran-n.webp" alt=""></div><div class="wtop"><span class="src">الورد الحالي</span><b class="wjuz">الجزء ${NUM[juz - 1]}</b></div>
     <div class="wbar"><i style="width:${pct}%"></i></div><div class="wmeta"><span>${ar(pct)}٪</span><span>صفحة ${ar(pos)} - جزء ${ar(juz)}</span></div>
     <div class="center"><button class="pill big" id="wGo">${doneToday ? "اقرأ زيادة" : "متابعة القراءة"}</button></div>
     <div class="tstats wst"><div><b>${ar(doneJuz)}</b><span>أجزاء خلصت</span></div><div><b>${ar(kh.daily)}</b><span>صفحة يوميًا</span></div><div><b>${ar(kh.count || 0)}</b><span>ختمة</span></div></div>
