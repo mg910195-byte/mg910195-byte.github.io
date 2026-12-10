@@ -625,3 +625,30 @@ body.sub #setBtn{display:none}
 @keyframes rowpulse{0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}50%{box-shadow:inset 0 0 0 1px var(--gold),0 0 18px rgba(226,185,100,.45)}}
 .cd.tick{animation:tick .35s ease-out}
 @keyframes tick{from{transform:translateY(-4px);opacity:.6}to{transform:none;opacity:1}}
+
+/* ===== زرار اسأل صلاتي العايم + فقاعة ===== */
+.chatfab,.chatbubble{display:none}
+.sp{position:absolute;width:6px;height:6px;background:#fff6d6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twk 1.8s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+@keyframes halo{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.chatfab{display:flex;position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;width:60px;height:60px;border-radius:50%;border:0;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#f6d58e,#c9973f 60%,#8a5e1c);color:#fff;box-shadow:0 8px 22px rgba(138,94,28,.45);cursor:pointer;animation:bob 3s ease-in-out infinite}
+.chatfab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(226,185,100,.7);animation:halo 2.2s ease-out infinite}
+.chatfab .orbi{width:28px;height:28px}
+.chatfab .s1{top:2px;right:4px}.chatfab .s2{bottom:6px;left:2px;animation-delay:.6s}.chatfab .s3{top:10px;left:8px;width:4px;height:4px;animation-delay:1.2s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.chatbubble{display:block;position:fixed;left:84px;bottom:calc(110px + env(safe-area-inset-bottom));z-index:30;background:var(--card);color:var(--g);border:1px solid var(--gold);border-radius:16px 16px 16px 4px;padding:9px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px var(--shadow);opacity:0;transform:translateY(8px) scale(.9);transition:.35s;pointer-events:none}
+.chatbubble.show{opacity:1;transform:none}
+body.sub .chatfab,body.sub .chatbubble{display:none}
+/* ===== زرار الذِكر فوق على الشمال + فقاعة ذِكر كل شوية ===== */
+header.dh{position:relative}
+.dhkbtn{position:relative;color:var(--gold)}
+.dhkbtn.glow{box-shadow:0 0 0 0 rgba(226,185,100,.6);animation:dglow 1.4s ease-out 2}
+@keyframes dglow{to{box-shadow:0 0 0 12px rgba(226,185,100,0)}}
+.dhkbubble{position:absolute;left:0;top:calc(100% - 6px);z-index:40;min-width:150px;max-width:230px;background:var(--card);border:1px solid var(--gold);border-radius:4px 16px 16px 16px;padding:9px 13px;text-align:right;box-shadow:0 8px 20px var(--shadow);opacity:0;transform:translateY(-6px) scale(.92);transform-origin:top left;transition:.35s;pointer-events:none;cursor:pointer}
+.dhkbubble.show{opacity:1;transform:none;pointer-events:auto}
+.dhkbubble b{display:block;font-family:"QuranFont","Amiri",serif;font-size:18px;color:var(--g);line-height:1.6}
+[data-theme="dark"] .dhkbubble b{color:var(--goldl)}
+.dhkbubble small{font-size:11px;color:var(--mut)}
+.dhkbubble .plus{position:absolute;left:12px;top:-6px;color:var(--gold);font-weight:800;animation:plus .9s ease-out forwards}
+@keyframes plus{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-22px)}}
+body:not(.onhome) .dhkbubble{display:none}

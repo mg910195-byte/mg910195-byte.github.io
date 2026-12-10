@@ -356,3 +356,34 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
   const cd = document.querySelector(".hero .cd");
   if (cd) { let lastMin = ""; new MutationObserver(() => { const m = cd.textContent.slice(0, -3); if (m !== lastMin) { lastMin = m; cd.classList.remove("tick"); void cd.offsetWidth; cd.classList.add("tick"); } }).observe(cd, { childList: true, characterData: true, subtree: true }); }
 })();
+// ===== زرار اسأل صلاتي العايم: فقاعة تعريف مرة كل فتحة =====
+(function () {
+  if (sessionStorage.getItem("bubbleShown")) return;
+  setTimeout(() => { $("chatBubble").classList.add("show"); setTimeout(() => $("chatBubble").classList.remove("show"), 4500); }, 2600);
+  try { sessionStorage.setItem("bubbleShown", "1"); } catch (e) {}
+})();
+
+// ===== ذِكر كل شوية فوق على الشمال (ولما تدوس بيتحسب في السبحة) =====
+(function () {
+  const DH = ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر", "سبحان الله وبحمده", "سبحان الله العظيم", "أستغفر الله", "لا حول ولا قوة إلا بالله", "اللهم صلِّ وسلم على نبينا محمد", "حسبي الله لا إله إلا هو"];
+  let i = Math.floor(Math.random() * DH.length), hideT = null;
+  const bub = $("dhkBubble");
+  function show() {
+    if (!document.body.classList.contains("onhome") || document.querySelector(".modal.on") || $("splash")) return;
+    $("dhkText").textContent = DH[i % DH.length]; i++;
+    $("dhkHint").textContent = "دوس لو قلتها 🤍";
+    bub.classList.add("show"); $("hDhikr").classList.remove("glow"); void $("hDhikr").offsetWidth; $("hDhikr").classList.add("glow");
+    clearTimeout(hideT); hideT = setTimeout(() => bub.classList.remove("show"), 6000);
+  }
+  function said() {
+    const k = "tTotal-" + todayKey(), v = store.get(k, 0) + 1; store.set(k, v);
+    if ($("ttotal")) $("ttotal").textContent = ar(v);
+    $("dhkHint").textContent = "اتحسبت في السبحة ✓";
+    const p = document.createElement("span"); p.className = "plus"; p.textContent = "+١"; bub.appendChild(p); setTimeout(() => p.remove(), 900);
+    vib(20); clearTimeout(hideT); hideT = setTimeout(() => bub.classList.remove("show"), 1600);
+    if (window.renderTracker) renderTracker();
+  }
+  bub.onclick = said;
+  $("hDhikr").onclick = () => { if (bub.classList.contains("show")) said(); else show(); };
+  setTimeout(show, 7000); setInterval(show, 60000);
+})();
