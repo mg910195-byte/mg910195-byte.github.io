@@ -2,9 +2,9 @@
 @font-face{font-family:"Vazirmatn";src:url("Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"QuranFont";src:url("AmiriQuran.ttf") format("truetype");font-display:swap}
 :root{
-  --bg:#f8f3ea;--card:#fffdf8;--card2:#fbf6ec;--ink:#2e2418;--mut:#7a6a55;--line:#ede3d1;
-  --g:#4a3420;--g2:#2e2418;--gold:#b8893f;--goldl:#e0be7a;--ol:#b8893f;--chip:#f4ecdc;
-  --onP:#fff6e2;--paper:#fffdf6;--paper2:#fbf3df;--qink:#2a2018;--pat:#e9dcc4;--shadow:rgba(74,52,32,.08);
+  --bg:#f6e4c6;--card:#fff8ec;--card2:#fcf0dc;--ink:#2a1c0e;--mut:#7a5d3c;--line:#ecd6b2;
+  --g:#4a2f14;--g2:#2a1c0e;--gold:#9a671c;--goldl:#d9a85a;--ol:#9a671c;--chip:#f6e3c2;
+  --onP:#fff3dc;--paper:#fff9ee;--paper2:#fbeed6;--qink:#24180b;--pat:#e8c896;--shadow:rgba(120,78,24,.12);
   color-scheme:light}
 [data-theme="dark"]{
   --bg:#15110d;--card:#211a14;--card2:#1b1510;--ink:#f1e6d2;--mut:#a8977f;--line:#30261d;
@@ -705,3 +705,7 @@ header.dh{z-index:45}
 /* بطاقة الذكر: المصدر في سطر لوحده والأزرار تحته */
 .dhikr .foot{flex-wrap:wrap}
 .dhikr .foot > .src,.dhikr .foot > small,.dhikr .foot > span:first-child:not(.row){flex:1 0 100%;text-align:right}
+
+/* النهاري الدافي: ألوان غروب بوستات «صدقة جارية» */
+:root:not([data-theme="dark"]) body{background:linear-gradient(180deg,#f1d3a6 0,#f6e2c2 260px,#f8ead2 60%,#f6e4c6 100%) fixed}
+:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .dhikr{border-color:#e6c891}
