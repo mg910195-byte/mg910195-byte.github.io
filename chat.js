@@ -64,7 +64,7 @@
   const AV = '<span class="bav"><svg viewBox="0 0 24 24"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 13.6A8.5 8.5 0 0 1 15.5 4.5z" fill="currentColor"/><path d="M17.6 6.2l.7 1.6 1.7.2-1.3 1.1.4 1.7-1.5-.9-1.5.9.4-1.7-1.3-1.1 1.7-.2z" fill="currentColor"/></svg></span>';
   function addBot(r) {
     const last = log.lastElementChild;
-    if (!last || !last.classList.contains("bot")) { const h = mk("div", "bothead"); h.innerHTML = AV + "<b>رفيق</b>"; log.appendChild(h); }
+    if (!last || !last.classList.contains("bot")) { const h = mk("div", "bothead"); h.innerHTML = AV + "<b>مساعدك</b>"; log.appendChild(h); }
     const b = mk("div", "msg bot");
     if (r.text) b.appendChild(mk("div", "mt", r.text));
     (r.items || []).filter(Boolean).forEach(x => {
@@ -263,15 +263,15 @@
     const hi = h < 12 ? "صباح الخير" : "مساء الخير";
     if (!name) {
       wantName = true;
-      addBot({ text: "أهلاً بيك 👋 " + hi + "\nأنا رفيق، مساعدك في «صلاتي وأذكاري» ✨\nقبل ما نبدأ.. تحب أناديك بإيه؟ اكتب اسمك 🤍" });
+      addBot({ text: "أهلاً بيك 👋 " + hi + "\nأنا مساعدك في «صلاتي وأذكاري» ✨\nقبل ما نبدأ.. تحب أناديك بإيه؟ اكتب اسمك 🤍" });
       return;
     }
-    addBot({ text: "أهلاً بيك يا " + name + " 👋 " + hi + "\nأنا رفيق، مساعدك في «صلاتي وأذكاري» ✨\nموجود معاك ٢٤ ساعة أدوّرلك على أي دعاء أو حديث أو ذِكر من التطبيق، وأقولك مواقيت الصلاة، وأفتحلك أي سورة\nخلّينا نبدأ، أساعدك إزاي؟", chips: SUGGEST });
+    addBot({ text: "أهلاً بيك يا " + name + " 👋 " + hi + "\nأنا مساعدك في «صلاتي وأذكاري» ✨\nموجود معاك ٢٤ ساعة أدوّرلك على أي دعاء أو حديث أو ذِكر من التطبيق، وأقولك مواقيت الصلاة، وأفتحلك أي سورة\nخلّينا نبدأ، أساعدك إزاي؟", chips: SUGGEST });
   }
   $("chatForm").onsubmit = e => { e.preventDefault(); const i = $("chatIn"); ask(i.value); i.value = ""; };
   let started = false;
   window.openChat = () => {
-    goPage("chat", "رفيق");
+    goPage("chat", "مساعدك");
     if (!started) { started = true; greet(); }
   };
   document.querySelectorAll("[data-chat]").forEach(b => b.onclick = window.openChat);
