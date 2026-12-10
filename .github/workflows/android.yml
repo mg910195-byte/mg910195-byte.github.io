@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "احفظ أي آية من المصحف وأي حديث ودعاء في المحفوظات، وآخر الأخبار بقت كارت لوحدها في المزيد، وزرار الرجوع بيقفل المصحف الأول" > whatsnew/whatsnew-ar
+          echo "حركات جديدة هادية في التطبيق، القبلة بتنوّر لما تظبط الاتجاه، رسالة تقبّل الله بعد الأذكار، احفظ أي آية وحديث ودعاء في المحفوظات، وآخر الأخبار كارت لوحدها" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
