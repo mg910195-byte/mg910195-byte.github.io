@@ -174,12 +174,12 @@ async function shareCardImage(o) {
   x.fillStyle = GOLD; [CX - lw / 2 - 26, CX + lw / 2 + 26].forEach(xx => { star(xx, 127, 12); star(xx + (xx < CX ? -22 : 22), 127, 5); });
   orn(190, 380);
   // النص الكبير: أكبر خط يدخل
-  const hasBox = !!o.box, noteH = o.note ? 110 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
+  const hasBox = !!o.box, noteH = o.note ? 150 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
   let size = 86, lines = [];
   const wrapW = (s, mw) => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > mw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
   // سطور متوازنة: أضيق عرض بيدّي نفس عدد السطور (مفيش كلمة لوحدها في الآخر)
   const wrap = (s, mw = maxW) => { const base = wrapW(s, mw); if (base.length < 2) return base; let lo = mw * .45, hi = mw; for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (wrapW(s, mid).length > base.length) lo = mid; else hi = mid; } return wrapW(s, hi); };
-  const srcH = o.src ? 70 : 0;
+  const srcH = o.src ? 90 : 0;
   for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.7 + srcH <= bottom - top) break; }
   const lh = size * 1.7, block = lines.length * lh, y0 = top + (bottom - top - block - srcH) / 2 + lh * .72;
   x.fillStyle = BROWN; x.shadowColor = "rgba(255,240,210,.9)"; x.shadowBlur = 12;
@@ -187,7 +187,7 @@ async function shareCardImage(o) {
   // زخارف على الجنبين
   x.fillStyle = GOLD; const ym = y0 - lh * .72 + block / 2;
   [CX - maxW / 2 - 50, CX + maxW / 2 + 50].forEach(xx => { star(xx, ym, 16); star(xx, ym - 34, 6); star(xx, ym + 34, 6); });
-  if (o.src) { const ys = y0 + (lines.length - 1) * lh + 72; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 9); star(CX + tw / 2 + 26, ys - 10, 9);
+  if (o.src) { const ys = y0 + (lines.length - 1) * lh + size * .8 + 36; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 9); star(CX + tw / 2 + 26, ys - 10, 9);
     x.strokeStyle = GOLD; x.lineWidth = 1.5; x.beginPath(); x.moveTo(CX - tw / 2 - 46, ys - 10); x.lineTo(CX - 340, ys - 10); x.moveTo(CX + tw / 2 + 46, ys - 10); x.lineTo(CX + 340, ys - 10); x.stroke(); }
   // سطر الشرح (لبوستات الصفحة)
   if (o.note) { x.font = '600 30px "Vazirmatn"'; x.fillStyle = "#4a3420"; const nl = wrap(o.note); const ny = bottom + 40; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 44)); }
