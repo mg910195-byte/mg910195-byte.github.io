@@ -1,4 +1,4 @@
-const CACHE = "salaty-v35";
+const CACHE = "salaty-v37";
 const FILES = ["./", "./index.html", "./app.js", "./data.js", "./manifest.json", "./privacy.html",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png",
   "./quran-ui.js", "./features.js", "./chat.js", "./design.js", "./design-data.js", "./extras.js", "./img/logo-d.webp", "./img/logo-n.webp", "./img/scene-d.webp", "./img/scene-n.webp", "./img/share-tpl.webp", "./img/share-orn.png", "./img/share-ros.png", "./img/soc-fb.webp", "./img/soc-ig.webp", "./img/soc-tt.webp", "./img/doves-d0.webp", "./img/doves-d1.webp", "./img/doves-d2.webp", "./img/doves-n0.webp", "./img/doves-n1.webp", "./quran.js", "./reciters.js", "./AmiriQuran.ttf", "./style.css", "./Vazirmatn.woff2", "./hero-bg.webp", "./hero-bg-day.webp", "./img/hero-night.webp", "./img/quran-d.webp", "./img/quran-n.webp", "./img/compass-d.webp", "./img/compass-n.webp", "./img/lantern-d.webp", "./img/lantern-n.webp", "./img/moon-d.webp", "./img/moon-n.webp", "./img/tasbih-d.webp", "./img/tasbih-n.webp"];

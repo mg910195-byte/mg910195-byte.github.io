@@ -244,7 +244,7 @@ nav button.on::after{content:"";position:absolute;bottom:-3px;width:5px;height:5
 .aya{cursor:pointer}
 .aya.now{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:6px}
 .aya.rep{background:color-mix(in srgb,var(--ol) 20%,transparent);border-radius:6px}
-.aya.hid{color:transparent;background:repeating-linear-gradient(90deg,var(--chip) 0 8px,var(--paper2) 8px 16px);border-radius:6px}
+.aya.hid{color:transparent;background:none;border-bottom:2px dotted color-mix(in srgb,var(--gold) 60%,transparent);border-radius:0}
 .qplay{display:flex;gap:8px;margin:0 10px}
 #qPlaySura{flex:1;border:0;background:var(--g);color:var(--onP);border-radius:14px;padding:10px;font:inherit;font-size:15px;font-weight:700}
 #qDl{border:1px solid var(--gold);background:var(--card);color:var(--gold);border-radius:14px;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
@@ -784,3 +784,4 @@ body:not(.onhome) .aibubble{display:none}
 @media (prefers-reduced-motion:reduce){.aibubble.show .aitx,.aibubble.show .pf{animation:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.aibtn{animation:none}}
 .aibtn{border-radius:50%!important}
+#qReader{z-index:50}#qSheet{z-index:55}

@@ -67,7 +67,7 @@
       } else if (!cur) { html += `<p class="qtext" style="font-size:${qFont}px">`; cur = s; }
       let t = Q.ayat[s - 1][a - 1];
       if (a === 1 && s !== 1 && s !== 9) { const w = t.split(" "); const bw = BASMALA.split(" "); if (w[1] === bw[1] && w[2] === bw[2] && w[3] === bw[3]) t = w.slice(4).join(" "); }
-      html += `<span class="aya${playing === s ? " now" : ""}${rep && rep.s === s && rep.a === a ? " rep" : ""}" data-s="${s}" data-a="${a}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
+      html += `<span class="aya${rep && rep.s === s && rep.a === a ? " rep" : ""}" data-s="${s}" data-a="${a}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
     }
     html += "</p>";
     const [s0] = list[0];
@@ -160,6 +160,8 @@
     $("qsT").textContent = "سورة " + Q.suras[s - 1].name + " — آية " + ar(a);
     showTafsir(s, a);
     $("qsTimes").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.n === repTimes));
+    const hidNow = !!$("qPage").querySelector(`.aya.hid[data-s="${s}"][data-a="${a}"]`);
+    $("qsHide").textContent = hidNow ? "👁 اظهر الآية" : "🙈 اخفي الآية للحفظ";
     $("qSheet").dataset.s = s; $("qSheet").dataset.a = a; $("qSheet").classList.add("on");
   }
   function startRepeat(s, a, n) {
