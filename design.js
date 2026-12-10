@@ -191,7 +191,7 @@ $("rGoTable").onclick = () => $("rTableCard").scrollIntoView({ behavior: "smooth
     if (mode !== lastMode) { lastMode = mode; idx = Math.max(0, cs.findIndex(c => !c.classList.contains("done"))); }
     else if (lastDone === false && cs[idx] && cs[idx].classList.contains("done")) {
       const nx = cs.findIndex((c, i) => i > idx && !c.classList.contains("done"));
-      if (nx > -1) setTimeout(() => { idx = nx; show(); }, 450);
+      if (nx > -1) setTimeout(() => { idx = nx; show(); const c = cards()[idx]; lastDone = c ? c.classList.contains("done") : null; }, 450);
     }
     show(); lastDone = cs[idx] ? cs[idx].classList.contains("done") : null;
   }
