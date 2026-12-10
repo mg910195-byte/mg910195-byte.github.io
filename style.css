@@ -692,3 +692,13 @@ header.dh{z-index:45}
 .imgb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
 .imgb svg.i{width:17px;height:17px}
 [data-theme="dark"] .imgb{background:var(--chip);border-color:#3a2e22}
+/* المساعد رفيق */
+.bothead{align-self:flex-end;display:flex;align-items:center;gap:7px;margin:6px 4px -4px 0;font-size:12.5px;color:var(--mut)}
+.bothead b{color:var(--g);font-size:13px}
+[data-theme="dark"] .bothead b{color:var(--goldl)}
+.bav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 35% 30%,#f6d58e,#c9973f 60%,#8a5e1c);box-shadow:0 3px 10px rgba(138,94,28,.35)}
+.bav svg{width:17px;height:17px}
+.msg.typing{display:flex;gap:5px;padding:14px 16px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:tdot 1s ease-in-out infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}

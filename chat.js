@@ -61,7 +61,10 @@
   const log = $("chatLog");
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function addUser(t) { const b = mk("div", "msg me", t); log.appendChild(b); scrollEnd(); }
+  const AV = '<span class="bav"><svg viewBox="0 0 24 24"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 13.6A8.5 8.5 0 0 1 15.5 4.5z" fill="currentColor"/><path d="M17.6 6.2l.7 1.6 1.7.2-1.3 1.1.4 1.7-1.5-.9-1.5.9.4-1.7-1.3-1.1 1.7-.2z" fill="currentColor"/></svg></span>';
   function addBot(r) {
+    const last = log.lastElementChild;
+    if (!last || !last.classList.contains("bot")) { const h = mk("div", "bothead"); h.innerHTML = AV + "<b>رفيق</b>"; log.appendChild(h); }
     const b = mk("div", "msg bot");
     if (r.text) b.appendChild(mk("div", "mt", r.text));
     (r.items || []).filter(Boolean).forEach(x => {
@@ -239,18 +242,37 @@
     return done({ text: "مالقيتش رد على ده في محتوى التطبيق 🤍 أنا بدوّر في الأذكار والأدعية والأحاديث اللي فيه بس. جرّب تكتبها بطريقة تانية، أو اختار من دول:", chips: SUGGEST });
   }
 
+  let wantName = false;
+  function typing(fn) { const t = mk("div", "msg bot typing"); t.innerHTML = "<i></i><i></i><i></i>"; log.appendChild(t); scrollEnd(); setTimeout(() => { t.remove(); fn(); }, 650); }
   function ask(q) {
     q = String(q || "").trim(); if (!q) return;
     addUser(q);
+    if (wantName) {
+      wantName = false;
+      const n = q.replace(/^(انا|أنا|اسمي|إسمي|ناديني|نادينى)\s+/, "").split(/\s+/).slice(0, 2).join(" ").slice(0, 20);
+      store.set("userName", n);
+      typing(() => addBot({ text: "تشرفت بيك يا " + n + " 🤍\nدلوقتي اسألني عن أي حاجة: دعاء، حديث، ذِكر، ميعاد صلاة، أو سورة تحب تقراها.", chips: SUGGEST }));
+      return;
+    }
     let r; try { r = reply(q); } catch (e) { r = { text: "حصلت مشكلة صغيرة، جرّب تاني 🙏" }; }
-    setTimeout(() => addBot(r), 250);
+    typing(() => addBot(r));
   }
 
+  function greet() {
+    const name = store.get("userName", ""), h = new Date().getHours();
+    const hi = h < 12 ? "صباح الخير" : "مساء الخير";
+    if (!name) {
+      wantName = true;
+      addBot({ text: "أهلاً بيك 👋 " + hi + "\nأنا رفيق، مساعدك في «صلاتي وأذكاري» ✨\nقبل ما نبدأ.. تحب أناديك بإيه؟ اكتب اسمك 🤍" });
+      return;
+    }
+    addBot({ text: "أهلاً بيك يا " + name + " 👋 " + hi + "\nأنا رفيق، مساعدك في «صلاتي وأذكاري» ✨\nموجود معاك ٢٤ ساعة أدوّرلك على أي دعاء أو حديث أو ذِكر من التطبيق، وأقولك مواقيت الصلاة، وأفتحلك أي سورة\nخلّينا نبدأ، أساعدك إزاي؟", chips: SUGGEST });
+  }
   $("chatForm").onsubmit = e => { e.preventDefault(); const i = $("chatIn"); ask(i.value); i.value = ""; };
   let started = false;
   window.openChat = () => {
-    goPage("chat", "اسأل صلاتي");
-    if (!started) { started = true; addBot(HELP); }
+    goPage("chat", "رفيق");
+    if (!started) { started = true; greet(); }
   };
   document.querySelectorAll("[data-chat]").forEach(b => b.onclick = window.openChat);
   window._chatReply = reply; // للاختبار
