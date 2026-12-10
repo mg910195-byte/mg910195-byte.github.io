@@ -653,3 +653,4 @@ header.dh{position:relative}
 .dhkbubble .plus{position:absolute;left:12px;top:-6px;color:var(--gold);font-weight:800;animation:plus .9s ease-out forwards}
 @keyframes plus{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-22px)}}
 body:not(.onhome) .dhkbubble{display:none}
+header.dh{z-index:45}
