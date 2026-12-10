@@ -524,7 +524,7 @@ renderNotifBtn();
 function showAlert(icon, sub, title, btn, m) {
   notify(icon + " " + sub + " " + title, title === "أذكار الصباح" || title === "أذكار المساء" ? "افتح التطبيق واقرأ " + title : "قوموا إلى صلاتكم", "alert-" + title);
   $("mIcon").textContent = icon; $("mSub").textContent = sub; $("adhanName").textContent = title;
-  $("mGo").textContent = btn; goMode = m;
+  $("mGo").textContent = btn; goMode = m; $("aDua").style.display = m === "p" ? "" : "none";
   $("adhanModal").classList.add("on"); vib([300, 150, 300]);
 }
 $("stopAdhan").onclick = () => $("adhanModal").classList.remove("on");

@@ -736,3 +736,17 @@ header.dh{z-index:45}
 @keyframes birdbob{50%{transform:translateY(-4px)}}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
 @media (prefers-reduced-motion:reduce){.herobirds .bird{animation:none;opacity:.7;transform:translate(var(--x0),var(--y0))}.herobirds svg,.herobirds path{animation:none}}
+
+/* أزرار المتابعة بشكل التطبيق: لوجو ملوّن دايري + الاسم واليوزر */
+.follow{display:block}
+.follow a.mrow{text-decoration:none;color:var(--ink);justify-content:flex-start;border-radius:0;padding:12px 6px;font-size:inherit;font-weight:inherit;gap:12px}
+.follow .mt small{text-align:right;color:var(--mut);font-size:12.5px}
+.follow .soc{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
+.follow .soc svg{width:21px;height:21px}
+.follow .soc.fb{background:#1877f2}.follow .soc.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.follow .soc.tt{background:#111}
+
+/* دعاء بعد الأذان في نافذة الأذان */
+.aduab{margin:14px auto 0;max-width:340px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);text-align:center}
+.aduab b{color:var(--gold);font-size:14px}
+.aduab p{font-family:"QuranFont",serif;font-size:19px;line-height:1.9;color:var(--g);margin:6px 0 4px}
+.aduab small{color:var(--mut);font-size:12px}
