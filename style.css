@@ -755,3 +755,16 @@ header.dh{z-index:45}
 .follow .soc{width:46px;height:46px;box-shadow:none}.follow .soc svg{width:24px;height:24px}
 .follow .soc.fb,.follow .soc.ig,.follow .soc.tt{background:none}.follow .soc img{width:100%;height:100%;display:block;border-radius:50%}
 [data-theme="dark"] .follow .soc.tt{box-shadow:0 0 0 1.5px rgba(233,199,141,.45)}
+
+/* المساعد الذكي فوق في الهيدر: دهبي بينور ويطفي + فقاعة «أنا المساعد الذكي» */
+header.dh{grid-template-columns:92px 1fr 92px}
+header.dh > #backBtn,header.dh > #setBtn{justify-self:start}
+header.dh .hleft{display:flex;gap:8px;justify-content:flex-end;justify-self:end}
+.chatfab,.chatbubble{display:none!important}
+.aibtn{border:0!important;color:#fff!important;background:radial-gradient(circle at 35% 30%,#f6d58e,#c9973f 60%,#8a5e1c)!important;box-shadow:0 4px 14px rgba(138,94,28,.4);animation:aiglow 2.4s ease-in-out infinite}
+.aibtn .orbi{width:21px;height:21px}
+@keyframes aiglow{0%,100%{box-shadow:0 0 0 0 rgba(233,190,100,0),0 4px 12px rgba(138,94,28,.35);filter:brightness(.92)}50%{box-shadow:0 0 0 6px rgba(233,190,100,.28),0 0 22px rgba(240,200,110,.75);filter:brightness(1.15)}}
+.aibubble{position:absolute;left:34px;top:calc(100% - 6px);z-index:41;background:var(--card);color:var(--g);border:1px solid var(--gold);border-radius:4px 16px 16px 16px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 20px var(--shadow);opacity:0;transform:translateY(-6px) scale(.92);transform-origin:top left;transition:.35s;pointer-events:none;white-space:nowrap}
+.aibubble.show{opacity:1;transform:none}
+body:not(.onhome) .aibubble{display:none}
+@media (prefers-reduced-motion:reduce){.aibtn{animation:none}}

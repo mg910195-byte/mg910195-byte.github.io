@@ -360,7 +360,7 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
 // ===== زرار اسأل صلاتي العايم: فقاعة تعريف مرة كل فتحة =====
 (function () {
   if (sessionStorage.getItem("bubbleShown")) return;
-  setTimeout(() => { $("chatBubble").classList.add("show"); setTimeout(() => $("chatBubble").classList.remove("show"), 4500); }, 2600);
+  setTimeout(() => { $("aiBubble").classList.add("show"); setTimeout(() => $("aiBubble").classList.remove("show"), 4500); }, 2600);
   try { sessionStorage.setItem("bubbleShown", "1"); } catch (e) {}
 })();
 
