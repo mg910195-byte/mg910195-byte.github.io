@@ -204,7 +204,7 @@ $("rGoTable").onclick = () => $("rTableCard").scrollIntoView({ behavior: "smooth
 })();
 
 // ===== شاشة البداية =====
-setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 600); } }, 1300);
+setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 600); } }, window.SPLASH_MS || 2000);
 
 // ===== زرار الرجوع + زرار الرجوع بتاع الموبايل =====
 (function () {
@@ -284,4 +284,74 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
   function syncAyahFav() { const x = ayahText(); const on = !!(x && isFav(x.t)); $("qsFav").classList.toggle("on", on); $("qsFav").querySelector("span").textContent = on ? "محفوظة في المحفوظات ✓" : "احفظ الآية في المحفوظات"; }
   new MutationObserver(syncAyahFav).observe($("qSheet"), { attributes: true, attributeFilter: ["class", "data-a"] });
   $("qsFav").onclick = () => { const x = ayahText(); if (!x) return; toggleFav(x.t, x.s, "آية", x.q); syncAyahFav(); };
+})();
+
+// ===== الحركة =====
+(function () {
+  // نور كارت الصلاة بيزيد كل ما الأذان يقرب
+  function near() {
+    if (!today) return;
+    const now = new Date(), ks = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+    const nk = ks.find(k => today[k] > now); if (!nk) return;
+    const prev = ks.slice().reverse().find(k => today[k] <= now);
+    const start = prev ? today[prev] : new Date(today[nk] - 6 * 3600e3);
+    const f = Math.max(0, Math.min(1, (now - start) / (today[nk] - start)));
+    document.querySelector(".hero").style.setProperty("--near", f.toFixed(2));
+  }
+  near(); setInterval(near, 60e3);
+  // السبحة
+  let lastC = tCount;
+  new MutationObserver(() => {
+    const tap = $("tap"); if (tCount <= lastC) { lastC = tCount; return; } lastC = tCount;
+    const r = document.createElement("span"); r.className = "ripple"; tap.appendChild(r); setTimeout(() => r.remove(), 650);
+    tap.classList.add("hit"); setTimeout(() => tap.classList.remove("hit"), 120);
+    const goal = store.get("tGoal", 100), tot = store.get("tTotal-" + todayKey(), 0);
+    if (tCount % 33 === 0 || tot === goal) {
+      tap.classList.remove("burst"); void tap.offsetWidth; tap.classList.add("burst");
+      for (let i = 0; i < 12; i++) { const s = document.createElement("span"); s.className = "spark"; s.style.setProperty("--a", (i * 30) + "deg"); tap.appendChild(s); setTimeout(() => s.remove(), 950); }
+    }
+  }).observe($("tnum"), { childList: true, characterData: true, subtree: true });
+  // متابعتي: الصح الجديد بس هو اللي بينط
+  let onSet = new Set([...document.querySelectorAll("#trkPrayers .pchk.on")].map(x => x.textContent));
+  new MutationObserver(() => {
+    const now = [...document.querySelectorAll("#trkPrayers .pchk.on")];
+    now.forEach(x => { if (!onSet.has(x.textContent)) { x.classList.add("pop"); } });
+    onSet = new Set(now.map(x => x.textContent));
+  }).observe($("trkPrayers"), { childList: true });
+})();
+
+// ===== حركات تانية: الأذكار، القبلة، المصحف، العد التنازلي =====
+(function () {
+  // الأذكار: تزحلق الكارت + رسالة لما تخلص الكل
+  let lastCur = null, allDone = false, lastMode2 = null;
+  new MutationObserver(() => {
+    const cs = [...document.querySelectorAll("#adhkarList .dhikr")]; if (!cs.length) return;
+    const cur = cs.find(c => c.classList.contains("cur"));
+    const key = cur ? cur.querySelector(".quote").textContent : null;
+    if (cur && key !== lastCur && lastCur !== null && !$("p-adhkar").classList.contains("allmode")) { cur.classList.remove("slide"); void cur.offsetWidth; cur.classList.add("slide"); }
+    lastCur = key;
+    const done = cs.every(c => c.classList.contains("done"));
+    if (mode !== lastMode2) { lastMode2 = mode; allDone = done; return; }
+    if (done && !allDone) {
+      const d = document.createElement("div"); d.id = "adhDone";
+      d.innerHTML = `<div class="box"><b>تقبّل الله 🤍</b><span>${mode === "m" ? "خلّصت أذكار الصباح" : mode === "e" ? "خلّصت أذكار المساء" : "خلّصت الأذكار"}</span></div>`;
+      document.body.appendChild(d); vib([40, 60, 40]);
+      const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 400); };
+      d.onclick = close; setTimeout(close, 2600);
+    }
+    allDone = done;
+  }).observe($("adhkarList"), { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  // القبلة
+  new MutationObserver(() => $("qok").classList.toggle("okt", $("compass").classList.contains("ok"))).observe($("compass"), { attributes: true, attributeFilter: ["class"] });
+  // المصحف: قلب الصفحة (الاتجاه حسب رقم الصفحة)
+  let lastPg = null;
+  new MutationObserver(() => {
+    const m = ($("qPageNo") && $("qPageNo").textContent) || "";
+    const n = parseInt(m.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10) || 0;
+    if (lastPg !== null && n && n !== lastPg) { const p = $("qPage"); p.classList.remove("turn", "back"); void p.offsetWidth; p.classList.add("turn"); if (n < lastPg) p.classList.add("back"); }
+    if (n) lastPg = n;
+  }).observe($("qPage"), { childList: true });
+  // العد التنازلي: كل دقيقة الرقم بيتقلب
+  const cd = document.querySelector(".hero .cd");
+  if (cd) { let lastMin = ""; new MutationObserver(() => { const m = cd.textContent.slice(0, -3); if (m !== lastMin) { lastMin = m; cd.classList.remove("tick"); void cd.offsetWidth; cd.classList.add("tick"); } }).observe(cd, { childList: true, characterData: true, subtree: true }); }
 })();
