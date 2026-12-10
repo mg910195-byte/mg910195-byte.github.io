@@ -176,7 +176,9 @@ async function shareCardImage(o) {
   // النص الكبير: أكبر خط يدخل
   const hasBox = !!o.box, noteH = o.note ? 110 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
   let size = 86, lines = [];
-  const wrap = s => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
+  const wrapW = (s, mw) => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > mw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
+  // سطور متوازنة: أضيق عرض بيدّي نفس عدد السطور (مفيش كلمة لوحدها في الآخر)
+  const wrap = (s, mw = maxW) => { const base = wrapW(s, mw); if (base.length < 2) return base; let lo = mw * .45, hi = mw; for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (wrapW(s, mid).length > base.length) lo = mid; else hi = mid; } return wrapW(s, hi); };
   const srcH = o.src ? 70 : 0;
   for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.7 + srcH <= bottom - top) break; }
   const lh = size * 1.7, block = lines.length * lh, y0 = top + (bottom - top - block - srcH) / 2 + lh * .72;
@@ -191,7 +193,7 @@ async function shareCardImage(o) {
   if (o.note) { x.font = '600 30px "Vazirmatn"'; x.fillStyle = "#4a3420"; const nl = wrap(o.note); const ny = bottom + 40; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 44)); }
   // الصندوق الكحلي
   if (hasBox) {
-    x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box), bh = bl.length * 50 + 40, bw = Math.min(680, Math.max(...bl.map(l => x.measureText(l).width)) + 90), by = 790;
+    x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box, 680), bh = bl.length * 50 + 40, bw = Math.max(...bl.map(l => x.measureText(l).width)) + 90, by = 790;
     rr(CX - bw / 2, by, bw, bh, 22); x.fillStyle = "rgba(20,30,46,.94)"; x.fill(); x.strokeStyle = "#c9a15c"; x.lineWidth = 3; x.stroke();
     x.fillStyle = "#fbf1de"; bl.forEach((l, i) => x.fillText(l, CX, by + 54 + i * 50));
   }
