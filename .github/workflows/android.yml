@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "شارك أي آية أو حديث أو دعاء كصورة حلوة، تقويم المناسبات وتذكير بأيام الصيام المستحبة، صفحة إحصائياتي بالشارات، وقيّم التطبيق من المزيد" > whatsnew/whatsnew-ar
+          echo "شكل جديد بحركات هادية، شارك أي آية أو حديث أو دعاء كصورة، تقويم المناسبات وتذكير بأيام الصيام، إحصائياتي بالشارات، ذِكر بيظهرلك في الرئيسية، المساعد بيرحب بيك باسمك، والسبحة رجعت للشريط اللي تحت" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1
