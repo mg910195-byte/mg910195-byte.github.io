@@ -157,7 +157,7 @@ async function shareCardImage(o) {
   x.textAlign = "center"; x.direction = "rtl";
   // العلامة المائية: «صدقة جارية» صغيرة باهتة متكررة
   // علامة الصفحة المائية: «صدقة جارية» بالعربي و Sada2a Garya بالتبادل
-  x.save(); x.fillStyle = "rgba(255,255,255,.16)"; x.strokeStyle = "rgba(90,60,20,.10)"; x.lineWidth = 1;
+  x.save(); x.fillStyle = "rgba(255,255,255,.11)"; x.strokeStyle = "rgba(90,60,20,.06)"; x.lineWidth = 1;
   for (let r = 0, yy = 46; yy < H + 40; yy += 112, r++) for (let k = 0, xx = (r % 2 ? 0 : 150) - 150; xx < W + 150; xx += 300, k++) {
     const t = (k + r) % 2 ? "Sada2a Garya" : "صدقة جارية";
     x.save(); x.translate(xx, yy); x.rotate(-0.2); x.font = t[0] === "S" ? '700 22px "Vazirmatn"' : '700 24px "Vazirmatn"';
@@ -166,9 +166,13 @@ async function shareCardImage(o) {
   x.restore(); x.direction = "rtl";
   const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .55 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fill(); };
   const orn = (y, w) => { x.strokeStyle = GOLD; x.lineWidth = 2; x.beginPath(); x.moveTo(CX - w, y); x.lineTo(CX - 26, y); x.moveTo(CX + 26, y); x.lineTo(CX + w, y); x.stroke(); x.fillStyle = GOLD; star(CX, y, 11); star(CX - 20, y, 5); star(CX + 20, y, 5); };
-  // العنوان الصغير
-  x.fillStyle = BROWN; x.font = '700 38px "Vazirmatn"'; x.fillText(o.label || o.title, CX, 140);
-  orn(178, 340);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  // العنوان في بانر كحلي بحد دهبي
+  x.font = '700 38px "Vazirmatn"'; const lw = x.measureText(o.label || o.title).width + 90;
+  rr(CX - lw / 2, 92, lw, 70, 12); x.fillStyle = "rgba(20,30,46,.94)"; x.fill(); x.strokeStyle = "#c9a15c"; x.lineWidth = 3; x.stroke();
+  x.fillStyle = "#f6e6c4"; x.fillText(o.label || o.title, CX, 140);
+  x.fillStyle = GOLD; [CX - lw / 2 - 26, CX + lw / 2 + 26].forEach(xx => { star(xx, 127, 12); star(xx + (xx < CX ? -22 : 22), 127, 5); });
+  orn(190, 380);
   // النص الكبير: أكبر خط يدخل
   const hasBox = !!o.box, noteH = o.note ? 110 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
   let size = 86, lines = [];
@@ -181,16 +185,24 @@ async function shareCardImage(o) {
   // زخارف على الجنبين
   x.fillStyle = GOLD; const ym = y0 - lh * .72 + block / 2;
   [CX - maxW / 2 - 50, CX + maxW / 2 + 50].forEach(xx => { star(xx, ym, 16); star(xx, ym - 34, 6); star(xx, ym + 34, 6); });
-  if (o.src) { const ys = y0 + (lines.length - 1) * lh + 72; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 8); star(CX + tw / 2 + 26, ys - 10, 8); }
+  if (o.src) { const ys = y0 + (lines.length - 1) * lh + 72; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 9); star(CX + tw / 2 + 26, ys - 10, 9);
+    x.strokeStyle = GOLD; x.lineWidth = 1.5; x.beginPath(); x.moveTo(CX - tw / 2 - 46, ys - 10); x.lineTo(CX - 340, ys - 10); x.moveTo(CX + tw / 2 + 46, ys - 10); x.lineTo(CX + 340, ys - 10); x.stroke(); }
   // سطر الشرح (لبوستات الصفحة)
   if (o.note) { x.font = '600 30px "Vazirmatn"'; x.fillStyle = "#4a3420"; const nl = wrap(o.note); const ny = bottom + 40; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 44)); }
   // الصندوق الكحلي
   if (hasBox) {
     x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box), bh = bl.length * 50 + 40, bw = Math.min(680, Math.max(...bl.map(l => x.measureText(l).width)) + 90), by = 790;
-    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-    rr(CX - bw / 2, by, bw, bh, 22); x.fillStyle = "rgba(22,34,52,.92)"; x.fill();
+    rr(CX - bw / 2, by, bw, bh, 22); x.fillStyle = "rgba(20,30,46,.94)"; x.fill(); x.strokeStyle = "#c9a15c"; x.lineWidth = 3; x.stroke();
     x.fillStyle = "#fbf1de"; bl.forEach((l, i) => x.fillText(l, CX, by + 54 + i * 50));
   }
+  // ختم «صدقة جارية» في الركن
+  const SX = 1408, SY = 912, SR = 92;
+  const sg = x.createRadialGradient(SX - 20, SY - 25, 10, SX, SY, SR); sg.addColorStop(0, "#3a3020"); sg.addColorStop(1, "#1b1710");
+  x.beginPath(); x.arc(SX, SY, SR, 0, Math.PI * 2); x.fillStyle = sg; x.fill();
+  x.lineWidth = 5; x.strokeStyle = "#d4ad62"; x.stroke();
+  x.beginPath(); x.arc(SX, SY, SR - 10, 0, Math.PI * 2); x.lineWidth = 1.5; x.stroke();
+  x.fillStyle = "#e2bd72"; x.font = '800 44px "Vazirmatn"'; x.fillText("صدقة", SX, SY - 6); x.fillText("جارية", SX, SY + 44);
+  star(SX, SY - 58, 7); star(SX, SY + 72, 6);
   const caption = o.text + (o.src ? "\n(" + o.src + ")" : "") + SIGN;
   const data = c.toDataURL("image/png");
   try {
