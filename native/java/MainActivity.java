@@ -20,6 +20,8 @@ public class MainActivity extends BridgeActivity {
         CrashLog.install(this);
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(VoicePlugin.class);
+        registerPlugin(ImageSharePlugin.class);
+        registerPlugin(AppReviewPlugin.class);
         super.onCreate(savedInstanceState);
         try { updates = AppUpdateManagerFactory.create(this); } catch (Exception e) { updates = null; }
         try { AnnounceWorker.schedule(getApplicationContext()); } catch (Throwable ignored) { }

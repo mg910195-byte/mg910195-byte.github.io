@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 33, VERSION_NAME = "1.9.0";
+const VERSION_CODE = 34, VERSION_NAME = "1.10.0";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -38,6 +38,11 @@ if (!m.includes(".VoiceReceiver")) m = m.replace(/<\/application>/, `    <receiv
 // خدمة تشغيل الأذان للآخر
 if (!m.includes(".VoiceService")) m = m.replace(/<\/application>/, `    <service android:name=".VoiceService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>`);
+// مشاركة الصور (FileProvider خاص بينا)
+if (!m.includes(".shareimg")) m = m.replace(/<\/application>/, `    <provider android:name="androidx.core.content.FileProvider" android:authorities="\${applicationId}.shareimg" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
+        </provider>
+    </application>`);
 fs.writeFileSync(mf, m);
 
 // 2) رقم النسخة
@@ -45,6 +50,8 @@ const bg = path.join(A, "app/build.gradle");
 let g = fs.readFileSync(bg, "utf8");
 // مكتبة التحديث من جوه التطبيق (Google Play In-App Updates)
 if (!g.includes("com.google.android.play:app-update")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:app-update:2.1.0'");
+// تقييم التطبيق من جوه التطبيق (Google Play In-App Review)
+if (!g.includes("com.google.android.play:review")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:review:2.0.2'");
 // الإشعارات العامة (WorkManager)
 if (!g.includes("androidx.work:work-runtime")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.work:work-runtime:2.10.0'");
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);

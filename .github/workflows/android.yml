@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "chat.js", "quran.js", "reciters.js", "tafsir.js", "prophets.js", "style.css", "design.js", "design-data.js", "img/**", "sw.js"]
+    paths: ["native/**", ".github/workflows/android.yml", "app.js", "index.html", "data.js", "quran-ui.js", "features.js", "chat.js", "quran.js", "reciters.js", "tafsir.js", "prophets.js", "style.css", "design.js", "design-data.js", "extras.js", "img/**", "sw.js"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,7 +25,7 @@ jobs:
           run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
           run npm install --no-audit --no-fund
           mkdir -p www
-          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../design.js ../design-data.js ../quran.js ../reciters.js ../tafsir.js ../prophets.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png ../hero-bg.webp ../hero-bg-day.webp www/ && cp -r ../img www/
+          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../design.js ../design-data.js ../extras.js ../quran.js ../reciters.js ../tafsir.js ../prophets.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png ../hero-bg.webp ../hero-bg-day.webp www/ && cp -r ../img www/
           run npx cap add android
           run node patch.js
           run npx cap sync android
@@ -72,7 +72,7 @@ jobs:
         if: env.PLAY_JSON != ''
         run: |
           mkdir -p whatsnew
-          echo "حركات جديدة هادية في التطبيق، القبلة بتنوّر لما تظبط الاتجاه، رسالة تقبّل الله بعد الأذكار، احفظ أي آية وحديث ودعاء في المحفوظات، والسبحة رجعت للشريط اللي تحت، وذِكر بيظهرلك كل شوية في الرئيسية" > whatsnew/whatsnew-ar
+          echo "شارك أي آية أو حديث أو دعاء كصورة حلوة، تقويم المناسبات وتذكير بأيام الصيام المستحبة، صفحة إحصائياتي بالشارات، وقيّم التطبيق من المزيد" > whatsnew/whatsnew-ar
       - name: Upload to Google Play (Closed testing - Alpha)
         if: env.PLAY_JSON != ''
         uses: r0adkll/upload-google-play@v1

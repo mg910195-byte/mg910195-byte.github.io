@@ -305,13 +305,14 @@ $("optAdhan").checked = store.get("optAdhan", true);
 $("optAdhkar").checked = store.get("optAdhkar", true);
 $("optSalawat").checked = store.get("optSalawat", true);
 $("optKahf").checked = store.get("optKahf", true);
+$("optFast").checked = store.get("optFast", true);
 $("optDhikr").checked = store.get("optDhikr", true);
 $("optAdhanSound").checked = store.get("optAdhanSound", true);
 $("optAdhkarSound").checked = store.get("optAdhkarSound", true);
 // تسجيل الزهراني اتشال (كان أذان فجر)، فاللي كان مختاره يتحوّل للحمداني
 if (!["adhan_hamathani", "adhan_makkah"].includes(store.get("adhanVoice", ""))) store.set("adhanVoice", "adhan_hamathani");
 $("adhanVoice").value = store.get("adhanVoice", "adhan_hamathani");
-["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optDhikr", "optAdhanSound", "optAdhkarSound"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
+["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optFast", "optDhikr", "optAdhanSound", "optAdhkarSound"].forEach(id => $(id).onchange = e => store.set(id, e.target.checked));
 $("adhanVoice").onchange = e => store.set("adhanVoice", e.target.value);
 // أذكار كل ساعة (بالترتيب) — الصوت بيشتغل لو ملف الصوت موجود، وإلا إشعار مكتوب بس
 const HOURLY_DHIKR = [
@@ -439,6 +440,12 @@ async function scheduleNative() {
         if (k > now) list.push({ id: 7000 + d, title: "🕌 جمعة مباركة", body: "متنساش تقرأ سورة الكهف النهارده 🤍 اضغط هنا تفتحها",
           channelId: "reminders", extra: { open: "kahf" }, schedule: { at: k, allowWhileIdle: true } });
       }
+      // تذكير بالصيام المستحب: الساعة ٩ بالليل في الليلة اللي قبله
+      if ($("optFast").checked && window.fastReason) {
+        const nx = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1, 12), why = fastReason(nx);
+        const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 21, 0);
+        if (why && at > now) list.push({ id: 7500 + d, title: "🌙 بكره " + why.t, body: why.f + " — انوي الصيام وتسحّر 🤍", channelId: "reminders", schedule: { at, allowWhileIdle: true } });
+      }
       if ($("optAdhkar").checked && !(VOICE && $("optAdhkarSound").checked)) {
         const am = new Date(+t.fajr + ADHKAR_AFTER), pm = new Date(+t.asr + ADHKAR_AFTER);
         if (am > now) list.push({ id: 3000 + d * 2, title: "☀️ أذكار الصباح", body: "متنساش أذكار الصباح.. حصّن يومك 🤍", channelId: "reminders", schedule: { at: am, allowWhileIdle: true } });
@@ -494,7 +501,7 @@ async function scheduleNative() {
 }
 if (NATIVE) {
   $("notifNote").textContent = "الإشعارات بتوصلك في مواعيدها حتى والتطبيق مقفول. افتح التطبيق مرة كل شهر عشان المواعيد تتجدد.";
-  ["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optDhikr", "optAdhanSound", "adhanVoice", "optAdhkarSound"].forEach(id => $(id).addEventListener("change", scheduleNative));
+  ["optAdhan", "optAdhkar", "optSalawat", "optKahf", "optFast", "optDhikr", "optAdhanSound", "adhanVoice", "optAdhkarSound"].forEach(id => $(id).addEventListener("change", scheduleNative));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { scheduleNative(); renderNotifBtn(); } });
   setTimeout(async () => {
     try {

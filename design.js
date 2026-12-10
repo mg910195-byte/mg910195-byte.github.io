@@ -216,6 +216,7 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
     if (MAIN.includes(p)) return document.querySelector('nav button[data-p="' + p + '"]').click();
     if (p === "times" || p === "wird") return showPage(p);
     if (p === "saved") return showPage("saved", "more");
+    if (p === "cal" || p === "stats") return showPage(p, "more");
     if (p === "chat") return document.querySelector("[data-chat]").click();
     if (p === "settings") return $("setBtn").click();
     const g = document.querySelector('#p-more [data-go="' + p + '"]') || document.querySelector('[data-go="' + p + '"]');
