@@ -145,35 +145,45 @@ function renderStats() {
 
 // ---------- مشاركة كصورة ----------
 async function shareCardImage(o) {
-  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  // فورم بوستات الصفحة: منظر الجامع والفانوس والمصحف على الشمال، والكلام على اليمين فوق السما
+  const W = 1536, H = 1024, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   try { await Promise.all([document.fonts.load('60px "QuranFont"'), document.fonts.load('700 60px "Vazirmatn"')]); } catch (e) {}
-  const GREEN = "#164e34", GOLD = "#b8893f";
-  x.fillStyle = "#faf6ec"; x.fillRect(0, 0, W, H);
-  const star = (cx, cy, r, fill) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .62 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); if (fill) x.fill(); else x.stroke(); };
-  x.strokeStyle = "rgba(184,137,63,.16)"; x.lineWidth = 2;
-  for (let yy = 0; yy <= H + 120; yy += 120) for (let xx = 0; xx <= W + 120; xx += 120) star(xx, yy, 26);
-  x.font = '500 22px "Vazirmatn"'; x.textAlign = "center"; x.direction = "rtl"; x.fillStyle = "rgba(184,137,63,.18)";
-  for (let r = 0, yy = 60; yy < H; yy += 150, r++) for (let xx = (r % 2 ? 0 : 150) - 150; xx < W + 150; xx += 300) { x.fillText("صدقة جارية", xx, yy); x.save(); x.fillStyle = "rgba(184,137,63,.16)"; star(xx + 150, yy - 7, 7, 1); x.restore(); }
-  const g = x.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, 560); g.addColorStop(0, "rgba(250,246,236,.92)"); g.addColorStop(1, "rgba(250,246,236,0)");
+  const bg = await new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = "img/share-bg.webp"; });
+  if (bg) x.drawImage(bg, 0, 0, W, H); else { x.fillStyle = "#f6e7c8"; x.fillRect(0, 0, W, H); }
+  const g = x.createLinearGradient(W, 0, 520, 0); g.addColorStop(0, "rgba(255,244,222,.55)"); g.addColorStop(.75, "rgba(255,244,222,.38)"); g.addColorStop(1, "rgba(255,244,222,0)");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  rr(40, 40, W - 80, H - 80, 46); x.strokeStyle = GOLD; x.lineWidth = 4; x.stroke();
-  rr(56, 56, W - 112, H - 112, 36); x.strokeStyle = "rgba(184,137,63,.35)"; x.lineWidth = 2; x.stroke();
-  x.fillStyle = GREEN; x.font = '800 64px "Vazirmatn"'; x.fillText("صدقة جارية", W / 2, 170);
-  x.strokeStyle = GOLD; x.lineWidth = 4; x.beginPath(); x.moveTo(W / 2 - 170, 212); x.lineTo(W / 2 + 170, 212); x.stroke(); x.fillStyle = GOLD; star(W / 2, 212, 12, 1);
-  x.font = '700 42px "Vazirmatn"'; x.fillText(o.title, W / 2, 285);
-  // النص: أكبر خط يدخل في المساحة
-  const maxW = W - 240, top = 360, bottom = 1060;
-  let size = 66, lines = [];
+  const BROWN = "#3a2614", GOLD = "#a87a34", CX = 1010, maxW = 700;
+  x.textAlign = "center"; x.direction = "rtl";
+  // العلامة المائية: «صدقة جارية» صغيرة باهتة متكررة
+  x.save(); x.font = '600 20px "Vazirmatn"'; x.fillStyle = "rgba(90,60,20,.10)";
+  for (let r = 0, yy = 50; yy < H; yy += 130, r++) for (let xx = (r % 2 ? 0 : 130) - 130; xx < W + 130; xx += 260) { x.save(); x.translate(xx, yy); x.rotate(-0.18); x.fillText("صدقة جارية", 0, 0); x.restore(); }
+  x.restore();
+  const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .55 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fill(); };
+  const orn = (y, w) => { x.strokeStyle = GOLD; x.lineWidth = 2; x.beginPath(); x.moveTo(CX - w, y); x.lineTo(CX - 26, y); x.moveTo(CX + 26, y); x.lineTo(CX + w, y); x.stroke(); x.fillStyle = GOLD; star(CX, y, 11); star(CX - 20, y, 5); star(CX + 20, y, 5); };
+  // العنوان الصغير
+  x.fillStyle = BROWN; x.font = '700 38px "Vazirmatn"'; x.fillText(o.label || o.title, CX, 140);
+  orn(178, 340);
+  // النص الكبير: أكبر خط يدخل
+  const hasBox = !!o.box, bottom = hasBox ? 700 : 800, top = 225;
+  let size = 86, lines = [];
   const wrap = s => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
-  for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.85 <= bottom - top) break; }
-  const lh = size * 1.85, y0 = top + (bottom - top - lines.length * lh) / 2 + lh * .7;
-  x.fillStyle = GREEN; lines.forEach((l, i) => x.fillText(l, W / 2, y0 + i * lh));
-  const yd = Math.min(bottom + 30, y0 + lines.length * lh);
-  x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 120, yd); x.lineTo(W / 2 + 120, yd); x.stroke(); x.fillStyle = GOLD; star(W / 2, yd, 10, 1);
-  if (o.src) { x.font = '600 34px "Vazirmatn"'; x.fillText(o.src, W / 2, yd + 62); }
-  x.fillStyle = "rgba(22,78,52,.75)"; x.font = '500 26px "Vazirmatn"'; x.fillText("من تطبيق صلاتي وأذكاري 🤍", W / 2, H - 90);
+  const srcH = o.src ? 70 : 0;
+  for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.7 + srcH <= bottom - top) break; }
+  const lh = size * 1.7, block = lines.length * lh, y0 = top + (bottom - top - block - srcH) / 2 + lh * .72;
+  x.fillStyle = BROWN; x.shadowColor = "rgba(255,240,210,.9)"; x.shadowBlur = 12;
+  lines.forEach((l, i) => x.fillText(l, CX, y0 + i * lh)); x.shadowBlur = 0;
+  // زخارف على الجنبين
+  x.fillStyle = GOLD; const ym = y0 - lh * .72 + block / 2;
+  [CX - maxW / 2 - 50, CX + maxW / 2 + 50].forEach(xx => { star(xx, ym, 16); star(xx, ym - 34, 6); star(xx, ym + 34, 6); });
+  if (o.src) { const ys = y0 + (lines.length - 1) * lh + 72; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 8); star(CX + tw / 2 + 26, ys - 10, 8); }
+  // الصندوق الكحلي
+  if (hasBox) {
+    x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box), bh = bl.length * 50 + 40, bw = Math.min(680, Math.max(...bl.map(l => x.measureText(l).width)) + 90), by = 790;
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    rr(CX - bw / 2, by, bw, bh, 22); x.fillStyle = "rgba(22,34,52,.92)"; x.fill();
+    x.fillStyle = "#fbf1de"; bl.forEach((l, i) => x.fillText(l, CX, by + 54 + i * 50));
+  }
   const caption = o.text + (o.src ? "\n(" + o.src + ")" : "") + SIGN;
   const data = c.toDataURL("image/png");
   try {
@@ -186,6 +196,12 @@ async function shareCardImage(o) {
 window.shareCardImage = shareCardImage;
 
 // زرار «صورة» جنب كل علامة حفظ
+const BOX = "صدقة جارية 🤍 من تطبيق صلاتي وأذكاري";
+function withLabel(o) {
+  const L = /آية/.test(o.title) ? "قال الله تعالى:" : /حديث/.test(o.title) ? "قال رسول الله ﷺ:" : /دعاء/.test(o.title) ? "دعاء" : "ذِكر";
+  const text = L.startsWith("قال رسول") ? o.text.replace(/^\s*قال رسول الله ﷺ\s*:\s*/, "") : o.text;
+  return { ...o, text, label: L, box: BOX };
+}
 function cardInfo(card) {
   const q = card.querySelector(".quote"); if (!q) return null;
   let t = q.textContent.trim(), src = ((card.querySelector(".src") || {}).textContent || "").trim();
@@ -197,7 +213,7 @@ function cardInfo(card) {
   else if (q.id === "hadith") title = "حديث اليوم";
   else if (q.id === "dua") title = "دعاء اليوم";
   src = src.split(" — ")[0].replace(/^[\s(]+|[\s)]+$/g, "");
-  return { title, text: t, src };
+  return withLabel({ title, text: t, src });
 }
 function addImgButtons() {
   document.querySelectorAll(".favb:not([data-r])").forEach(f => {
@@ -223,7 +239,7 @@ addImgButtons();
 (function () {
   const row = $("qsFav").parentNode, b = document.createElement("button");
   b.className = "btn ghost qsfav"; b.innerHTML = '<svg class="i"><use href="#i-img"/></svg><span>شارك الآية كصورة</span>';
-  b.onclick = () => { const Q = window.QURAN, s = +$("qSheet").dataset.s, a = +$("qSheet").dataset.a; if (!Q || !s) return; shareCardImage({ title: "آية من القرآن", text: "﴿" + Q.ayat[s - 1][a - 1] + "﴾", src: "سورة " + Q.suras[s - 1].name + " - " + ar(a) }); };
+  b.onclick = () => { const Q = window.QURAN, s = +$("qSheet").dataset.s, a = +$("qSheet").dataset.a; if (!Q || !s) return; shareCardImage(withLabel({ title: "آية من القرآن", text: "﴿" + Q.ayat[s - 1][a - 1] + "﴾", src: "سورة " + Q.suras[s - 1].name + " - الآية " + ar(a) })); };
   row.appendChild(b);
 })();
 
