@@ -9,7 +9,7 @@
     $("ayahSrc").textContent = x.s.replace(/\d+/g, d => ar(d));
   }
   renderAyah();
-  const PT_TITLES = { tasbeeh: "التسبيح", times: "مواقيت الصلاة", wird: "ورد اليوم" };
+  const PT_TITLES = { times: "مواقيت الصلاة", wird: "ورد اليوم", saved: "المحفوظات" };
 
   // صفحة من غير زرار في الشريط (الرئيسية تفضل منورة تحت)
   window.showPage = function (p, navOn) {
@@ -17,6 +17,7 @@
     document.querySelectorAll(".page").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
     $("title").textContent = PT_TITLES[p] || titles[p] || "";
     if (p === "times") renderTimesPage();
+    if (p === "saved") renderSaved();
     if (p === "wird") renderWird();
     window.scrollTo(0, 0);
   };
@@ -45,7 +46,7 @@
 
   // ---- أزرار الرئيسية ----
   $("tileAm").onclick = () => { mode = "m"; document.querySelector('nav button[data-p="adhkar"]').click(); };
-  $("tileTsb").onclick = () => showPage("tasbeeh");
+  $("tileTsb").onclick = () => document.querySelector('nav button[data-p="tasbeeh"]').click();
 
   // ---- المحفوظات ----
   const getFavs = () => store.get("favs", []);
@@ -113,12 +114,11 @@
   const syncHome = () => document.body.classList.toggle("onhome", $("p-home").classList.contains("on"));
   new MutationObserver(syncHome).observe($("p-home"), { attributes: true, attributeFilter: ["class"] });
   syncHome();
-  document.querySelector('nav button[data-p="saved"]').addEventListener("click", renderSaved);
+  // المحفوظات بقت صفحة في المزيد
 })();
 // المزيد: صفوف + زرار المحفوظات، والقرآن: متابعة القراءة والسبحة
-document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => document.querySelector('nav button[data-p="' + b.dataset.nav + '"]').click());
+document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => showPage(b.dataset.nav, "more"));
 $("qBanGo").onclick = () => $("tileWird").click();
-$("qTsb").onclick = () => showPage("tasbeeh");
 // ===== السبحة: حلقة الدورة (٣٣) + الدورات + أذكار مقترحة =====
 (function () {
   const FADL = ["يسبّح مائة تسبيحة فتُكتب له ألف حسنة", "من قالها مائة مرة حُطّت خطاياه ولو كانت مثل زبد البحر", "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن", "كان النبي ﷺ يُكثر أن يقولها في ركوعه وسجوده", "الحمد لله تملأ الميزان", "أفضل الذكر لا إله إلا الله", "من الباقيات الصالحات", "أستغفر الله وأتوب إليه", "كنز من كنوز الجنة", "من صلى عليّ صلاة صلى الله عليه بها عشرًا"];
@@ -208,13 +208,14 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
 
 // ===== زرار الرجوع + زرار الرجوع بتاع الموبايل =====
 (function () {
-  const MAIN = ["home", "quran", "adhkar", "saved", "more"];
+  const MAIN = ["home", "quran", "adhkar", "tasbeeh", "more"];
   const cur = () => { const p = document.querySelector(".page.on"); return p ? p.id.slice(2) : "home"; };
   let restoring = false, last = cur();
   try { history.replaceState({ p: last }, ""); } catch (e) {}
   function openPage(p) {
     if (MAIN.includes(p)) return document.querySelector('nav button[data-p="' + p + '"]').click();
-    if (p === "times" || p === "wird" || p === "tasbeeh") return showPage(p);
+    if (p === "times" || p === "wird") return showPage(p);
+    if (p === "saved") return showPage("saved", "more");
     if (p === "chat") return document.querySelector("[data-chat]").click();
     if (p === "settings") return $("setBtn").click();
     const g = document.querySelector('#p-more [data-go="' + p + '"]') || document.querySelector('[data-go="' + p + '"]');
