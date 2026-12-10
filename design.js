@@ -360,7 +360,16 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
 // ===== زرار اسأل صلاتي العايم: فقاعة تعريف مرة كل فتحة =====
 (function () {
   if (sessionStorage.getItem("bubbleShown")) return;
-  setTimeout(() => { $("aiBubble").classList.add("show"); setTimeout(() => $("aiBubble").classList.remove("show"), 4500); }, 2600);
+  // الفقاعة بتطلع من زرار المساعد زي الدخان، وبترجع تدخل فيه
+  setTimeout(() => {
+    const b = $("aiBubble"), btn = document.querySelector(".aibtn"), hd = document.querySelector("header.dh");
+    if (!b || !btn || !hd) return;
+    const r = btn.getBoundingClientRect(), h = hd.getBoundingClientRect();
+    b.style.setProperty("--bx", (r.left - h.left + r.width / 2 - 22) + "px");
+    b.style.setProperty("--by", (r.bottom - h.top + 34) + "px");
+    b.classList.add("show");
+    setTimeout(() => { b.classList.remove("show"); b.classList.add("out"); setTimeout(() => b.classList.remove("out"), 900); }, 5200);
+  }, 2600);
   try { sessionStorage.setItem("bubbleShown", "1"); } catch (e) {}
 })();
 
@@ -368,7 +377,7 @@ setTimeout(() => { const s = $("splash"); if (s) { s.classList.add("out"); setTi
 (function () {
   const DH = ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر", "سبحان الله وبحمده", "سبحان الله العظيم", "أستغفر الله", "لا حول ولا قوة إلا بالله", "اللهم صلِّ وسلم على نبينا محمد", "حسبي الله لا إله إلا هو"];
   let i = Math.floor(Math.random() * DH.length), hideT = null;
-  const bub = $("dhkBubble");
+  const bub = $("dhkBubble"); if (!bub) return;
   function show() {
     if (!document.body.classList.contains("onhome") || document.querySelector(".modal.on") || $("splash")) return;
     $("dhkText").textContent = DH[i % DH.length]; i++;
