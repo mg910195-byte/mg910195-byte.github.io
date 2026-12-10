@@ -151,7 +151,16 @@ public class VoicePlayer {
             AssetFileDescriptor afd = c.getResources().openRawResourceFd(res);
             mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
-            mp.setOnCompletionListener(m -> stop(c));
+            // دعاء النبي ﷺ بعد الأذان: يشتغل على طول أول ما الأذان يخلص (لو المستخدم موقّفش الأذان)
+            mp.setOnCompletionListener(m -> {
+                if (sound != null && sound.startsWith("adhan_")) {
+                    Runnable d;
+                    synchronized (VoicePlayer.class) { d = onDone; onDone = null; }
+                    stop(c);
+                    play(c, "dua_adhan", "🤲 دعاء بعد الأذان",
+                            "اللهم رب هذه الدعوة التامة، والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته", d, force);
+                } else stop(c);
+            });
             mp.setOnErrorListener((m, what, extra) -> { stop(c); return true; });
             mp.prepare();
             player = mp;

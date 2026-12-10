@@ -465,15 +465,13 @@ async function scheduleNative() {
       // الصلاة على النبي ﷺ بصوت على صوت المنبّه (مش مربوط بصوت الإشعارات)
       try { await LN.deleteChannel({ id: "salawat_voice" }); } catch (e) {}
       const items = [], adhanAt = [];
-      const ADHAN_SEC = { adhan_fajr: 220, adhan_hamathani: 218, adhan_makkah: 202 };
       // الأذان بالصوت (أذان الحرم المكي)
       if ($("optAdhan").checked && $("optAdhanSound").checked) for (let d = 0; d < DAYS_AHEAD; d++) {
         const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12), t = prayerTimes(day, loc.lat, loc.lng);
         order.forEach(k => { if (t[k] > now) { const snd = k === "fajr" ? "adhan_fajr" : $("adhanVoice").value; adhanAt.push(+t[k]); items.push({ at: +t[k], sound: snd,
           title: "🕌 حان الآن موعد أذان " + NAMES[k], body: "قوموا إلى صلاتكم يرحمكم الله 🤍" });
-          // دعاء النبي ﷺ بعد الأذان بالصوت، بعد ما الأذان يخلص
-          items.push({ at: +t[k] + (ADHAN_SEC[snd] || 220) * 1000 + 3000, sound: "dua_adhan", title: "🤲 دعاء بعد الأذان",
-            body: "اللهم رب هذه الدعوة التامة، والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته" }); } });
+          // دعاء النبي ﷺ بعد الأذان: بيشتغل من التطبيق نفسه على طول بعد ما الأذان يخلص (VoicePlayer)
+          } });
       }
       // أذكار الصباح والمساء بالصوت
       const adhkarAt = [];
