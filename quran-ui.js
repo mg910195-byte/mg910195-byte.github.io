@@ -67,7 +67,7 @@
       } else if (!cur) { html += `<p class="qtext" style="font-size:${qFont}px">`; cur = s; }
       let t = Q.ayat[s - 1][a - 1];
       if (a === 1 && s !== 1 && s !== 9) { const w = t.split(" "); const bw = BASMALA.split(" "); if (w[1] === bw[1] && w[2] === bw[2] && w[3] === bw[3]) t = w.slice(4).join(" "); }
-      html += `<span class="aya${rep && rep.s === s && rep.a === a ? " rep" : ""}" data-s="${s}" data-a="${a}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
+      html += `<span class="aya${playing === s && curA === a ? " now" : ""}${rep && rep.s === s && rep.a === a ? " rep" : ""}" data-s="${s}" data-a="${a}">${t}</span> <span class="anum">﴿${ar(a)}﴾</span> `;
     }
     html += "</p>";
     const [s0] = list[0];
@@ -102,8 +102,40 @@
     b.disabled = false; dlLabel(s);
   }
   async function dlLabel(s) { const b = $("qDl"); b.dataset.s = s; b.textContent = (await cached(s)) ? "✓ متحملة" : "↓ تحميل"; }
+  // ---- تقليب الصفحة مع التلاوة: أوقات الآيات من mp3quran لنفس التسجيل ----
+  let timings = null, tSura = 0, curA = 0;
+  const TC = "quran-timing";
+  async function loadTimings(s) {
+    timings = null; tSura = s; curA = 0;
+    const r = rec(); if (!r.timing) return;
+    const key = "https://www.mp3quran.net/api/v3/ayat_timing?surah=" + s + "&read=" + r.timing;
+    let data = null;
+    try { const c = await (await caches.open(TC)).match(key); if (c) data = await c.json(); } catch (e) {}
+    const save = d => { try { caches.open(TC).then(c => c.put(key, new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json" } }))); } catch (e) {} };
+    if (!Array.isArray(data)) try { const res = await fetch(key); if (res.ok) { data = await res.json(); if (Array.isArray(data)) save(data); } } catch (e) {}
+    const CH = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorHttp;
+    if (!Array.isArray(data) && CH) try { const res = await CH.get({ url: key }); data = typeof res.data === "string" ? JSON.parse(res.data) : res.data; if (Array.isArray(data)) save(data); } catch (e) {}
+    if (tSura !== s || !Array.isArray(data)) return;
+    timings = data.filter(x => x.ayah > 0).map(x => [+x.ayah, +x.start_time, +x.end_time]).sort((x, y) => x[1] - y[1]);
+  }
+  function markNow() {
+    const box = $("qPage"); if (!box) return;
+    box.querySelectorAll(".aya.now").forEach(e => e.classList.remove("now"));
+    if (playing && curA) box.querySelectorAll(`.aya[data-s="${playing}"][data-a="${curA}"]`).forEach(e => e.classList.add("now"));
+  }
+  function followAyah() {
+    if (!timings || tSura !== playing) return;
+    const t = audio.currentTime * 1000; let a = 0;
+    for (const [ay, st] of timings) { if (st <= t + 150) a = ay; else break; }
+    if (a === curA) return;
+    curA = a;
+    if (!$("qReader").classList.contains("on") || !a) { markNow(); return; }
+    const target = pageOf(playing, a);
+    if (target !== page) { page = target; renderPage(); } else markNow();
+    const el = $("qPage").querySelector(".aya.now"); if (el) try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+  }
   async function playSura(s) {
-    playing = s;
+    playing = s; loadTimings(s);
     const c = await cached(s);
     if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
     if (c) { blobUrl = URL.createObjectURL(await c.blob()); audio.src = blobUrl; } else audio.src = url(s);
@@ -132,6 +164,7 @@
     else { playing = 0; updateBar(); }
   });
   audio.addEventListener("timeupdate", () => {
+    followAyah();
     if (!audio.duration) return;
     $("qBarFill").style.width = (100 * audio.currentTime / audio.duration) + "%";
   });

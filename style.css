@@ -785,3 +785,4 @@ body:not(.onhome) .aibubble{display:none}
 @media (prefers-reduced-motion:reduce){.aibtn{animation:none}}
 .aibtn{border-radius:50%!important}
 #qReader{z-index:50}#qSheet{z-index:55}
+.aya.now{-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .3s}
