@@ -709,3 +709,12 @@ header.dh{z-index:45}
 /* النهاري الدافي: ألوان غروب بوستات «صدقة جارية» */
 :root:not([data-theme="dark"]) body{background:linear-gradient(180deg,#f1d3a6 0,#f6e2c2 260px,#f8ead2 60%,#f6e4c6 100%) fixed}
 :root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .dhikr{border-color:#e6c891}
+/* الليلي الدافي: نفس منظر الجامع بالليل، وسما متدرجة، ونور فانوس */
+[data-theme="dark"] body{background:linear-gradient(180deg,#0f0a07 0,#15100b 280px,#1c140d 70%,#22180f 100%) fixed}
+[data-theme="dark"] .hero::before{background:url("img/hero-night.webp") left center/cover no-repeat;filter:none}
+[data-theme="dark"] .hero{box-shadow:0 10px 34px rgba(0,0,0,.45),0 0 46px rgba(226,160,70,.16)}
+[data-theme="dark"] .card:has(#ayah),[data-theme="dark"] .card:has(#nextName),[data-theme="dark"] #trkCard{background-image:radial-gradient(ellipse 70% 55% at 85% 0,rgba(235,170,80,.13),transparent 70%)}
+[data-theme="dark"] .card,[data-theme="dark"] .dhikr{border-color:#3a2b1c}
+[data-theme="dark"] .hero::after{background:linear-gradient(to left,rgba(20,12,6,.55),rgba(20,12,6,.12) 55%,rgba(20,12,6,0)),linear-gradient(to top,rgba(20,12,6,.6),rgba(20,12,6,0) 40%)}
+[data-theme="dark"] .hero::before{background-position:0 60%;background-size:cover}
+[data-theme="dark"] .hero .heroglow{opacity:.2!important}
