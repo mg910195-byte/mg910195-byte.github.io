@@ -632,9 +632,9 @@ body.sub #setBtn{display:none}
 .sp{position:absolute;width:6px;height:6px;background:#fff6d6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twk 1.8s ease-in-out infinite}
 @keyframes twk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
 @keyframes halo{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
-.chatfab{display:flex;position:fixed;left:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;width:60px;height:60px;border-radius:50%;border:0;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#f6d58e,#c9973f 60%,#8a5e1c);color:#fff;box-shadow:0 8px 22px rgba(138,94,28,.45);cursor:pointer;animation:bob 3s ease-in-out infinite}
-.chatfab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(226,185,100,.7);animation:halo 2.2s ease-out infinite}
-.chatfab .orbi{width:28px;height:28px}
+.chatfab{display:flex;position:fixed;left:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:30;width:46px;height:46px;border-radius:50%;border:0;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#f6d58e,#c9973f 60%,#8a5e1c);color:#fff;box-shadow:0 8px 22px rgba(138,94,28,.45);cursor:pointer;animation:bob 3s ease-in-out infinite}
+.chatfab::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(226,185,100,.7);animation:halo 2.2s ease-out infinite}
+.chatfab .orbi{width:22px;height:22px}
 .chatfab .s1{top:2px;right:4px}.chatfab .s2{bottom:6px;left:2px;animation-delay:.6s}.chatfab .s3{top:10px;left:8px;width:4px;height:4px;animation-delay:1.2s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .chatbubble{display:block;position:fixed;left:84px;bottom:calc(110px + env(safe-area-inset-bottom));z-index:30;background:var(--card);color:var(--g);border:1px solid var(--gold);border-radius:16px 16px 16px 4px;padding:9px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px var(--shadow);opacity:0;transform:translateY(8px) scale(.9);transition:.35s;pointer-events:none}
@@ -689,7 +689,7 @@ header.dh{z-index:45}
 .badge span{font-size:26px}
 .badge b{font-size:13.5px;color:var(--g)}
 .badge small{font-size:11px;color:var(--mut)}
-.imgb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
+.imgb{height:34px;padding:0 12px 0 10px;border-radius:17px;border:1px solid var(--gold);background:var(--card);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex:0 0 auto;font:600 13px "Vazirmatn",sans-serif}
 .imgb svg.i{width:17px;height:17px}
 [data-theme="dark"] .imgb{background:var(--chip);border-color:#3a2e22}
 /* المساعد */
@@ -702,3 +702,6 @@ header.dh{z-index:45}
 .msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:tdot 1s ease-in-out infinite}
 .msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
 @keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+/* بطاقة الذكر: المصدر في سطر لوحده والأزرار تحته */
+.dhikr .foot{flex-wrap:wrap}
+.dhikr .foot > .src,.dhikr .foot > small,.dhikr .foot > span:first-child:not(.row){flex:1 0 100%;text-align:right}

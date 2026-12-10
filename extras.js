@@ -231,14 +231,14 @@ function addImgButtons() {
     if (f.previousElementSibling && f.previousElementSibling.classList.contains("imgb")) return;
     if (f.id === "qsFav" || f.closest("#qSheet")) return;
     const b = document.createElement("button"); b.className = "imgb"; b.setAttribute("aria-label", "شارك كصورة");
-    b.innerHTML = '<svg class="i"><use href="#i-img"/></svg>';
+    b.innerHTML = '<svg class="i"><use href="#i-img"/></svg><span>صورة</span>';
     b.onclick = ev => { ev.stopPropagation(); const info = cardInfo(f.closest(".card, .dhikr")); if (info) shareCardImage(info); };
     f.parentNode.insertBefore(b, f);
   });
   document.querySelectorAll("#savedList [data-r]").forEach(f => {
     if (f.previousElementSibling && f.previousElementSibling.classList.contains("imgb")) return;
     const b = document.createElement("button"); b.className = "imgb"; b.setAttribute("aria-label", "شارك كصورة");
-    b.innerHTML = '<svg class="i"><use href="#i-img"/></svg>';
+    b.innerHTML = '<svg class="i"><use href="#i-img"/></svg><span>صورة</span>';
     b.onclick = ev => { ev.stopPropagation(); const info = cardInfo(f.closest(".card")); if (info) shareCardImage(info); };
     f.parentNode.insertBefore(b, f);
   });
