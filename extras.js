@@ -170,7 +170,7 @@ async function shareCardImage(o) {
   x.fillStyle = BROWN; x.font = '700 38px "Vazirmatn"'; x.fillText(o.label || o.title, CX, 140);
   orn(178, 340);
   // النص الكبير: أكبر خط يدخل
-  const hasBox = !!o.box, bottom = hasBox ? 700 : 800, top = 225;
+  const hasBox = !!o.box, noteH = o.note ? 110 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
   let size = 86, lines = [];
   const wrap = s => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
   const srcH = o.src ? 70 : 0;
@@ -182,6 +182,8 @@ async function shareCardImage(o) {
   x.fillStyle = GOLD; const ym = y0 - lh * .72 + block / 2;
   [CX - maxW / 2 - 50, CX + maxW / 2 + 50].forEach(xx => { star(xx, ym, 16); star(xx, ym - 34, 6); star(xx, ym + 34, 6); });
   if (o.src) { const ys = y0 + (lines.length - 1) * lh + 72; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 8); star(CX + tw / 2 + 26, ys - 10, 8); }
+  // سطر الشرح (لبوستات الصفحة)
+  if (o.note) { x.font = '600 30px "Vazirmatn"'; x.fillStyle = "#4a3420"; const nl = wrap(o.note); const ny = bottom + 40; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 44)); }
   // الصندوق الكحلي
   if (hasBox) {
     x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box), bh = bl.length * 50 + 40, bw = Math.min(680, Math.max(...bl.map(l => x.measureText(l).width)) + 90), by = 790;
