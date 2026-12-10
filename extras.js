@@ -156,9 +156,14 @@ async function shareCardImage(o) {
   const BROWN = "#3a2614", GOLD = "#a87a34", CX = 1010, maxW = 700;
   x.textAlign = "center"; x.direction = "rtl";
   // العلامة المائية: «صدقة جارية» صغيرة باهتة متكررة
-  x.save(); x.font = '600 20px "Vazirmatn"'; x.fillStyle = "rgba(90,60,20,.10)";
-  for (let r = 0, yy = 50; yy < H; yy += 130, r++) for (let xx = (r % 2 ? 0 : 130) - 130; xx < W + 130; xx += 260) { x.save(); x.translate(xx, yy); x.rotate(-0.18); x.fillText("صدقة جارية", 0, 0); x.restore(); }
-  x.restore();
+  // علامة الصفحة المائية: «صدقة جارية» بالعربي و Sada2a Garya بالتبادل
+  x.save(); x.fillStyle = "rgba(255,255,255,.16)"; x.strokeStyle = "rgba(90,60,20,.10)"; x.lineWidth = 1;
+  for (let r = 0, yy = 46; yy < H + 40; yy += 112, r++) for (let k = 0, xx = (r % 2 ? 0 : 150) - 150; xx < W + 150; xx += 300, k++) {
+    const t = (k + r) % 2 ? "Sada2a Garya" : "صدقة جارية";
+    x.save(); x.translate(xx, yy); x.rotate(-0.2); x.font = t[0] === "S" ? '700 22px "Vazirmatn"' : '700 24px "Vazirmatn"';
+    x.direction = t[0] === "S" ? "ltr" : "rtl"; x.fillText(t, 0, 0); x.strokeText(t, 0, 0); x.restore();
+  }
+  x.restore(); x.direction = "rtl";
   const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .55 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fill(); };
   const orn = (y, w) => { x.strokeStyle = GOLD; x.lineWidth = 2; x.beginPath(); x.moveTo(CX - w, y); x.lineTo(CX - 26, y); x.moveTo(CX + 26, y); x.lineTo(CX + w, y); x.stroke(); x.fillStyle = GOLD; star(CX, y, 11); star(CX - 20, y, 5); star(CX + 20, y, 5); };
   // العنوان الصغير
@@ -196,7 +201,7 @@ async function shareCardImage(o) {
 window.shareCardImage = shareCardImage;
 
 // زرار «صورة» جنب كل علامة حفظ
-const BOX = "صدقة جارية 🤍 من تطبيق صلاتي وأذكاري";
+const BOX = "اللهم أنزل علينا من خيرك ورحمتك ورزقك، وافتح لنا أبوابًا لا نحتسبها 💛";
 function withLabel(o) {
   const L = /آية/.test(o.title) ? "قال الله تعالى:" : /حديث/.test(o.title) ? "قال رسول الله ﷺ:" : /دعاء/.test(o.title) ? "دعاء" : "ذِكر";
   const text = L.startsWith("قال رسول") ? o.text.replace(/^\s*قال رسول الله ﷺ\s*:\s*/, "") : o.text;
