@@ -153,58 +153,83 @@ async function shareCardImage(o) {
   if (bg) x.drawImage(bg, 0, 0, W, H); else { x.fillStyle = "#f6e7c8"; x.fillRect(0, 0, W, H); }
   const g = x.createLinearGradient(W, 0, 520, 0); g.addColorStop(0, "rgba(255,244,222,.55)"); g.addColorStop(.75, "rgba(255,244,222,.38)"); g.addColorStop(1, "rgba(255,244,222,0)");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const BROWN = "#3a2614", GOLD = "#a87a34", CX = 1010, maxW = 700;
-  x.textAlign = "center"; x.direction = "rtl";
-  // العلامة المائية: «صدقة جارية» صغيرة باهتة متكررة
-  // علامة الصفحة المائية: «صدقة جارية» بالعربي و Sada2a Garya بالتبادل
-  x.save(); x.fillStyle = "rgba(255,255,255,.11)"; x.strokeStyle = "rgba(90,60,20,.06)"; x.lineWidth = 1;
+  const INK = "#1f150b", BROWN = "#2e2112", GOLD = "#a9792f", GOLDL = "#d3ab62", CX = 950, maxW = 660;
+  x.textAlign = "center"; x.direction = "rtl"; x.lineCap = "round"; x.lineJoin = "round";
+  const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .55 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fill(); };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  // زخارف دهبي: لفّة حلزونية، ووردة صغيرة، وزخرفة جنب الآية
+  const spiral = (cx, cy, r0, a0, dir, turns = 1.15) => { x.beginPath(); for (let t = 0; t <= 1.001; t += .02) { const r = r0 * (1 - t * .82), a = a0 + dir * t * turns * Math.PI * 2; const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a); t ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); };
+  const diamond = (cx, cy, s) => { x.beginPath(); x.moveTo(cx, cy - s); x.quadraticCurveTo(cx + s * .25, cy - s * .25, cx + s, cy); x.quadraticCurveTo(cx + s * .25, cy + s * .25, cx, cy + s); x.quadraticCurveTo(cx - s * .25, cy + s * .25, cx - s, cy); x.quadraticCurveTo(cx - s * .25, cy - s * .25, cx, cy - s); x.closePath(); };
+  const rosette = (cx, cy, s) => { x.strokeStyle = GOLD; x.lineWidth = 2; diamond(cx, cy, s); x.stroke(); x.fillStyle = GOLD; diamond(cx, cy, s * .38); x.fill(); };
+  const sideOrn = (cx, cy, d) => { // زخرفة على شكل سهم أرابيسك، رأسها لبرّه (d = 1 يمين، -1 شمال)
+    x.strokeStyle = GOLD; x.lineWidth = 3.4; const tx = cx + d * 34;
+    [-1, 1].forEach(v => {
+      x.beginPath(); x.moveTo(tx, cy); x.bezierCurveTo(cx + d * 8, cy + v * 18, cx - d * 6, cy + v * 58, cx - d * 30, cy + v * 72); x.stroke();
+      spiral(cx - d * 22, cy + v * 60, 12, v > 0 ? -Math.PI / 2 : Math.PI / 2, d * v);
+      x.lineWidth = 2.4; x.beginPath(); x.arc(cx + d * 8, cy + v * 24, 9, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.arc(cx - d * 8, cy + v * 40, 7, 0, Math.PI * 2); x.stroke(); x.lineWidth = 3.4;
+    });
+    x.lineWidth = 2.4; x.beginPath(); x.arc(cx - d * 4, cy, 11, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = GOLD; x.beginPath(); x.arc(cx - d * 4, cy, 4, 0, Math.PI * 2); x.fill();
+    diamond(tx + d * 12, cy, 9); x.fill();
+  };
+  const endOrn = (cx, cy, d) => { // زخرفة طرف البانر
+    x.strokeStyle = GOLD; x.lineWidth = 2.6;
+    spiral(cx + d * 14, cy - 10, 13, Math.PI, d > 0 ? -1 : 1); spiral(cx + d * 14, cy + 10, 13, Math.PI, d > 0 ? 1 : -1);
+    x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + d * 44, cy); x.stroke(); x.fillStyle = GOLD; diamond(cx + d * 50, cy, 7); x.fill();
+  };
+  // البانر الكحلي بحد دهبي وزخارف على الطرفين
+  x.font = '700 40px "Vazirmatn"'; const lw = x.measureText(o.label || o.title).width + 100, BY = 88, BH = 76;
+  rr(CX - lw / 2, BY, lw, BH, 10); x.fillStyle = "#16233a"; x.fill(); x.strokeStyle = GOLDL; x.lineWidth = 3; x.stroke();
+  rr(CX - lw / 2 + 7, BY + 7, lw - 14, BH - 14, 6); x.lineWidth = 1.2; x.stroke();
+  x.fillStyle = "#f7e9c8"; x.fillText(o.label || o.title, CX, BY + 51);
+  endOrn(CX + lw / 2 + 4, BY + BH / 2, 1); endOrn(CX - lw / 2 - 4, BY + BH / 2, -1);
+  // خط تحت البانر بزخرفة في النص
+  x.strokeStyle = GOLD; x.lineWidth = 1.6; x.beginPath(); x.moveTo(CX - 400, 190); x.lineTo(CX - 40, 190); x.moveTo(CX + 40, 190); x.lineTo(CX + 400, 190); x.stroke();
+  x.lineWidth = 2; spiral(CX - 18, 190, 9, 0, -1, .9); spiral(CX + 18, 190, 9, Math.PI, 1, .9); x.fillStyle = GOLD; diamond(CX, 190, 7); x.fill();
+  // النص الكبير: أكبر خط يدخل
+  const hasBox = !!o.box, noteH = o.note ? 160 : 0, bottom = (hasBox ? 735 : 830) - noteH, top = 210;
+  let size = 96, lines = [];
+  const wrapW = (s, mw) => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > mw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
+  // سطور متوازنة: أضيق عرض بيدّي نفس عدد السطور (مفيش كلمة لوحدها في الآخر)
+  const wrap = (s, mw = maxW) => { const base = wrapW(s, mw); if (base.length < 2) return base; let lo = mw * .72, hi = mw; for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (wrapW(s, mid).length > base.length) lo = mid; else hi = mid; } return wrapW(s, hi); };
+  const srcH = o.src ? 80 : 0;
+  for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.6 + srcH <= bottom - top) break; }
+  const lh = size * 1.6, block = lines.length * lh, y0 = top + (bottom - top - block - srcH) / 2 + lh * .74;
+  x.fillStyle = INK; x.strokeStyle = INK; x.lineWidth = Math.max(1, size / 55); x.shadowColor = "rgba(255,242,215,.9)"; x.shadowBlur = 14;
+  lines.forEach((l, i) => { x.fillText(l, CX, y0 + i * lh); }); x.shadowBlur = 0;
+  lines.forEach((l, i) => x.strokeText(l, CX, y0 + i * lh));
+  // زخارف على جنبين الآية
+  const ym = y0 - lh * .74 + block / 2 + 6, tw0 = Math.max(...lines.map(l => x.measureText(l).width));
+  const half = Math.min(maxW / 2 + 50, tw0 / 2 + 80);
+  sideOrn(CX + half, ym, 1); sideOrn(CX - half, ym, -1);
+  if (o.src) { const ys = y0 + (lines.length - 1) * lh + size * .62 + 40; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width;
+    rosette(CX - tw / 2 - 30, ys - 10, 12); rosette(CX + tw / 2 + 30, ys - 10, 12);
+    x.strokeStyle = GOLD; x.lineWidth = 1.5; x.beginPath(); x.moveTo(CX - tw / 2 - 52, ys - 10); x.lineTo(CX - 330, ys - 10); x.moveTo(CX + tw / 2 + 52, ys - 10); x.lineTo(CX + 330, ys - 10); x.stroke(); }
+  // سطر الشرح
+  if (o.note) { x.font = '500 33px "Vazirmatn"'; x.fillStyle = "#24190d"; const nl = o.note.includes("\n") ? o.note.split("\n") : wrap(o.note, 640); const ny = bottom + 46; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 50)); }
+  // الصندوق الكحلي
+  if (hasBox) {
+    x.font = '500 33px "Vazirmatn"'; const bl = o.box.includes("\n") ? o.box.split("\n") : wrap(o.box, 620), bh = bl.length * 54 + 46, bw = Math.max(...bl.map(l => x.measureText(l).width)) + 110, by = 900 - bh / 2 - 22;
+    rr(CX - bw / 2, by, bw, bh, 18); x.fillStyle = "#16233a"; x.fill(); x.strokeStyle = GOLDL; x.lineWidth = 3; x.stroke();
+    x.fillStyle = "#fbf0da"; bl.forEach((l, i) => x.fillText(l, CX, by + 58 + i * 54));
+  }
+  // ختم «صدقة جارية» الدهبي في الركن
+  const SX = 1400, SY = 910, SR = 100;
+  const sg = x.createRadialGradient(SX - 25, SY - 30, 10, SX, SY, SR); sg.addColorStop(0, "#5a4320"); sg.addColorStop(1, "#2a1e0e");
+  x.beginPath(); x.arc(SX, SY, SR, 0, Math.PI * 2); x.fillStyle = sg; x.fill();
+  x.lineWidth = 5; x.strokeStyle = GOLDL; x.stroke();
+  x.beginPath(); x.arc(SX, SY, SR - 11, 0, Math.PI * 2); x.lineWidth = 1.5; x.stroke();
+  x.fillStyle = "#e9c57c"; x.font = '800 48px "Vazirmatn"'; x.fillText("صدقة", SX, SY - 8); x.fillText("جارية", SX, SY + 46);
+  x.fillStyle = GOLDL; star(SX, SY - 64, 7); x.strokeStyle = GOLDL; x.lineWidth = 2; spiral(SX - 14, SY + 74, 8, 0, -1, .9); spiral(SX + 14, SY + 74, 8, Math.PI, 1, .9); diamond(SX, SY + 74, 5); x.fill();
+  // العلامة المائية فوق الكل، باهتة
+  x.save(); x.fillStyle = "rgba(255,255,255,.13)"; x.strokeStyle = "rgba(90,60,20,.07)"; x.lineWidth = 1;
   for (let r = 0, yy = 46; yy < H + 40; yy += 112, r++) for (let k = 0, xx = (r % 2 ? 0 : 150) - 150; xx < W + 150; xx += 300, k++) {
     const t = (k + r) % 2 ? "Sada2a Garya" : "صدقة جارية";
     x.save(); x.translate(xx, yy); x.rotate(-0.2); x.font = t[0] === "S" ? '700 22px "Vazirmatn"' : '700 24px "Vazirmatn"';
     x.direction = t[0] === "S" ? "ltr" : "rtl"; x.fillText(t, 0, 0); x.strokeText(t, 0, 0); x.restore();
   }
-  x.restore(); x.direction = "rtl";
-  const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .55 : r; x.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } x.closePath(); x.fill(); };
-  const orn = (y, w) => { x.strokeStyle = GOLD; x.lineWidth = 2; x.beginPath(); x.moveTo(CX - w, y); x.lineTo(CX - 26, y); x.moveTo(CX + 26, y); x.lineTo(CX + w, y); x.stroke(); x.fillStyle = GOLD; star(CX, y, 11); star(CX - 20, y, 5); star(CX + 20, y, 5); };
-  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  // العنوان في بانر كحلي بحد دهبي
-  x.font = '700 38px "Vazirmatn"'; const lw = x.measureText(o.label || o.title).width + 90;
-  rr(CX - lw / 2, 92, lw, 70, 12); x.fillStyle = "rgba(20,30,46,.94)"; x.fill(); x.strokeStyle = "#c9a15c"; x.lineWidth = 3; x.stroke();
-  x.fillStyle = "#f6e6c4"; x.fillText(o.label || o.title, CX, 140);
-  x.fillStyle = GOLD; [CX - lw / 2 - 26, CX + lw / 2 + 26].forEach(xx => { star(xx, 127, 12); star(xx + (xx < CX ? -22 : 22), 127, 5); });
-  orn(190, 380);
-  // النص الكبير: أكبر خط يدخل
-  const hasBox = !!o.box, noteH = o.note ? 150 : 0, bottom = (hasBox ? 700 : 800) - noteH, top = 225;
-  let size = 86, lines = [];
-  const wrapW = (s, mw) => { const words = s.split(/\s+/), out = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > mw && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; };
-  // سطور متوازنة: أضيق عرض بيدّي نفس عدد السطور (مفيش كلمة لوحدها في الآخر)
-  const wrap = (s, mw = maxW) => { const base = wrapW(s, mw); if (base.length < 2) return base; let lo = mw * .45, hi = mw; for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (wrapW(s, mid).length > base.length) lo = mid; else hi = mid; } return wrapW(s, hi); };
-  const srcH = o.src ? 90 : 0;
-  for (; size >= 30; size -= 2) { x.font = size + 'px "QuranFont"'; lines = wrap(o.text); if (lines.length * size * 1.7 + srcH <= bottom - top) break; }
-  const lh = size * 1.7, block = lines.length * lh, y0 = top + (bottom - top - block - srcH) / 2 + lh * .72;
-  x.fillStyle = BROWN; x.shadowColor = "rgba(255,240,210,.9)"; x.shadowBlur = 12;
-  lines.forEach((l, i) => x.fillText(l, CX, y0 + i * lh)); x.shadowBlur = 0;
-  // زخارف على الجنبين
-  x.fillStyle = GOLD; const ym = y0 - lh * .72 + block / 2;
-  [CX - maxW / 2 - 50, CX + maxW / 2 + 50].forEach(xx => { star(xx, ym, 16); star(xx, ym - 34, 6); star(xx, ym + 34, 6); });
-  if (o.src) { const ys = y0 + (lines.length - 1) * lh + size * .8 + 36; x.fillStyle = BROWN; x.font = '600 30px "Vazirmatn"'; x.fillText(o.src, CX, ys); const tw = x.measureText(o.src).width; x.fillStyle = GOLD; star(CX - tw / 2 - 26, ys - 10, 9); star(CX + tw / 2 + 26, ys - 10, 9);
-    x.strokeStyle = GOLD; x.lineWidth = 1.5; x.beginPath(); x.moveTo(CX - tw / 2 - 46, ys - 10); x.lineTo(CX - 340, ys - 10); x.moveTo(CX + tw / 2 + 46, ys - 10); x.lineTo(CX + 340, ys - 10); x.stroke(); }
-  // سطر الشرح (لبوستات الصفحة)
-  if (o.note) { x.font = '600 30px "Vazirmatn"'; x.fillStyle = "#4a3420"; const nl = wrap(o.note); const ny = bottom + 40; nl.slice(0, 3).forEach((l, i) => x.fillText(l, CX, ny + i * 44)); }
-  // الصندوق الكحلي
-  if (hasBox) {
-    x.font = '600 32px "Vazirmatn"'; const bl = wrap(o.box, 680), bh = bl.length * 50 + 40, bw = Math.max(...bl.map(l => x.measureText(l).width)) + 90, by = 790;
-    rr(CX - bw / 2, by, bw, bh, 22); x.fillStyle = "rgba(20,30,46,.94)"; x.fill(); x.strokeStyle = "#c9a15c"; x.lineWidth = 3; x.stroke();
-    x.fillStyle = "#fbf1de"; bl.forEach((l, i) => x.fillText(l, CX, by + 54 + i * 50));
-  }
-  // ختم «صدقة جارية» في الركن
-  const SX = 1408, SY = 912, SR = 92;
-  const sg = x.createRadialGradient(SX - 20, SY - 25, 10, SX, SY, SR); sg.addColorStop(0, "#3a3020"); sg.addColorStop(1, "#1b1710");
-  x.beginPath(); x.arc(SX, SY, SR, 0, Math.PI * 2); x.fillStyle = sg; x.fill();
-  x.lineWidth = 5; x.strokeStyle = "#d4ad62"; x.stroke();
-  x.beginPath(); x.arc(SX, SY, SR - 10, 0, Math.PI * 2); x.lineWidth = 1.5; x.stroke();
-  x.fillStyle = "#e2bd72"; x.font = '800 44px "Vazirmatn"'; x.fillText("صدقة", SX, SY - 6); x.fillText("جارية", SX, SY + 44);
-  star(SX, SY - 58, 7); star(SX, SY + 72, 6);
+  x.restore();
   const caption = o.text + (o.src ? "\n(" + o.src + ")" : "") + SIGN;
   const data = c.toDataURL("image/png");
   try {
