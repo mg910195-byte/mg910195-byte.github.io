@@ -1,0 +1,67 @@
+name: Build Android games (Rabi Candy + Yazan's Camel)
+# بيبني اللعبتين من مستودعاتهم ويوقّعهم بنفس مفتاح الرفع بتاع الحساب
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/games-android.yml", "games/**"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [rabi-candy, yazans-camel]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: mg910195-byte/${{ matrix.game }}
+          path: game
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Prepare Capacitor project
+        working-directory: game/native
+        run: |
+          set -o pipefail
+          run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
+          echo "VERSION=$(node -p "require('./build.json').versionName")" >> "$GITHUB_ENV"
+          run npm install --no-audit --no-fund
+          mkdir -p www
+          for f in $(node -p "require('./build.json').web.join(' ')"); do cp -r "../$f" www/; done
+          run npx cap add android
+          run node patch.js
+          run npx cap sync android
+      - name: Build bundle
+        working-directory: game/native/android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          if ! ./gradlew bundleRelease --no-daemon 2>&1 | tee /tmp/gradle.log; then
+            grep -E "error|Error|FAILURE|What went wrong" -A3 /tmp/gradle.log | head -n 30 | sed 's/^/::error::/'; exit 1; fi
+      - name: Sign bundle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          OUT=game/native/android/app/build/outputs/bundle/release/app-release.aab
+          mkdir -p dist
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No signing secrets - uploading UNSIGNED bundle (not for Play)"
+            cp "$OUT" dist/${{ matrix.game }}-${VERSION}-UNSIGNED.aab; exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -cd 'A-Za-z0-9+/=' > /tmp/k.b64
+          base64 -d /tmp/k.b64 > upload.keystore
+          if ! jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.keystore \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" "$OUT" "$KEY_ALIAS" > /tmp/js.log 2>&1; then
+            sed 's/^/::error::jarsigner: /' /tmp/js.log | head -8; exit 1; fi
+          jarsigner -verify "$OUT" | tail -1
+          cp "$OUT" dist/${{ matrix.game }}-${VERSION}.aab
+          rm -f upload.keystore
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.game }}-android
+          path: dist/*.aab
