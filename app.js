@@ -595,3 +595,20 @@ setTimeout(autoLocation, 3000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) autoLocation(); });
 if (!NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+
+// إشعارات Firebase: الجهاز بيتسجّل علشان توصله الرسايل اللي بتتبعت لكل المستخدمين
+(async function initPush() {
+  const PN = NATIVE && NATIVE.PushNotifications;
+  if (!PN) return;
+  try {
+    await PN.createChannel({ id: "general", name: "رسائل صلاتي وأذكاري", description: "تذكيرات ورسائل لكل المستخدمين", importance: 4, visibility: 1, vibration: true });
+    // لو التطبيق مفتوح: نعرض الرسالة كإشعار عادي
+    PN.addListener("pushNotificationReceived", async (n) => {
+      try {
+        const LN = NATIVE.LocalNotifications;
+        if (LN) await LN.schedule({ notifications: [{ id: Math.floor(Math.random() * 100000) + 900000, title: n.title || "صلاتي وأذكاري", body: n.body || "", channelId: "general" }] });
+      } catch (e) {}
+    });
+    await PN.register();
+  } catch (e) {}
+})();

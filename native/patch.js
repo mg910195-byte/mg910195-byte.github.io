@@ -56,6 +56,11 @@ if (!m.includes(".CarMediaService")) m = m.replace(/<\/application>/, `    <serv
         </receiver>
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
     </application>`);
+// Firebase: شكل ولون إشعارات الرسايل العامة
+if (!m.includes("default_notification_icon")) m = m.replace(/<\/application>/, `    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notify" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/salati_notif" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="general" />
+    </application>`);
 fs.writeFileSync(mf, m);
 
 // 2) رقم النسخة
@@ -69,6 +74,18 @@ if (!g.includes("com.google.android.play:review")) g = g.replace(/dependencies\s
 if (!g.includes("androidx.media:media")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.media:media:1.7.0'");
 // الإشعارات العامة (WorkManager)
 if (!g.includes("androidx.work:work-runtime")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.work:work-runtime:2.10.0'");
+// Firebase: الإحصائيات وتقارير الأعطال
+if (!g.includes("firebase-bom")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation platform('com.google.firebase:firebase-bom:33.7.0')\n    implementation 'com.google.firebase:firebase-analytics'");
+const rg = path.join(A, "build.gradle");
+let root = fs.readFileSync(rg, "utf8");
+if (!root.includes("firebase-crashlytics-gradle")) root = root.replace(/(classpath\s+['"]com\.google\.gms:google-services:[^'"]+['"])/, "$1\n        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.2'");
+fs.writeFileSync(rg, root);
+// Crashlytics بس لو الـ plugin اتضاف (من غيره المكتبة بتقفل التطبيق)
+if (root.includes("firebase-crashlytics-gradle") && !g.includes("com.google.firebase.crashlytics")) {
+  g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.firebase:firebase-crashlytics'");
+  g += "\napply plugin: 'com.google.firebase.crashlytics'\n";
+}
+console.log("crashlytics:", root.includes("firebase-crashlytics-gradle"));
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);
 fs.writeFileSync(bg, g);
 
@@ -92,6 +109,12 @@ const vg = path.join(A, "variables.gradle");
 let v = fs.readFileSync(vg, "utf8");
 v = v.replace(/(compileSdkVersion|targetSdkVersion)\s*=\s*(\d+)/g, (s, k, n) => `${k} = ${Math.max(+n, 36)}`);
 fs.writeFileSync(vg, v);
+
+// 3.5) ملف Firebase
+fs.copyFileSync(path.join(__dirname, "google-services.json"), path.join(A, "app/google-services.json"));
+const colors = path.join(A, "app/src/main/res/values/salati_colors.xml");
+fs.mkdirSync(path.dirname(colors), { recursive: true });
+fs.writeFileSync(colors, '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="salati_notif">#5a3620</color>\n</resources>\n');
 
 // 4) الأيقونات
 const res = path.join(A, "app/src/main/res");

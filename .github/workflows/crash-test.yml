@@ -78,6 +78,7 @@ jobs:
             adb shell screencap -p /sdcard/s.png
             echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
             echo "== ALARMS"; adb shell dumpsys alarm | grep -B2 -A6 "com.sadaqajariya.salati" | head -40
+            echo "== FIREBASE"; adb logcat -d | grep -iE "FirebaseApp|FirebaseMessaging|FirebaseCrashlytics|FA  |Capacitor/Push|registration" | head -25
             adb shell input keyevent KEYCODE_HOME
             adb shell am kill com.sadaqajariya.salati || true
             sleep 3

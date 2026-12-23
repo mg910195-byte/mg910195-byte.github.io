@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "884205276328",
+    "project_id": "salati-40b6c",
+    "storage_bucket": "salati-40b6c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:884205276328:android:8f6017f1380e584b09869d",
+        "android_client_info": {
+          "package_name": "com.sadaqajariya.salati"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLwx4-PQpeDJ2tqT1R1VkvRUsE1midvLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
