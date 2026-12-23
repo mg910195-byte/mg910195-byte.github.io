@@ -164,6 +164,7 @@ public class VoicePlayer {
             mp.setOnErrorListener((m, what, extra) -> { stop(c); return true; });
             mp.prepare();
             player = mp;
+            try { CarMediaService.voiceStarted(); } catch (Throwable ignored) { }
             mp.start();
         } catch (Exception e) {
             stop(c);
@@ -186,6 +187,7 @@ public class VoicePlayer {
         }
         // نشيل زرار «إيقاف الصوت» من الإشعار بعد ما الصوت يخلص
         if (wasPlaying && curTitle != null) notifyUser(c, curTitle, curBody, false);
+        if (wasPlaying) { try { CarMediaService.voiceEnded(); } catch (Throwable ignored) { } }
         finish();
     }
 

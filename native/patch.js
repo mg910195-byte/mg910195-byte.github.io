@@ -1,7 +1,7 @@
 // يظبط مشروع أندرويد بعد "npx cap add android"
 const fs = require("fs"), path = require("path");
 const A = path.join(__dirname, "android");
-const VERSION_CODE = 35, VERSION_NAME = "1.10.1";
+const VERSION_CODE = 36, VERSION_NAME = "1.11.0";
 
 // 1) الصلاحيات
 const mf = path.join(A, "app/src/main/AndroidManifest.xml");
@@ -43,6 +43,19 @@ if (!m.includes(".shareimg")) m = m.replace(/<\/application>/, `    <provider an
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
         </provider>
     </application>`);
+// أندرويد أوتو: مشغّل القرآن والأذكار على شاشة العربية
+if (!m.includes(".CarMediaService")) m = m.replace(/<\/application>/, `    <service android:name=".CarMediaService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <receiver android:name="androidx.media.session.MediaButtonReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+    </application>`);
 fs.writeFileSync(mf, m);
 
 // 2) رقم النسخة
@@ -52,6 +65,8 @@ let g = fs.readFileSync(bg, "utf8");
 if (!g.includes("com.google.android.play:app-update")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:app-update:2.1.0'");
 // تقييم التطبيق من جوه التطبيق (Google Play In-App Review)
 if (!g.includes("com.google.android.play:review")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.play:review:2.0.2'");
+// مشغّل الصوت لأندرويد أوتو
+if (!g.includes("androidx.media:media")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.media:media:1.7.0'");
 // الإشعارات العامة (WorkManager)
 if (!g.includes("androidx.work:work-runtime")) g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'androidx.work:work-runtime:2.10.0'");
 g = g.replace(/versionCode\s+\d+/, "versionCode " + VERSION_CODE).replace(/versionName\s+"[^"]*"/, `versionName "${VERSION_NAME}"`);

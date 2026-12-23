@@ -93,3 +93,22 @@ jobs:
             adb shell screencap -p /sdcard/s.png
             echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
+            echo "== CAR TEST"
+            adb logcat -c
+            adb shell am start-foreground-service -n com.sadaqajariya.salati/.CarMediaService || true
+            sleep 3
+            adb shell cmd media_session dispatch play || true
+            sleep 15
+            echo "== CAR AFTER PLAY"; adb shell dumpsys media_session | grep -A14 "SalatiCar" | head -30
+            adb shell cmd media_session dispatch next || true
+            sleep 12
+            echo "== CAR AFTER NEXT"; adb shell dumpsys media_session | grep -A14 "SalatiCar" | grep -iE "state=|metadata|description" | head
+            echo "== CAR NOTIF"; adb shell dumpsys notification --noredact | grep -A6 "id=7301" | head -20
+            adb shell screencap -p /sdcard/s.png
+            echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
+            adb shell cmd media_session dispatch pause || true
+            sleep 2
+            echo "== CAR AFTER PAUSE"; adb shell dumpsys media_session | grep -A14 "SalatiCar" | grep -iE "state=" | head -3
+            echo "== CRASH2"; adb logcat -d -b crash | head -60
+            adb logcat -d | grep -iE "CarMediaService|SalatiCar|AndroidRuntime|ForegroundService" | head -30
+            adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING 2" || echo "APP NOT RUNNING 2"
