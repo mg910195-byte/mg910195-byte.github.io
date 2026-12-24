@@ -56,6 +56,11 @@ if (!m.includes(".CarMediaService")) m = m.replace(/<\/application>/, `    <serv
         </receiver>
         <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
     </application>`);
+// Firebase Analytics من غير معرّف الإعلانات (التطبيق مفيهوش إعلانات، ومتسجّل كده في Play Console)
+if (!m.includes("xmlns:tools")) m = m.replace(/<manifest\b/, '<manifest xmlns:tools="http://schemas.android.com/tools"');
+if (!m.includes("permission.AD_ID")) m = m.replace(/<application\b/, '<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />\n    <application');
+if (!m.includes("google_analytics_adid_collection_enabled")) m = m.replace(/<\/application>/, `    <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+    </application>`);
 // Firebase: شكل ولون إشعارات الرسايل العامة
 if (!m.includes("default_notification_icon")) m = m.replace(/<\/application>/, `    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notify" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/salati_notif" />
