@@ -3,7 +3,8 @@ const $ = s => document.querySelector(s), app = $('#app');
 const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = { back: '<path d="m9 5 7 7-7 7"/>', home: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3Z"/>', chat: '<path d="M4 5h16v11H10l-5 4v-4H4Z"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/>', crown: '<path d="M4 18h16M4 15 3 7l5 4 4-6 4 6 5-4-1 8Z"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', news: '<path d="M4 10v4h4l8 5V5l-8 5Z"/><path d="M20 10v4"/>', send: '<path d="m4 12 16-7-6 15-3-6Z"/>', plus: '<path d="M12 5v14M5 12h14"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 0 1 0 7M18 14c2 1 3 3 3 6"/>' };
-const wings = s => `<svg width="${s}" height="${s * .62}" viewBox="0 0 116 72" aria-hidden="true"><g fill="#ff6a2b"><path d="M50 30 2 6c4 16 16 26 32 30l16 4ZM50 43 14 36c6 11 16 16 28 17h8ZM50 56l-22-1c5 7 12 10 22 10ZM66 30l48-24c-4 16-16 26-32 30l-16 4ZM66 43l36-7c-6 11-16 16-28 17h-8ZM66 56l22-1c-5 7-12 10-22 10Z"/></g><path d="M58 8l10 12v36L58 70 48 56V20Z" fill="#f5f3ee"/></svg>`;
+const wings = s => `<img class="logo" src="img/logo.webp" width="${s}" height="${s}" alt="">`;
+const emblem = x => `<div class="emb">${x}<img src="img/emblem.webp" width="728" height="832" alt="KEMET HORUS"><span>Riders community</span></div>`;
 const hue = ['#1f4fa8', '#a82413', '#7a5200', '#2c6e5c', '#6b3fa0'];
 const av = (n, k) => `<span class="av" style="background:${hue[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5]}">${e([...n][0])}</span>`;
 const time = t => { const d = new Date(t), h = d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + h; };
@@ -32,7 +33,7 @@ const nav = c => { const tabs = [['home', 'Home', I.home, 0], ['groups', 'Groups
 const chips = (o, k) => `<div class="chips" role="group">${Object.entries(o).map(([i, t]) => `<button data-a="pick" data-id="${k}" data-x="${i}" aria-pressed="${pick[k] === i}">${t}</button>`).join('')}</div>`;
 
 let map = null, box = null, pins = null, fitted = '', spot = { from: null, to: null }, share = null, soon = null;
-const COL = { sos: '#d3301a', ride: '#ff6a2b', dest: '#f5f3ee', me: '#4f8dff', live: '#35c98a' };
+const COL = { sos: '#d3301a', ride: '#e3b04b', dest: '#f5f3ee', me: '#4f8dff', live: '#35c98a' };
 const mapData = (v, a) => {
   const P = []; let line = null, k = v;
   if (v === 'newevent') { if (spot.from) P.push({ ...spot.from, c: 'ride', t: 'Meeting point' }); if (spot.to) P.push({ ...spot.to, c: 'dest', t: 'Destination' }); if (spot.from && spot.to) line = [spot.from, spot.to]; k = 'new'; }
@@ -45,7 +46,7 @@ const drawMap = (v, a) => {
   if (!box) { box = document.createElement('div'); box.className = 'mapbox'; }
   if (box.parentNode !== el) el.append(box);
   if (!map) { map = L.map(box, { zoomControl: true, attributionControl: true }).setView([30.04, 31.3], 8); map.attributionControl.setPrefix(''); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); pins = L.layerGroup().addTo(map); map.on('click', ev => { const [w] = stack.at(-1); if (w !== 'newevent') return; spot[pick.spot] = { lat: +ev.latlng.lat.toFixed(5), lng: +ev.latlng.lng.toFixed(5) }; if (pick.spot === 'from' && !spot.to) pick.spot = 'to'; render('live'); }); }
-  map.invalidateSize(); const { P, line, k } = mapData(v, a); pins.clearLayers(); if (line) L.polyline(line.map(p => [p.lat, p.lng]), { color: '#ff6a2b', weight: 4, dashArray: '8 8' }).addTo(pins);
+  map.invalidateSize(); const { P, line, k } = mapData(v, a); pins.clearLayers(); if (line) L.polyline(line.map(p => [p.lat, p.lng]), { color: '#e3b04b', weight: 4, dashArray: '8 8' }).addTo(pins);
   for (const p of P) { const m = L.marker([p.lat, p.lng], { title: p.t, icon: L.divIcon({ className: 'pin', html: `<i style="background:${COL[p.c]}"></i><b>${e(p.t)}</b>`, iconSize: [22, 22] }) }).addTo(pins); if (p.go && v === 'map') m.on('click', () => go(...p.go)); }
   if (fitted !== k && v !== 'newevent') { fitted = k; if (P.length > 1) map.fitBounds(P.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 14 }); else if (P.length) map.setView([P[0].lat, P[0].lng], 12); }
 };
@@ -68,7 +69,7 @@ const embers = [12, 28, 41, 57, 70, 86].map((x, i) => `<u style="left:${x}%;anim
 let entered = false;
 const bike = (t, inn, c = '') => { const g = entered ? '' : ' go'; entered = true; return `<div class="hero ${c}${g}">${embers}<div class="in">${inn}</div><h2>${t}</h2><img class="bk" src="img/bike.webp" alt="Kawasaki Ninja H2 motorcycle">`; };
 const V = {
-  map: () => top('Map', here ? '' : btn('My location', 'near', '', 'sm alt')) + '<div id="map" class="map full"></div><div class="legend"><span><i style="background:#d3301a"></i>Broken down</span><span><i style="background:#ff6a2b"></i>Ride meeting point</span><span><i style="background:#4f8dff"></i>You</span></div>',
+  map: () => top('Map', here ? '' : btn('My location', 'near', '', 'sm alt')) + '<div id="map" class="map full"></div><div class="legend"><span><i style="background:#d3301a"></i>Broken down</span><span><i style="background:#e3b04b"></i>Ride meeting point</span><span><i style="background:#4f8dff"></i>You</span></div>',
   event: i => { const x = Store.events().find(x => x.id === i); if (!x) return top('This ride is not available') + '<main><p class="dim">It has ended or was cancelled.</p></main>'; const on = !!x.going?.[me], l = Store.live(i), sh = share?.id === i, f = x.from, t = x.to; return top(x.title) + `<main><div class="next"><span class="dim">${e(x.groupName)}</span><b>${until(x.when)}</b><span>${day(x.when)}</span></div>
     ${f || t || l.length ? `<div id="map" class="map"></div>` : ''}<div class="card"><span><b>Meet:</b> ${e(x.place)}</span>${x.dest ? `<span><b>Destination:</b> ${e(x.dest)}</span>` : ''}${x.note ? `<p>${e(x.note)}</p>` : ''}<div class="row">${f ? link(`https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}`, 'Take me to the meeting point', '') : ''}${f && t ? link(`https://www.google.com/maps/dir/?api=1&origin=${f.lat},${f.lng}&destination=${t.lat},${t.lng}&travelmode=driving`, 'Ride route') : ''}</div>${x.phone ? `<div class="row">${link('tel:' + x.phone, 'Call the ride leader: ' + e(Store.user(x.by).name))}</div>` : `<span class="dim">Ride leader: ${e(Store.user(x.by).name)}</span>`}</div>
     <div class="card"><b>Live tracking</b><span class="dim">${l.length ? l.length + ' riders on the map right now' : 'No one is sharing their location yet.'}</span>${sh ? btn('Stop sharing my location', 'unshare', '', 'red') : on ? btn('Share my location on this ride', 'sheet', i, '', 'share') : '<span class="dim">Tap "I’m going" first to share your location.</span>'}</div>
@@ -92,12 +93,12 @@ const V = {
     <button class="card" data-a="ridread" aria-pressed="${ride.read}"><span class="row"><b class="g">Read new messages aloud</b><span class="tag ${ride.read ? '' : 'n'}">${ride.read ? 'On' : 'Off'}</span></span></button>
     <h2>Quick messages</h2><div class="quick">${QUICK.map((t, i) => `<button data-a="quick" data-id="${i}">${t}</button>`).join('')}</div><p class="dim">Send these only when stopped. Don’t hold your phone while riding.</p>
     <h2>Latest message</h2>${last ? `<div class="card"><span class="dim">${e(Store.user(last.by).name)}, ${time(last.at)}</span><p style="font-size:19px;font-weight:700">${e(last.text)}</p>${btn('Read it in my helmet', 'ridlast', '', 'alt')}</div>` : '<p class="dim">No messages from others yet.</p>'}` : '<p class="dim">Join a group first to use helmet mode.</p>'}</main>`; },
-  loading: () => `<main style="place-content:center;justify-items:center;text-align:center">${wings(110)}<h1 dir="ltr">KEMET HORUS</h1><p class="dim" role="status">${cloud && Store.phase() === 'offline' ? 'No internet. Trying again.' : 'One moment'}</p></main>`,
+  loading: () => `<main style="place-content:center;justify-items:center;text-align:center">${emblem('')}<p class="dim" role="status">${cloud && Store.phase() === 'offline' ? 'No internet. Trying again.' : 'One moment'}</p></main>`,
   finish: () => `<div class="top"><h1>Complete your details</h1></div><main><form data-f="finish" class="card">${profileForm({})}<p class="err" role="alert">${e(err)}</p><button class="btn">Start</button></form>${btn('Sign out', 'logout', '', 'alt')}</main>`,
   forgot: () => top('Forgot password') + `<main><form data-f="forgot" class="card">${mail('')}<p class="dim">We will send you a message with a link to change your password.</p><p class="err" role="alert">${e(err)}</p><button class="btn">Send the message</button></form></main>`,
-  login: () => cloud ? `<main>${bike('Riders <br>community', wings(48) + '<h1 class="g" dir="ltr" style="font-size:18px;text-align:start">KEMET HORUS</h1>' + (window.KLANG ? `<button class="btn sm alt" data-a="lang">${other}</button>` : ''), 's')}</div>
+  login: () => cloud ? `<main>${emblem(window.KLANG ? `<button class="btn sm alt" data-a="lang">${other}</button>` : '')}
     <form data-f="signin" class="card">${mail('')}${secret('password', 'Password', 'current-password')}<p class="err" role="alert">${e(err)}</p><button class="btn">Sign in</button></form>
-    ${btn('New account', 'go', 'signup', 'alt')}${btn('Forgot password', 'go', 'forgot', 'alt')}</main>` : `<main>${bike('Riders <br>community', wings(48) + '<h1 class="g" dir="ltr" style="font-size:18px;text-align:start">KEMET HORUS</h1>', 's')}</div>
+    ${btn('New account', 'go', 'signup', 'alt')}${btn('Forgot password', 'go', 'forgot', 'alt')}</main>` : `<main>${emblem('')}
     <p>Trial version with sample names. Sign in with any account and switch between them to see both sides of a request.</p>
     ${Store.users().map(u => li('login', u.id, av(u.name, u.id), e(u.name) + (Store.isOwner(u.id) ? ' <span class="tag">App owner</span>' : ''), e(u.bike))).join('')}
     ${btn('New account', 'go', 'signup', 'alt')}</main>`,
