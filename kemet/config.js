@@ -1,0 +1,2 @@
+/* بيانات مشروع Firebase. دي مش سر: موجودة جوه أي تطبيق، والحماية في firebase/firestore.rules */
+window.KEMET_FIREBASE = { apiKey: 'AIzaSyDMutr-j7aMR_pZ4nXB2lKg2fnhDdS2W68', authDomain: 'kemet-horus-68271.firebaseapp.com', projectId: 'kemet-horus-68271', storageBucket: 'kemet-horus-68271.firebasestorage.app', messagingSenderId: '655972634299', appId: '1:655972634299:android:b34f8212df82acaee0e39e' };

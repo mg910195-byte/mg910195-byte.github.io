@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>KEMET HORUS</title>
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KEMET HORUS">
+<meta name="theme-color" content="#101114">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Alexandria;src:url(font/alexandria.ttf);font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--bg:#101114;--card:#1d1f24;--line:#34373f;--ink:#f5f3ee;--dim:#b4b6bc;--gold:#ffb21a;--red:#d3301a;--blue:#1f4fa8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#08090b;color:var(--ink);font:15px/1.5 Alexandria,Tahoma,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
+h1,h2,p{margin:0}h1{font-size:22px;font-weight:900;line-height:1.3}h2{font-size:17px;font-weight:800}
+#app{height:100dvh;max-width:480px;margin:auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}main>*{flex:none}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px 0}.top h1{flex:1;overflow-wrap:anywhere}
+.ic{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none}
+.btn{min-height:48px;border-radius:14px;background:var(--gold);color:var(--bg);font-weight:800;padding:0 18px;text-align:center}
+.btn.alt{background:var(--line);color:var(--ink)}.btn.red{background:var(--red);color:#fff}.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.card>.row{width:100%}.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1}
+.card{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;width:100%}
+.dim{color:var(--dim);font-size:13px}.gold{color:var(--gold);font-weight:700;font-size:13px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+input,textarea,select{width:100%;min-height:48px;border-radius:12px;border:1px solid #6b6e77;background:var(--bg);padding:10px 14px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none;color:#fff}
+.tag{border-radius:8px;padding:2px 9px;font-size:12px;font-weight:800;background:var(--gold);color:var(--bg);white-space:nowrap}
+.tag.b{background:var(--blue);color:#fff}.tag.n{background:var(--line);color:var(--ink)}
+.li{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0}
+.li b{display:block;font-weight:800;overflow-wrap:anywhere}.li .g{flex:1}
+nav{display:flex;background:var(--card);padding:8px 6px 10px}
+nav button{flex:1;display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--dim);min-height:50px;align-content:center;position:relative}
+nav button[aria-current]{color:var(--gold)}
+.dot{position:absolute;top:0;inset-inline-start:calc(50% + 8px);min-width:18px;height:18px;border-radius:7px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.hero{position:relative;height:250px;margin:-16px -16px 0;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;animation:z 7.5s ease-in-out infinite alternate}
+.hero::after{content:'';position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(#101114,transparent)}.hero .in{z-index:1}.hero .s2,.hero .s3{opacity:0}.hero .s2{animation:s2 15s linear infinite}.hero .s3{animation:s3 15s linear infinite}
+.hero .in{position:absolute;inset:14px 16px auto;display:flex;align-items:center;gap:10px}
+@keyframes z{to{transform:scale(1.12)}}
+@keyframes s2{0%,31%{opacity:0}35%,64%{opacity:1}68%,100%{opacity:0}}@keyframes s3{0%,64%{opacity:0}68%,96%{opacity:1}100%{opacity:0}}
+.cov{height:170px;margin:-16px -16px 0;background:center/cover}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px}.msgs>*{flex:none}
+.m{max-width:80%;align-self:flex-start;background:var(--card);border-radius:18px;padding:9px 14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.m b{display:block;font-size:13px;color:#8fb4ff}.m small{display:block;font-size:11.5px;color:var(--dim)}
+.m.me{align-self:flex-end;background:var(--gold);color:var(--bg)}.m.me small{color:#4a3300}
+.sys{align-self:center;font-size:13px;color:var(--dim);text-align:center}
+.bar{display:flex;gap:10px;background:var(--card);padding:12px 16px 16px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px;width:100%;display:flex;flex-direction:column;gap:10px;max-height:85%;overflow:auto}
+.toast{position:absolute;inset:auto 16px 92px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;z-index:9}
+.stats{display:flex}.stats div{flex:1}.stats strong{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.busy{cursor:progress}.busy .btn{opacity:.6}
+.err{color:#ff9a88;font-size:14px;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick button{min-height:76px;border-radius:18px;background:var(--gold);color:var(--bg);font-size:17px;font-weight:900;text-align:center;padding:8px}.quick button:last-child{background:var(--red);color:#fff}
+#app{padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="fb/firebase-app-compat.js"></script>
+<script src="fb/firebase-auth-compat.js"></script>
+<script src="fb/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="boot.js"></script>
+<script src="headset.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
