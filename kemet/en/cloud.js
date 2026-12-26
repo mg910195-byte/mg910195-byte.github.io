@@ -95,7 +95,7 @@ const makeCloud = (firebase, fbApp, box) => {
   const asGuest = () => { try { return box.getItem('kemet-guest') === '1'; } catch (e) { return false; } }, setGuest = on => { try { on ? box.setItem('kemet-guest', '1') : box.removeItem('kemet-guest'); } catch (e) {} };
   auth.onAuthStateChanged(u => { wipe(); me = u ? u.uid : null; if (u) setGuest(false); phase = u ? 'loading' : asGuest() ? 'guest' : 'out'; if (phase === 'guest') sync(); change(); if (u && !joining) tryEnter(u); });
 
-  const profile = p => ({ name: clean(p.name, 40, 'Name'), bike: clean(p.bike, 40, 'Your bike'), area: clean(p.area, 40, 'Area') });
+  const profile = p => ({ name: clean(p.name, 40, 'Name'), bike: clean(p.bike, 40, 'Your bike'), area: clean(p.area, 40, 'Your area') });
   const state = v => fs.doc(`users/${me}/private/state`).set(v, { merge: true });
   const phone = (t, must) => { t = String(t || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g, ''); if (!t && !must) return ''; if (!/^\+?\d{5,15}$/.test(t)) fail('This phone number is not valid'); return t; };
   const opt = (t, max, what) => String(t || '').trim() ? clean(t, max, what) : '';
@@ -125,9 +125,9 @@ const makeCloud = (firebase, fbApp, box) => {
     go: (id, on) => done(fs.collection('events').doc(id).update(new F.FieldPath('going', me), on ? true : F.FieldValue.delete())),
     addSos: d => { const b = fs.batch(), r = fs.collection('sos').doc(me), card = r.collection('med').doc('card'); if (d.share && (priv.blood || priv.med)) b.set(card, { blood: priv.blood || '', note: priv.med || '' }); else b.delete(card); b.set(r, { by: me, kind: d.kind, note: opt(d.note, 200, 'the description'), phone: phone(d.phone), lat: d.lat ?? null, lng: d.lng ?? null, helpers: {}, at: stamp() }); return done(b.commit()); },
     help: (id, on) => done(fs.collection('sos').doc(id).update(new F.FieldPath('helpers', me), on ? true : F.FieldValue.delete())), closeSos: () => { const b = fs.batch(), r = fs.collection('sos').doc(me); b.delete(r.collection('med').doc('card')); b.delete(r); return done(b.commit()); },
-    addPlace: async d => put1('places', { name: clean(d.name, 60, 'Place name'), kind: d.kind, area: clean(d.area, 40, 'Area'), phone: phone(d.phone, 1), note: opt(d.note, 200, 'the details'), status: owner ? 'active' : 'pending' }),
+    addPlace: async d => put1('places', { name: clean(d.name, 60, 'Place name'), kind: d.kind, area: clean(d.area, 40, 'Your area'), phone: phone(d.phone, 1), note: opt(d.note, 200, 'the details'), status: owner ? 'active' : 'pending' }),
     okPlace: id => done(fs.collection('places').doc(id).update({ status: 'active' })),
-    addSale: async d => { const price = Number(String(d.price).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[,٬\s]/g, '')); if (!Number.isInteger(price) || price < 1 || price > 1e8) fail('Enter the price in EGP, numbers only'); return put1('market', { title: clean(d.title, 60, 'Item name'), kind: d.kind, price, area: clean(d.area, 40, 'Area'), note: opt(d.note, 300, 'the details'), img: d.img || '' }, phone(d.phone, 1)); },
+    addSale: async d => { const price = Number(String(d.price).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[,٬\s]/g, '')); if (!Number.isInteger(price) || price < 1 || price > 1e8) fail('Enter the price in EGP, numbers only'); return put1('market', { title: clean(d.title, 60, 'Item name'), kind: d.kind, price, area: clean(d.area, 40, 'Your area'), note: opt(d.note, 300, 'the details'), img: d.img || '' }, phone(d.phone, 1)); },
     dropPost: async (c, id) => { const b = fs.batch(), r = fs.collection(c).doc(id); if (c === 'events' || c === 'market') b.delete(card(r)); b.delete(r); if (owner) list('flags').filter(f => f.type === c && f.doc === id).forEach(f => b.update(fs.collection('flags').doc(f.id), { done: true })); await done(b.commit()); },
     flag: (c, id, title, why) => done(fs.collection('flags').doc(`${c}_${id}_${me}`).set({ type: c, doc: id, title: title.slice(0, 60), by: me, why, at: stamp(), done: false }), 'You already reported this'), closeFlag: id => done(fs.collection('flags').doc(id).update({ done: true })),
     guest: () => { if (me) return; wipe(); setGuest(true); phase = 'guest'; sync(); change(); },
@@ -172,7 +172,7 @@ const makeCloud = (firebase, fbApp, box) => {
       } catch (x) { throw say(x); }
     },
     addGroup: async (u, p) => {
-      const name = clean(p.name, 40, 'Group name'), key = encodeURIComponent(norm(name)).replace(/\./g, '%2E') || 'x', v = { about: clean(p.about, 200, 'Group description'), area: clean(p.area, 40, 'Area'), question: clean(p.question, 100, 'Join question') };
+      const name = clean(p.name, 40, 'Group name'), key = encodeURIComponent(norm(name)).replace(/\./g, '%2E') || 'x', v = { about: clean(p.about, 200, 'Group description'), area: clean(p.area, 40, 'Your area'), question: clean(p.question, 100, 'Question for people who want to join') };
       const n = fs.collection('groupNames').doc(key); if ((await done(n.get())).exists) fail('A group with this name already exists');
       const ref = fs.collection('groups').doc(), b = fs.batch(); b.set(ref, { name, key, ...v, status: 'pending', verified: false, members: { [me]: 'founder' }, at: stamp() }); b.set(n, { group: ref.id });
       [['General', 'all'], ['Announcements', 'news'], ['Admins', 'admins']].forEach(([t, k], i) => b.set(rref(`${ref.id}_${i}`), { name: t, kind: k, at: stamp() }));
