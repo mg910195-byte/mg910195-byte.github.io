@@ -17,8 +17,8 @@ const makeCloud = (firebase, fbApp, box) => {
   const done = (p, denied) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('النت ضعيف. هيتبعت أول ما يرجع.')), 12000); })]).catch(x => { throw say(x, denied); }).finally(() => clearTimeout(t)); };
 
   let me = null, owner = false, phase = 'loading', emit = () => {}, incoming = () => {}, trouble = () => {}, opened = '', joining = false, timer, retry = {};
-  let people = {}, asking = {}, priv = { blocked: [], asked: [] }, src = {}, rooms = {}, reqs = {}, mineReq = {}, msgs = {}, reps = [], subs = {}, seen = {}, gone = {}, looking = '', posts = {}, alarm = () => {};
-  const wipe = () => { Object.values(subs).forEach(f => f()); subs = {}; retry = {}; people = {}; asking = {}; priv = { blocked: [], asked: [] }; src = {}; rooms = {}; reqs = {}; mineReq = {}; msgs = {}; reps = []; seen = {}; gone = {}; posts = {}; owner = false; opened = ''; };
+  let people = {}, asking = {}, priv = { blocked: [], asked: [] }, src = {}, rooms = {}, reqs = {}, mineReq = {}, msgs = {}, reps = [], subs = {}, seen = {}, gone = {}, looking = '', posts = {}, meds = {}, online = 0, beatAt = 0, alarm = () => {};
+  const wipe = () => { Object.values(subs).forEach(f => f()); subs = {}; retry = {}; people = {}; asking = {}; priv = { blocked: [], asked: [] }; src = {}; rooms = {}; reqs = {}; mineReq = {}; msgs = {}; reps = []; seen = {}; gone = {}; posts = {}; meds = {}; online = 0; beatAt = 0; owner = false; opened = ''; };
   const change = () => { clearTimeout(timer); timer = setTimeout(() => emit(), 40); };
   const ms = t => t?.toMillis ? t.toMillis() : Date.now();
   const gref = g => fs.collection('groups').doc(g), rref = r => gref(r.split('_')[0]).collection('rooms').doc(r);
@@ -50,12 +50,15 @@ const makeCloud = (firebase, fbApp, box) => {
       put('wait', no => gs.where('status', '==', 'pending').onSnapshot(live, keep('wait'), no));
       put('reports', no => fs.collection('reports').where('done', '==', false).onSnapshot(s => { reps = s.docs.map(d => ({ id: d.id, ...d.data(), at: ms(d.data().at) })); change(); }, no));
     }
-    const feed = (k, q, on) => put('post/' + k, no => q.onSnapshot(s => { const o = {}; s.forEach(d => { const x = d.data({ serverTimestamps: 'estimate' }); o[d.id] = { ...x, id: d.id, at: ms(x.at), when: x.when ? ms(x.when) : 0 }; }); on?.(s); posts[k] = o; change(); }, no), () => { delete posts[k]; });
+    const feed = (k, q, on) => put('post/' + k, no => q.onSnapshot(s => { const o = {}; s.forEach(d => { const x = d.data({ serverTimestamps: 'estimate' }); o[d.id] = { ...x, id: d.id, at: ms(x.at), when: x.when ? ms(x.when) : 0 }; }); on?.(s); posts[k] = o; if (k === 'sos') sync(); change(); }, no), () => { delete posts[k]; });
     const C = n => fs.collection(n), ago = h => new Date(Math.floor(Date.now() / 36e5) * 36e5 - h * 36e5);
     feed('events', C('events').where('when', '>', ago(6)).orderBy('when').limit(40));
     let first = true; feed('sos', C('sos').where('at', '>', ago(12)).orderBy('at', 'desc').limit(30), s => { if (!first) s.docChanges().forEach(c => { if (c.type === 'added' && c.doc.id !== me && !priv.blocked.includes(c.doc.id)) alarm({ by: c.doc.id, ...c.doc.data() }); }); else if (!s.metadata.fromCache) first = false; });
     if (looking === 'market') feed('market', C('market').orderBy('at', 'desc').limit(30));
     if (looking === 'services') feed('places', C('places').where('status', '==', 'active').limit(100));
+    if (looking.startsWith('event/')) feed('live', C('events').doc(looking.slice(6)).collection('live').limit(60));
+    feed('news', C('news').orderBy('at', 'desc').limit(5));
+    for (const x of Object.values(posts.sos || {})) if (x.helpers?.[me] && x.by !== me) put('med/' + x.by, no => C('sos').doc(x.by).collection('med').doc('card').onSnapshot(d => { meds[x.by] = d.exists ? d.data() : null; change(); }, no), () => { delete meds[x.by]; });
     if (owner) { feed('newplaces', C('places').where('status', '==', 'pending').limit(50)); feed('flags', C('flags').where('done', '==', false).limit(50)); }
     for (const g of priv.asked) if (!role(me, g)) put('ask/' + g, no => gref(g).collection('requests').doc(me).onSnapshot(d => { if (d.exists) mineReq[g] = { ...d.data(), at: ms(d.data({ serverTimestamps: 'estimate' }).at) }; else delete mineReq[g]; change(); }, no), () => { delete mineReq[g]; });
     for (const x of Object.values(src.mine || {})) {
@@ -105,12 +108,20 @@ const makeCloud = (firebase, fbApp, box) => {
     rs.forEach(r => b.delete(r.ref)); b.delete(fs.collection('groupNames').doc(x.key)); b.delete(gref(g)); await b.commit();
   };
   const S = {
-    look: v => { v = ['market', 'services'].includes(v) ? v : looking; if (looking !== v) { looking = v; sync(); } }, onAlarm: f => { alarm = f; }, blocks: u => priv.blocked.includes(u),
+    look: (v, a) => { v = ['market', 'services'].includes(v) ? v : v === 'event' ? 'event/' + a : looking; if (looking !== v) { looking = v; sync(); } }, onAlarm: f => { alarm = f; }, blocks: u => priv.blocked.includes(u),
     events: () => list('events').sort((a, b) => a.when - b.when), sos: () => list('sos').filter(x => !priv.blocked.includes(x.by)).sort((a, b) => b.at - a.at), market: () => posts.market && list('market').filter(x => !priv.blocked.includes(x.by)).sort((a, b) => b.at - a.at), places: () => posts.places && list('places'), newPlaces: () => list('newplaces'), flags: () => list('flags'),
-    addEvent: async d => { const g = G(d.group); needAdmin(me, d.group); const when = new Date(d.when); if (!(when > Date.now())) fail('اختار ميعاد لسه ماجاش'); return put1('events', { group: d.group, groupName: g.name, title: clean(d.title, 60, 'اسم الطلعة'), place: clean(d.place, 80, 'مكان التجمع'), note: opt(d.note, 200, 'التفاصيل'), when, going: { [me]: true } }); },
+    med: u => meds[u], safety: () => ({ cname: priv.cname || '', cphone: priv.cphone || '', blood: priv.blood || '', med: priv.med || '' }),
+    saveSafety: d => done(state({ cname: opt(d.cname, 40, 'الاسم'), cphone: phone(d.cphone), blood: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(d.blood) ? d.blood : '', med: opt(d.med, 200, 'المعلومات الطبية') })),
+    live: id => looking === 'event/' + id ? list('live').filter(x => Date.now() - x.at < 15 * 60000) : [],
+    share: (id, p) => fs.collection('events').doc(id).collection('live').doc(me).set({ lat: p.lat, lng: p.lng, at: stamp() }).catch(x => { throw say(x); }), unshare: id => fs.collection('events').doc(id).collection('live').doc(me).delete().catch(() => {}),
+    news: () => list('news').sort((a, b) => b.at - a.at), addNews: async d => put1('news', { title: clean(d.title, 80, 'العنوان'), text: opt(d.text, 400, 'الخبر') }),
+    online: () => online,
+    /* عدد اللي فاتحين التطبيق: كل واحد بيسجّل "أنا هنا" كل 5 دقايق وهو فاتحه */
+    beat: async () => { if (phase !== 'in' || Date.now() - beatAt < 290000) return; beatAt = Date.now(); const u = me; try { await fs.collection('presence').doc(u).set({ at: stamp() }); const s = await fs.collection('presence').where('at', '>', new Date(Date.now() - 10 * 60000)).limit(100).get({ source: 'server' }); if (u === me) { online = s.size; change(); } } catch (e) {} },
+    addEvent: async d => { const g = G(d.group); needAdmin(me, d.group); const when = new Date(d.when); if (!(when > Date.now())) fail('اختار ميعاد لسه ماجاش'); return put1('events', { group: d.group, groupName: g.name, title: clean(d.title, 60, 'اسم الطلعة'), place: clean(d.place, 80, 'مكان التجمع'), note: opt(d.note, 200, 'التفاصيل'), dest: opt(d.dest, 80, 'الوجهة'), phone: phone(d.phone), from: d.from || null, to: d.to || null, when, going: { [me]: true } }); },
     go: (id, on) => done(fs.collection('events').doc(id).update(new F.FieldPath('going', me), on ? true : F.FieldValue.delete())),
-    addSos: d => done(fs.collection('sos').doc(me).set({ by: me, kind: d.kind, note: opt(d.note, 200, 'الوصف'), phone: phone(d.phone), lat: d.lat ?? null, lng: d.lng ?? null, helpers: {}, at: stamp() })),
-    help: (id, on) => done(fs.collection('sos').doc(id).update(new F.FieldPath('helpers', me), on ? true : F.FieldValue.delete())), closeSos: () => done(fs.collection('sos').doc(me).delete()),
+    addSos: d => { const b = fs.batch(), r = fs.collection('sos').doc(me), card = r.collection('med').doc('card'); if (d.share && (priv.blood || priv.med)) b.set(card, { blood: priv.blood || '', note: priv.med || '' }); else b.delete(card); b.set(r, { by: me, kind: d.kind, note: opt(d.note, 200, 'الوصف'), phone: phone(d.phone), lat: d.lat ?? null, lng: d.lng ?? null, helpers: {}, at: stamp() }); return done(b.commit()); },
+    help: (id, on) => done(fs.collection('sos').doc(id).update(new F.FieldPath('helpers', me), on ? true : F.FieldValue.delete())), closeSos: () => { const b = fs.batch(), r = fs.collection('sos').doc(me); b.delete(r.collection('med').doc('card')); b.delete(r); return done(b.commit()); },
     addPlace: async d => put1('places', { name: clean(d.name, 60, 'اسم المكان'), kind: d.kind, area: clean(d.area, 40, 'المنطقة'), phone: phone(d.phone, 1), note: opt(d.note, 200, 'التفاصيل'), status: owner ? 'active' : 'pending' }),
     okPlace: id => done(fs.collection('places').doc(id).update({ status: 'active' })),
     addSale: async d => { const price = Number(String(d.price).replace(/[٠-٩]/g, x => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[,٬\s]/g, '')); if (!Number.isInteger(price) || price < 1 || price > 1e8) fail('اكتب السعر بالجنيه، أرقام بس'); return put1('market', { title: clean(d.title, 60, 'اسم الحاجة'), kind: d.kind, price, area: clean(d.area, 40, 'المنطقة'), phone: phone(d.phone, 1), note: opt(d.note, 300, 'التفاصيل'), img: d.img || '' }); },
@@ -149,7 +160,7 @@ const makeCloud = (firebase, fbApp, box) => {
           for (const r of Object.values(rooms).filter(r => r.group === g.id)) await wipeAll(rref(r.id).collection('messages').where('by', '==', id));
           await gref(g.id).update(members(g.id, id, without(g.id, id)));
         }
-        for (const c of ['market', 'places', 'events']) await wipeAll(fs.collection(c).where('by', '==', id)); await fs.collection('sos').doc(id).delete();
+        for (const c of ['market', 'places', 'events']) await wipeAll(fs.collection(c).where('by', '==', id)); await fs.doc(`sos/${id}/med/card`).delete(); await fs.collection('sos').doc(id).delete(); await fs.collection('presence').doc(id).delete();
         for (const g of priv.asked) await gref(g).collection('requests').doc(id).delete().catch(() => {});
         await fs.doc(`users/${id}/private/state`).delete(); await fs.collection('users').doc(id).delete(); try { box.removeItem('kemet-seen-' + id); } catch (e) {} await user.delete();
       } catch (x) { throw say(x); }
