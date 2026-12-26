@@ -8,7 +8,7 @@ const emblem = x => `<div class="emb">${x}<img src="img/emblem.webp" width="728"
 const hue = ['#1f4fa8', '#a82413', '#7a5200', '#2c6e5c', '#6b3fa0'];
 const av = (n, k) => `<span class="av" style="background:${hue[[...k].reduce((a, c) => a + c.charCodeAt(0), 0) % 5]}">${e([...n][0])}</span>`;
 const time = t => { const d = new Date(t), h = d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + h; };
-Object.assign(I, { sound: '<path d="M4 9v6h4l5 4V5L8 9ZM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9ZM17 10l4 4M21 10l-4 4"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>', tool: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 1 3-2a4 4 0 0 1-5 5l-9 9-3-3Z"/>', bag: '<path d="M4 8h16l-1 13H5ZM8 8a4 4 0 0 1 8 0"/>', alert: '<path d="M12 3 2 20h20ZM12 10v4M12 17v.5"/>', pin: '<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>' });
+Object.assign(I, { globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>', tool: '<path d="M14 7a4 4 0 0 1 5-4l-2 3 1 1 3-2a4 4 0 0 1-5 5l-9 9-3-3Z"/>', bag: '<path d="M4 8h16l-1 13H5ZM8 8a4 4 0 0 1 8 0"/>', alert: '<path d="M12 3 2 20h20ZM12 10v4M12 17v.5"/>', pin: '<path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>' });
 const KSPOT = { from: 'Meeting point', to: 'Destination' }, KSOS = { stop: 'Bike stopped', tire: 'Tyre', fuel: 'Fuel', crash: 'Crash' }, KPLACE = { shop: 'Workshops', tow: 'Towing', parts: 'Spare parts', wash: 'Bike wash' }, KSALE = { bike: 'Bikes', parts: 'Spare parts', gear: 'Helmets & gear' };
 let pick = { spot: 'from', sos: 'stop', services: 'shop', market: 'bike' }, here = null, pic = '';
 const HELMET = '<path d="M4 14a8 8 0 0 1 16-1v3H11l-2 3H6a2 2 0 0 1-2-2Z"/><path d="M20 13h-8v3"/>';
@@ -21,7 +21,7 @@ const rname = r => cloud && /_[012]$/.test(r.id) ? ['General', 'Announcements', 
 const isGuest = () => cloud && Store.phase() === 'guest';
 let resume = null;
 
-const allowed = (a, id) => ['back', 'lang', 'close', 'guest', 'enter', 'sound'].includes(a) || (a === 'tab' && id === 'home') || (a === 'go' && ['sos', 'login', 'signup', 'forgot'].includes(id));
+const allowed = (a, id) => ['back', 'lang', 'close', 'guest', 'enter'].includes(a) || (a === 'tab' && id === 'home') || (a === 'go' && ['sos', 'login', 'signup', 'forgot'].includes(id));
 const needJoin = () => { resume = stack.slice(); sheet = ['guest', '']; render('live'); };
 const roleName = { founder: 'Founder', admin: 'Admin', member: 'Member' };
 let me = null, stack = [['login']], sheet = null, note = '', nt, q = '', err = '';
@@ -71,11 +71,9 @@ const EMERG = `<div class="row">${[['123', 'Ambulance'], ['122', 'Police'], ['18
 const gRow = g => { const un = Store.rooms(me, g.id).reduce((n, r) => n + Store.unread(me, r.id), 0); return li('open', g.id, av(g.name, g.id), e(g.name), g.status === 'pending' ? 'Waiting for the app owner’s approval' : `${Object.keys(g.members).length} members, ${e(g.area)}`, un ? `<span class="tag">${un}</span>` : g.verified ? '<span class="tag b">Verified</span>' : ''); };
 const profileForm = u => field('name', 'Name', u.name, 'The name riders know you by') + field('bike', 'Your bike', u.bike, 'e.g. Kawasaki Ninja H2') + field('area', 'Your area', u.area, 'e.g. Fifth Settlement');
 const talk = r => { const ms = Store.messages(me, r); return `${ms.length ? ms.map(m => m.sys ? `<div class="sys">New group member: ${e(Store.user(m.by).name)}</div>` : `<button class="m ${m.by === me ? 'me' : ''}" data-a="sheet" data-id="${m.id}" data-x="msg">${m.by === me ? '' : `<b>${e(Store.user(m.by).name)}</b>`}${e(m.text)}<small>${time(m.at)}</small></button>`).join('') : '<div class="sys">Start the conversation</div>'}`; };
-const Race = makeRace('BIKERS FAMILY');
-let sound = true, rung = false; try { sound = localStorage.getItem('kemet-sound') !== '0'; } catch (x) {}
-
-const ring = () => { if (rung || !sound || stack.at(-1)[0] !== 'home' || !Race.seen()) return; const a = Race.unlock(), go = () => { if (!rung && sound && stack.at(-1)[0] === 'home' && Race.seen()) { rung = true; Race.go(); } }; if (!a) return; a.state === 'running' ? go() : a.resume().then(go, () => {}); };
-for (const t of ['click', 'touchend']) document.addEventListener(t, () => { if (rung || !sound) return; Race.unlock(); setTimeout(ring, 80); }, { passive: true });
+const embers = [12, 28, 41, 57, 70, 86].map((x, i) => `<u style="left:${x}%;animation-delay:${-i * .85}s;animation-duration:${4 + i % 3}s"></u>`).join('');
+let entered = false;
+const bike = (t, inn, c = '') => { const g = entered ? '' : ' go'; entered = true; return `<div class="hero ${c}${g}">${embers}<div class="in">${inn}</div>${t ? `<h2>${t}</h2>` : ''}<img class="bk" src="img/bike.webp" alt="Kawasaki Ninja H2 motorcycle">`; };
 const V = {
   map: () => top('Map', here ? '' : btn('My location', 'near', '', 'sm alt')) + '<div id="map" class="map full"></div><div class="legend"><span><i style="background:#d3301a"></i>Broken down</span><span><i style="background:#e3b04b"></i>Ride meeting point</span><span><i style="background:#4f8dff"></i>You</span></div>',
   event: i => { const x = Store.events().find(x => x.id === i); if (!x) return top('This ride is not available') + '<main><p class="dim">It has ended or was cancelled.</p></main>'; const on = !!x.going?.[me], l = Store.live(i), sh = share?.id === i, f = x.from, t = x.to; return top(x.title) + `<main><div class="next"><span class="dim">${e(x.groupName)}</span><b>${until(x.when)}</b><span>${day(x.when)}</span></div>
@@ -111,7 +109,7 @@ const V = {
     ${Store.users().map(u => li('login', u.id, av(u.name, u.id), e(u.name) + (Store.isOwner(u.id) ? ' <span class="tag">App owner</span>' : ''), e(u.bike))).join('')}
     ${btn('Create an account', 'go', 'signup', 'alt')}</main>`,
   signup: () => top('Create an account') + `<main><form data-f="signup" class="card">${cloud ? mail('') + secret('password', 'Password, 8 characters or more', 'new-password') : ''}${profileForm({})}<p class="err" role="alert">${e(err)}</p><button class="btn">Continue</button></form></main>`,
-  home: () => { const mine = Store.myGroups(me), d = Store.discover(me), a = Store.adminWork(me); return `<main><div class="hero" id="race"><div class="in">${wings(44) + `<span class="g"><b dir="ltr">KEMET HORUS</b><br><span class="dim">${isGuest() ? 'Guest' : e(Store.user(me).area)}</span></span><button class="ic" data-a="sound" aria-pressed="${sound}" aria-label="Race sound">${svg(sound ? I.sound : I.mute)}</button>${isGuest() ? btn('Register', 'join', '', 'sm') : `<button class="ic" data-a="tab" data-id="profile" aria-label="My account">${svg(I.me)}</button>`}`}</div>${cloud && Store.online() ? `<span class="on"><i></i>${Store.online()}${Store.online() >= 100 ? '+' : ''} ${Store.online() === 1 ? 'rider online' : 'riders online'} now</span>` : ''}</div>
+  home: () => { const mine = Store.myGroups(me), d = Store.discover(me), a = Store.adminWork(me); return `<main>${bike('', wings(44) + `<span class="g"><b dir="ltr">KEMET HORUS</b><br><span class="dim">${isGuest() ? 'Guest' : e(Store.user(me).area)}</span></span>${isGuest() ? btn('Register', 'join', '', 'sm') : `<button class="ic" data-a="tab" data-id="profile" aria-label="My account">${svg(I.me)}</button>`}`)}${cloud && Store.online() ? `<span class="on"><i></i>${Store.online()}${Store.online() >= 100 ? '+' : ''} ${Store.online() === 1 ? 'rider online' : 'riders online'} now</span>` : ''}</div>
     ${share ? `<div class="card" style="border:2px solid #35c98a"><b>Your location is visible on the ride</b><div class="row">${btn('Open the ride', 'openevent', share.id, 'sm alt g')}${btn('Stop', 'unshare', '', 'sm red')}</div></div>` : ''}${isGuest() ? `<div class="card"><b style="font-size:18px">Join Egypt’s riders</b><span class="dim">Register to open the groups, rides and market.</span>${btn('Register for free', 'join')}</div>` : ''}<h1>${isGuest() ? 'Welcome to KEMET HORUS' : `Welcome, ${e(Store.user(me).name.split(' ')[0])}`}</h1>
     ${a ? `<button class="card" data-a="tab" data-id="groups"><span class="row"><span class="g"><b>${a} join requests waiting for you</b><br><span class="dim">Review them from the group page</span></span><span class="tag">Review</span></span></button>` : ''}
     ${Store.isOwner(me) && cloud ? `<button class="card" data-a="go" data-id="owner"><span class="row"><span style="color:var(--gold);display:grid">${svg(I.crown, 28)}</span><span class="g"><b>Control panel</b><br><span class="dim">${ownerWork() ? ownerWork() + ' items need your decision' : 'Nothing is waiting for you'}</span></span><span class="tag">Open</span></span></button>` : ''}
@@ -146,7 +144,7 @@ const V = {
   profile: () => { const u = Store.user(me); return `<div class="top"><h1>My account</h1></div><main><form data-f="profile" class="card">${profileForm(u)}<p class="err" role="alert">${e(err)}</p><button class="btn">Save</button></form>
     ${u.blocked.length ? '<h2>People you blocked</h2>' + u.blocked.map(b => `<div class="row"><b class="g">${e(Store.user(b).name)}</b>${btn('Unblock', 'unblock', b, 'sm alt')}</div>`).join('') : ''}
     ${cloud ? btn('Emergency details', 'go', 'safety', 'alt') : ''}${window.KLANG ? btn(`${svg(I.globe, 20)} ${other}`, 'lang', '', 'alt') : ''}${cloud ? `<div class="card"><b dir="ltr" style="overflow-wrap:anywhere">${e(Store.email())}</b><span class="dim">${Store.verified() ? 'Email verified' : 'Your email is not verified yet. Open the message we sent you, tap the link, then come back here.'}</span>${Store.verified() ? '' : `<div class="row"><button class="btn sm g" data-a="recheck">I verified it</button><button class="btn sm alt g" data-a="mailagain">Send it again</button></div>`}</div>${btn('Sign out', 'logout', '', 'alt')}` : btn('Switch account', 'logout', '', 'alt') + btn('Restart the trial', 'sheet', '', 'alt', 'reset')}${Store.isOwner(me) ? '' : btn('Delete my account', 'sheet', '', 'alt', 'delme')}
-    <p class="dim">Photos: Monkinvideos from <a style="color:var(--gold)" href="https://commons.wikimedia.org/wiki/Special:ListFiles/Monkinvideos">Wikimedia Commons</a>, under <a style="color:var(--gold)" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, with changes to crop, colours and background. Maps: © OpenStreetMap.</p></main>` + nav('profile'); },
+    <p class="dim">Photos: Rikita (Ninja H2) and Monkinvideos from <a style="color:var(--gold)" href="https://commons.wikimedia.org/wiki/File:Kawasaki_Ninja_H2.jpg">Wikimedia Commons</a>, under <a style="color:var(--gold)" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, with changes to crop, colours and background. Maps: © OpenStreetMap.</p></main>` + nav('profile'); },
 };
 const lastFor = r => Store.messages(me, r).filter(m => !m.sys && m.by !== me).pop();
 const hear = m => Headset.speak(`${Store.user(m.by).name} says: ${m.text}`).catch(x => { say(x.message); render(1); });
@@ -176,7 +174,7 @@ function render(keep) {
   const f = document.activeElement, typed = keep === 'live' ? [...app.querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]')].map(x => [x.id, x.type === 'checkbox' ? x.checked : x.value, x === f ? [x.selectionStart, x.selectionEnd] : null]) : [];
   shown = html; app.innerHTML = html;
   for (const [id, val, at] of typed) { const x = document.getElementById(id); if (!x) continue; if (x.type === 'checkbox') x.checked = val; else if (id !== 'ride-room') x.value = val; if (at) { x.focus({ preventScroll: true }); try { x.setSelectionRange(...at); } catch (k) {} } }
-  const n = $('main'); if (n) n.scrollTop = y; const c = $('#msgs'); if (c) c.scrollTop = c.scrollHeight; if (cloud) drawMap(v, a); if (v === 'home') { Race.show($('#race')); ring(); }
+  const n = $('main'); if (n) n.scrollTop = y; const c = $('#msgs'); if (c) c.scrollTop = c.scrollHeight; if (cloud) drawMap(v, a);
 }
 
 function live() {
@@ -193,7 +191,6 @@ function live() {
 const say = t => { note = t; clearTimeout(nt); nt = setTimeout(() => { note = ''; $('.toast')?.remove(); }, 2600); };
 const go = (...v) => { err = '';  sheet = null; stack.push(v); render(); };
 const A = {
-  sound: () => { sound = !sound; try { localStorage.setItem('kemet-sound', sound ? '1' : '0'); } catch (x) {} if (sound) { Race.unlock(); rung = true; Race.go(); } else Race.hush(); render('live'); },
   guest: () => { Store.guest(); resume = null; stack = [['home']]; render(); }, join: () => needJoin(), enter: i => { sheet = null; stack.push([i]); render(); },
   callp: async i => { const [c, d] = i.split(':'), p = await Store.phoneOf(c, d); if (!p) throw new Error('This number is not available'); sheet = ['phone', p]; render(1); },
   lang: async () => { await stopShare(); try { localStorage.setItem('kemet-lang', EN ? 'ar' : 'en'); } catch (x) {} location.reload(); },
