@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -65,3 +67,15 @@ jobs:
         with:
           name: ${{ matrix.game }}-android
           path: dist/*.aab
+      - name: Copy bundle to branch android-build-${{ matrix.game }}
+        # عشان ملف الـ aab يتنزل من غير تسجيل دخول (للرفع على Play Console)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -e
+          B=android-build-${{ matrix.game }}
+          mkdir /tmp/out && cp dist/*.aab /tmp/out/ && cd /tmp/out
+          git init -q -b "$B"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "${{ matrix.game }} ${VERSION} (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
