@@ -47,10 +47,10 @@ nav .hot{flex:0 0 66px;height:66px;margin:-30px 4px -4px;border-radius:50%;backg
 .hero{position:relative;height:500px;margin:-16px -16px 0;overflow:hidden;background:radial-gradient(60% 38% at 42% 70%,#ff4d1440,transparent 70%),radial-gradient(90% 60% at 50% 100%,#23150f,transparent 75%)}
 .hero .bk{position:absolute;width:114%;max-width:none;bottom:22px;right:-9%;filter:drop-shadow(0 24px 18px #000c)}.hero.go .bk{animation:rideIn .9s cubic-bezier(.16,.9,.3,1)}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,var(--bg))}
-.hero.s{height:350px}.hero.s .bk{width:86%;right:4%;bottom:14px}.hero.s h2{font-size:30px;top:58px}.hero.s h2 br{display:none}
+.hero.s{height:390px}.hero.s .bk{width:86%;right:4%;bottom:14px}.hero.s h2{font-size:30px;top:58px}.hero.s h2 br{display:none}
 @keyframes rideIn{from{transform:translateX(70%) rotate(-3deg);opacity:0}}
 .hero .in{position:absolute;inset:14px 16px auto;display:flex;align-items:center;gap:10px;z-index:2}.hero .in .g{flex:1}
-.hero h2{position:absolute;z-index:1;top:66px;right:16px;font-size:43px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
+.hero h2{position:absolute;z-index:1;top:66px;inset-inline-start:16px;font-size:43px;line-height:1.12;font-weight:900;letter-spacing:-.5px}
 .hero u{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#ff8a4c;opacity:0;animation:ember 5s linear infinite}
 @keyframes ember{10%{opacity:.9}100%{transform:translate(26px,-400px);opacity:0}}
 .cov{height:170px;margin:-16px -16px 0;background:center/cover}
@@ -75,6 +75,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}.two{padding:8px 4px!
 .next{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%}.next>b{font-size:24px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}.next.pic{border-radius:18px;padding:110px 16px 16px;background:linear-gradient(transparent,#0c0c0ee6 60%),url(img/cover.jpg) center/cover}
 .on{position:absolute;z-index:2;bottom:10px;inset-inline-start:16px;background:#0c0c0ecc;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}.on i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#35c98a;margin-inline-end:6px}
 .mini{flex-wrap:wrap}.mini span{background:#0003;border-radius:9px;padding:3px 10px;font-size:13px;font-weight:700}.ck{flex-direction:row;align-items:center;gap:10px}.ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:#ff6a2b}.medc{display:grid;gap:4px;background:var(--bg);border-radius:12px;padding:10px 12px}
+[dir=ltr] [data-a=back] svg,[dir=ltr] .bar .ic svg{transform:scaleX(-1)}.m,p,li b,.li .g{unicode-bidi:plaintext}[dir=ltr] .hero h2{letter-spacing:-1px}
 .busy{cursor:progress}.busy .btn{opacity:.6}
 .err{color:#ff9a88;font-size:14px;font-weight:600}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick button{min-height:76px;border-radius:18px;background:var(--gold);color:var(--bg);font-size:17px;font-weight:900;text-align:center;padding:8px}.quick button:last-child{background:var(--red);color:#fff}
@@ -88,10 +89,7 @@ a.btn{display:grid;place-items:center;text-decoration:none}.two{padding:8px 4px!
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
 <script src="fb/leaflet.js"></script>
-<script src="config.js?v=4"></script>
-<script src="cloud.js?v=4"></script>
-<script src="boot.js?v=4"></script>
-<script src="headset.js?v=4"></script>
-<script src="ui.js?v=4"></script>
+<script src="config.js?v=0.5.0"></script>
+<script src="lang.js?v=0.5.0"></script>
 </body>
 </html>

@@ -83,12 +83,13 @@ const makeCloud = (firebase, fbApp, box) => {
     }
     for (const k in subs) if (!want[k]) { const f = subs[k]; delete subs[k]; f(); }
   };
+  const askOwner = (u, n) => fs.doc('config/owner').get({ source: 'server' }).then(() => { if (me === u) { owner = true; sync(); change(); } }, x => { if (x.code !== 'permission-denied' && n < 8) setTimeout(() => { if (me === u && !owner) askOwner(u, n + 1); }, 1500 * (n + 1)); });
   const enter = async u => {
     const d = await fs.collection('users').doc(u.uid).get(); if (me !== u.uid) return;
     if (!d.exists) { phase = 'finish'; change(); return; }
     people[me] = { id: me, ...d.data() }; phase = 'in'; try { seen = JSON.parse(box.getItem('kemet-seen-' + me)) || {}; } catch (e) { seen = {}; }
     sync(); change();
-    if (u.emailVerified) fs.doc('config/owner').get().then(() => { if (me === u.uid) { owner = true; sync(); change(); } }, () => {});
+    if (u.emailVerified) askOwner(u.uid, 0);
   };
   const tryEnter = u => enter(u).catch(() => { if (me !== u.uid) return; phase = 'offline'; change(); setTimeout(() => { if (me === u.uid && phase === 'offline') tryEnter(u); }, 4000); });
   auth.onAuthStateChanged(u => { wipe(); me = u ? u.uid : null; phase = u ? 'loading' : 'out'; change(); if (u && !joining) tryEnter(u); });
