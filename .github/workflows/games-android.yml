@@ -14,6 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         game: [rabi-candy, yazans-camel]
+    env:
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -29,6 +31,7 @@ jobs:
           set -o pipefail
           run() { echo "::group::$*"; if ! "$@" 2>&1 | tee /tmp/step.log; then echo "::endgroup::"; tail -n 25 /tmp/step.log | sed 's/^/::error::/'; exit 1; fi; echo "::endgroup::"; }
           echo "VERSION=$(node -p "require('./build.json').versionName")" >> "$GITHUB_ENV"
+          echo "APP_ID=$(node -p "require('./build.json').appId")" >> "$GITHUB_ENV"
           run npm install --no-audit --no-fund
           mkdir -p www
           for f in $(node -p "require('./build.json').web.join(' ')"); do cp -r "../$f" www/; done
@@ -79,3 +82,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -q -m "${{ matrix.game }} ${VERSION} (run ${{ github.run_id }})"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$B"
+      - name: Release notes
+        if: env.PLAY_JSON != ''
+        run: |
+          mkdir -p whatsnew
+          if [ "${{ matrix.game }}" = "rabi-candy" ]; then
+            echo "١٠٠ مرحلة في ١٠ أماكن من مصر، هدية كل يوم، عملات ومساعدات (مطرقة وخلط وقنبلة)، زرار مشاركة، وأيقونة جديدة" > whatsnew/whatsnew-ar
+          else
+            echo "مهام كل يوم، هدية كل يوم، تطوير الدرع والمغناطيس، جِمال جديدة، زرار مشاركة، وأيقونة جديدة" > whatsnew/whatsnew-ar
+          fi
+      - name: Upload to Google Play (Closed testing - Alpha)
+        if: env.PLAY_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.APP_ID }}
+          releaseFiles: dist/${{ matrix.game }}-${{ env.VERSION }}.aab
+          track: alpha
+          status: completed
+          whatsNewDirectory: whatsnew
