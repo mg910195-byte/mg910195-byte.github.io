@@ -7,6 +7,8 @@ const LINKS = {
 };
 const SIGN = "\n\n📱 من تطبيق «صلاتي وأذكاري»\n🤍 تابع صفحة «صدقة جارية» على فيسبوك:\n" + LINKS.facebook;
 const NATIVE = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? Capacitor.Plugins : null;
+// نسخة الآيفون: حد ٦٤ إشعار، والصوت أقصى ٣٠ ثانية (أول «الله أكبر الله أكبر»، والأذان كامل لما يدوس على الإشعار)
+const IOS = !!(NATIVE && Capacitor.getPlatform && Capacitor.getPlatform() === "ios");
 async function shareText(body, btn) {
   const text = body + SIGN;
   try {
@@ -408,6 +410,55 @@ if (VOICE) {
   }).catch(() => {});
 }
 
+// ===== الآيفون: نختار أقرب الإشعارات (iOS بيقبل ٦٤ بس) ونحط صوت الأذان =====
+const IOS_MAX = 60;
+function iosNotifs(list, now) {
+  const order = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+  const rep = [], dated = [];
+  list.forEach(n => {
+    if (n.id >= 9100 && n.id < 9200) return; // ذكر الساعة ونص: مش بيكفي في حد الآيفون
+    if (n.id === 8000) return;               // تذكير التجديد بنحسبه تحت
+    if (n.id >= 1000 && n.id < 1300) {        // مواعيد الصلاة
+      const k = order[(n.id - 1000) % 10] || "dhuhr";
+      n.sound = k === "fajr" ? "adhan_fajr_ios.wav" : "adhan_hamathani_ios.wav";
+      n.extra = Object.assign({}, n.extra, { adhan: k });
+    }
+    (n.schedule && n.schedule.on ? rep : dated).push(n);
+  });
+  dated.sort((x, y) => +new Date(x.schedule.at) - +new Date(y.schedule.at));
+  const keep = dated.slice(0, Math.max(0, IOS_MAX - rep.length - 1));
+  if (keep.length) {
+    const last = new Date(keep[keep.length - 1].schedule.at);
+    const renew = new Date(last.getFullYear(), last.getMonth(), last.getDate() - 1, 20, 0);
+    if (renew > now) keep.push({ id: 8000, title: "📅 افتح صلاتي وأذكاري", body: "افتح التطبيق عشان مواعيد الصلاة والأذان تتجدد 🤍", schedule: { at: renew } });
+  }
+  return rep.concat(keep);
+}
+// لما يدوس على إشعار الأذان: التطبيق يكمّل الأذان كامل وبعده دعاء الأذان
+let iosAdhanAudio = null;
+function iosPlayAdhan(k) {
+  try {
+    if (iosAdhanAudio) { iosAdhanAudio.pause(); iosAdhanAudio = null; }
+    const a = new Audio("audio/" + (k === "fajr" ? "adhan_fajr" : "adhan_hamathani") + ".m4a");
+    iosAdhanAudio = a;
+    a.onended = () => { const d = new Audio("audio/dua_adhan.m4a"); iosAdhanAudio = d; d.play().catch(() => {}); };
+    a.play().catch(() => {});
+    showToast("🕌 حان الآن موعد صلاة " + (NAMES[k] || "") + " — دوس هنا لإيقاف الأذان");
+    $("toast").onclick = () => { if (iosAdhanAudio) iosAdhanAudio.pause(); iosAdhanAudio = null; $("toast").classList.remove("on"); };
+  } catch (e) {}
+}
+if (IOS && NATIVE.LocalNotifications) try {
+  NATIVE.LocalNotifications.addListener("localNotificationActionPerformed", e => {
+    const x = e && e.notification && e.notification.extra;
+    if (x && x.adhan) iosPlayAdhan(x.adhan);
+  });
+  // لو التطبيق مفتوح وقت الأذان: يشتغل الأذان كامل على طول
+  NATIVE.LocalNotifications.addListener("localNotificationReceived", n => {
+    const x = n && n.extra;
+    if (x && x.adhan && !document.hidden) iosPlayAdhan(x.adhan);
+  });
+} catch (e) {}
+
 // ===== إشعارات التطبيق الحقيقي (بتوصل حتى والتطبيق مقفول) =====
 const DAYS_AHEAD = 30;
 const FAJR_DHIKR_AFTER = 60 * 60000; // إشعار «سبحان الله وبحمده عدد خلقه» بعد الفجر بساعة
@@ -498,6 +549,7 @@ async function scheduleNative() {
       channelId: "salawat_voice", sound: "salawat_voice.wav", schedule: { on: { hour: h, minute: 0 }, allowWhileIdle: true } });
     if (!VOICE && $("optDhikr").checked) for (let h = SALAWAT_FROM; h <= SALAWAT_TO; h++) { const x = HOURLY_DHIKR[(h - SALAWAT_FROM) % HOURLY_DHIKR.length];
       list.push({ id: 9100 + h, title: "📿 " + x.t, body: "قول معايا: " + x.t + " 🤍", channelId: "reminders", schedule: { on: { hour: h, minute: 30 }, allowWhileIdle: true } }); }
+    if (IOS) list = iosNotifs(list, now);
     if (list.length) await LN.schedule({ notifications: list });
   } catch (e) { console.log("schedule error", e); }
   finally { scheduling = false; }
@@ -599,7 +651,7 @@ if (!NATIVE && "serviceWorker" in navigator) navigator.serviceWorker.register("s
 // إشعارات Firebase: الجهاز بيتسجّل علشان توصله الرسايل اللي بتتبعت لكل المستخدمين
 (async function initPush() {
   const PN = NATIVE && NATIVE.PushNotifications;
-  if (!PN) return;
+  if (!PN || IOS) return;
   try {
     await PN.createChannel({ id: "general", name: "رسائل صلاتي وأذكاري", description: "تذكيرات ورسائل لكل المستخدمين", importance: 4, visibility: 1, vibration: true });
     // لو التطبيق مفتوح: نعرض الرسالة كإشعار عادي
