@@ -1,0 +1,56 @@
+Performing Streamed Install
+Success
+2051
+APP STILL RUNNING
+== CRASH
+== RUNTIME
+12-27 18:00:13.562  1986  1986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 18:00:13.566  1986  1986 I AndroidRuntime: Using default boot image
+12-27 18:00:13.566  1986  1986 I AndroidRuntime: Leaving lock profiling enabled
+12-27 18:00:13.750  1986  1986 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 18:00:13.845  1986  1986 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-27 18:00:14.391  1986  1986 I AndroidRuntime: VM exiting with result code 0.
+12-27 18:00:14.512  1273  2045 W chromium: [1227/180014.512575:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-27 18:00:15.264  2051  2051 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~kHUSRPxXGcCYovMmB-vFJQ==/com.google.android.webview-sf096ynY_cUA_K_cZSFSqw==/WebViewGoogle.apk): ok
+12-27 18:00:15.280  2051  2124 I chromium: [1227/180015.277789:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 18:00:15.281  2051  2124 I chromium: [1227/180015.281667:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 18:00:15.278  1273  2048 W .gms.persistent: Verification of void org.chromium.base.task.PostTask.<clinit>() took 153.022ms (189.51 bytecodes/s) (2720B approximate peak alloc)
+12-27 18:00:15.352   568   601 I ActivityManager: Start proc 2128:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-27 18:00:15.578  1273  1991 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-27 18:00:15.836   568  1931 I ActivityManager: Start proc 2156:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.sadaqajariya.yazanscamel/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 18:00:15.995  2156  2156 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 18:00:16.143  2051  2153 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-27 18:00:16.321  2051  2051 D Capacitor: Starting BridgeActivity
+12-27 18:00:16.546  2156  2184 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-27 18:00:16.551  2156  2184 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-27 18:00:17.001  2156  2184 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-27 18:00:17.049  2156  2184 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-27 18:00:17.130  1273  1807 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-27 18:00:17.384  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.386  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.400  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.402  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.403  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.404  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.409  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.410  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.410  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.412  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.432  2156  2184 E chromium: [ERROR:font_unique_name_lookup_android.cc(223)] Received platform font handle invalid, fd: -1
+12-27 18:00:17.601  1420  1838 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:20.955   568   601 I ActivityManager: Start proc 2526:com.google.android.webview:webview_apk/u0a151 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-27 18:00:21.633  1420  1869 I Ads     : Parental control value is stale. Refreshing.
+12-27 18:00:21.633  1420  1869 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-27 18:00:21.634  1420  1869 I Ads     : Initialized AdMob in container 24.23.35 (190800-646585959)
+12-27 18:00:22.749   568   660 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{d554617 #u0a151/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10151 NET READY}
+12-27 18:00:23.110   568   660 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{d554617 #u0a151/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10151 NET READY}
+12-27 18:00:23.110   568   660 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{740959c #u0a151/83 com.google.android.webview/org.chromium.android_webview.services.AwVariationsSeedFetcher u=0 s=10151 NET CHARGING READY}
+12-27 18:00:23.477  2526  2593 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+12-27 18:00:24.778  1573  2652 W chromium: [1227/180024.775555:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-27 18:00:24.778  1573  2652 W chromium: 
+12-27 18:00:27.612  1420  2509 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:30.314  1420  1937 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:32.585  2883  2926 D nativeloader: Load /data/app/~~cfPpjmZXTHnm0OfacZeuZA==/com.android.chrome-4K0gdDTtvC7UPFkqslFeyg==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~cfPpjmZXTHnm0OfacZeuZA==/com.android.chrome-4K0gdDTtvC7UPFkqslFeyg==/Chrome.apk): ok
+12-27 18:00:38.158  1378  1392 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
+12-27 18:00:40.955  1420  2516 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:41.963  1420  2957 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
