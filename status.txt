@@ -1,0 +1,1 @@
+-rw-rw-rw- 1 runner runner 8398062 Jan  1  1981 /tmp/rel.apk

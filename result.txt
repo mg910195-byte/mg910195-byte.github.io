@@ -1,0 +1,83 @@
+Performing Streamed Install
+Success
+2700
+APP STILL RUNNING
+== CRASH
+== RUNTIME
+12-27 17:59:42.773  2671  2671 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 17:59:42.777  2671  2671 I AndroidRuntime: Using default boot image
+12-27 17:59:42.779  2671  2671 I AndroidRuntime: Leaving lock profiling enabled
+12-27 17:59:42.880  2671  2671 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 17:59:42.970  2671  2671 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-27 17:59:43.228  2671  2671 I AndroidRuntime: VM exiting with result code 0.
+12-27 17:59:43.836  1580  2704 W chromium: [1227/175943.822368:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-27 17:59:43.836  1580  2704 W chromium: 
+12-27 17:59:43.896  2700  2700 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~_hGB1RGH9mX4qvON9CQdkA==/com.google.android.webview-yIIJ9yajENNqCSqB5bB7UA==/WebViewGoogle.apk): ok
+12-27 17:59:43.908  2700  2741 I chromium: [1227/175943.905393:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 17:59:43.910  2700  2741 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 17:59:44.071   561   596 I ActivityManager: Start proc 2748:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-27 17:59:44.229  2700  2762 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.sadaqajariya.rabicandy/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 17:59:44.229  2700  2762 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:59:44.229  2700  2762 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.sadaqajariya.rabicandy/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 17:59:44.229  2700  2762 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:59:44.252   561  2001 I ActivityManager: Start proc 2772:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.sadaqajariya.rabicandy/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:59:44.372  2700  2700 D Capacitor: Starting BridgeActivity
+12-27 17:59:44.476  2772  2772 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 17:59:44.623  2772  2808 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-27 17:59:44.624  2772  2808 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-27 17:59:44.773   561   596 I ActivityManager: Start proc 2847:com.google.android.webview:webview_apk/u0a151 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-27 17:59:45.184  2847  2867 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+12-27 17:59:48.484  3131  3170 D nativeloader: Load /data/app/~~jvOuirSRB8sgaIKhh36Z0A==/com.android.chrome-p-BSrDt_5olYAJ5ltcloig==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~jvOuirSRB8sgaIKhh36Z0A==/com.android.chrome-p-BSrDt_5olYAJ5ltcloig==/Chrome.apk): ok
+12-27 17:59:49.929  1311  3054 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 17:59:50.879  1311  2970 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 17:59:54.240  1311  3475 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 17:59:54.286  1311  2293 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 17:59:54.412  1404  1411 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
+12-27 17:59:54.578  1311  2986 V AdvertisingIdSettings: The feature flag is not enabled. Not updating Adservices Ad ID.
+12-27 17:59:54.633  1311  2986 V AdvertisingIdSettings: The feature flag is not enabled. Not updating Adservices Ad ID.
+12-27 17:59:54.919  1580  3561 W chromium: [1227/175954.919494:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-27 17:59:54.919  1580  3561 W chromium: 
+12-27 17:59:55.608  1311  3477 I Ads     : Initialized AdMob in container 24.23.35 (190800-646585959)
+12-27 17:59:56.176  1580  1855 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~_hGB1RGH9mX4qvON9CQdkA==/com.google.android.webview-yIIJ9yajENNqCSqB5bB7UA==/WebViewGoogle.apk): ok
+12-27 17:59:56.204  1580  3596 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 17:59:56.204  1580  3596 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-27 17:59:56.254   561   596 I ActivityManager: Start proc 3598:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:59:56.373  3598  3598 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 17:59:56.405  1580  3613 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 17:59:56.405  1580  3613 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:59:56.408  1580  3612 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 17:59:56.408  1580  3612 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:59:57.837  1404  1411 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
+12-27 17:59:59.102  1404  1411 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
+12-27 18:00:04.014  1311  2975 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:05.037  1311  3680 I AdservicesStatusTask: scheduling task by handle intent
+12-27 18:00:05.499  1311  1789 I ModuleSetResolution: Computing pending module set with APKs: [[AdsFdrDynamite.integ:241199801100000], [Cronetdynamite:242335190800], [Dynamiteloader:242335190000], [Dynamitemodulesa:242335190000], [Dynamitemodulesc:242335190000], [Googlecertificates:242335190000], [Mapsdynamite:242335190000], [Measurementdynamite:242335190000]]
+12-27 18:00:06.153  1404  1411 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
+12-27 18:00:06.803  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.803  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.803  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.803  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.822  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-27 18:00:06.826  3212  3371 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-27 18:00:07.344  3212  3911 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@d51f4de
+12-27 18:00:08.990  3212  3911 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@22a0613
+12-27 18:00:10.871  1311  3582 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@87ffee8
+12-27 18:00:11.459  1404  1411 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGoogleAdservicesTvp/PrebuiltGoogleAdservicesTvp.apk' with 1 weak references
