@@ -7,7 +7,7 @@ on:
     paths: ["ios/**", ".github/workflows/ios.yml"]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     permissions:
       contents: write
     steps:
