@@ -39,10 +39,11 @@ jobs:
           cd android && chmod +x gradlew && (./gradlew bundleRelease --no-daemon 2>&1 | tail -n 60 > /tmp/out/gradle-tail.txt; exit ${PIPESTATUS[0]})
           echo "build ok" > /tmp/out/status.txt
           cp app/build/outputs/bundle/release/app-release.aab /tmp/out/${{ matrix.game }}-unsigned.aab
+          mkdir -p $HOME/.android && [ -f $HOME/.android/debug.keystore ] || keytool -genkeypair -keystore $HOME/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname CN=Android -keyalg RSA -keysize 2048 -validity 3650
           curl -sL -o /tmp/bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           java -jar /tmp/bt.jar build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output=/tmp/app.apks --mode=universal \
             --ks=$HOME/.android/debug.keystore --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
-          cd /tmp && unzip -o -q app.apks universal.apk && mv universal.apk rel.apk
+          cd /tmp && unzip -o -q app.apks universal.apk && mv universal.apk rel.apk && ls -la /tmp/rel.apk > /tmp/out/status.txt
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
