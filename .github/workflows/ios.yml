@@ -1,0 +1,66 @@
+name: Build iOS (صلاتي وأذكاري)
+# بيبني نسخة الآيفون على Mac بتاع GitHub، ويشغّلها على محاكي آيفون، ويحفظ الصور في فرع ci-ios
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Prepare Capacitor iOS project
+        working-directory: native
+        run: |
+          set -e
+          mkdir -p /tmp/out && echo "prepare" > /tmp/out/status.txt
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund --no-save @capacitor/ios@9.0.0
+          mkdir -p www
+          cp ../index.html ../app.js ../data.js ../quran-ui.js ../features.js ../chat.js ../design.js ../design-data.js ../extras.js ../quran.js ../reciters.js ../tafsir.js ../prophets.js ../AmiriQuran.ttf ../style.css ../Vazirmatn.woff2 ../manifest.json ../privacy.html ../icon-192.png ../icon-512.png ../maskable-512.png ../hero-bg.webp ../hero-bg-day.webp www/ && cp -r ../img ../audio www/
+          npx cap add ios 2>&1 | tail -n 20
+          node ../ios/patch.js .
+          gem install --user-install xcodeproj -N >/dev/null 2>&1 || sudo gem install xcodeproj -N
+          export PATH="$(ruby -e 'print Gem.user_dir')/bin:$PATH"
+          ruby ../ios/add-sounds.rb ios/App/App.xcodeproj
+          npx cap sync ios 2>&1 | tail -n 20
+          echo "prepared" > /tmp/out/status.txt
+      - name: Build for simulator (no signing)
+        working-directory: native/ios/App
+        run: |
+          set -o pipefail
+          if ! xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/xb.log 2>&1; then
+            grep -E "error:|BUILD FAILED" /tmp/xb.log | head -n 40 > /tmp/out/build-errors.txt; tail -n 80 /tmp/xb.log > /tmp/out/build-tail.txt; exit 1; fi
+          echo "build ok" > /tmp/out/status.txt
+      - name: Run on iPhone simulator
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"; sleep 20
+          APP=$(find /tmp/dd/Build/Products -name "App.app" -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location com.sadaqajariya.salati || true
+          xcrun simctl launch "$UDID" com.sadaqajariya.salati > /tmp/out/launch.txt 2>&1 || true
+          sleep 25
+          xcrun simctl io "$UDID" screenshot /tmp/out/shot1.png || true
+          sleep 8
+          xcrun simctl io "$UDID" screenshot /tmp/out/shot2.png || true
+          (xcrun simctl spawn "$UDID" launchctl list | grep -i salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING") >> /tmp/out/launch.txt
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App"' 2>/dev/null | grep -iE "error|exception|crash|capacitor|⚡️" | head -n 80 > /tmp/out/app-log.txt || true
+          echo "sim done" > /tmp/out/status.txt
+      - name: Save results to branch ci-ios
+        if: always()
+        run: |
+          set -e
+          mkdir -p /tmp/out && cd /tmp/out
+          git init -q -b ci-ios
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -q -m "ios test (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-ios
