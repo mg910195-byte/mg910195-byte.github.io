@@ -136,8 +136,10 @@ public class VoicePlayer {
         boolean mute = res == 0 || vol <= 0 || (!force && respect && silent);
         if (title != null) notifyUser(c, title, body, !mute);
         if (mute) { finish(); return; }
+        // متوصّل بأندرويد أوتو: الصوت يطلع كميديا من سماعات العربية، من غير ما نغيّر صوت المنبّه
+        final boolean car = CarMediaService.carConnected(c);
         try {
-            if (am != null) {
+            if (am != null && !car) {
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
                 int target = Math.max(1, Math.round(max * vol / 100f));
                 savedVol = am.getStreamVolume(AudioManager.STREAM_ALARM);
@@ -145,7 +147,7 @@ public class VoicePlayer {
             }
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setUsage(car ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build());
             AssetFileDescriptor afd = c.getResources().openRawResourceFd(res);
@@ -164,7 +166,7 @@ public class VoicePlayer {
             mp.setOnErrorListener((m, what, extra) -> { stop(c); return true; });
             mp.prepare();
             player = mp;
-            try { CarMediaService.voiceStarted(); } catch (Throwable ignored) { }
+            try { CarMediaService.voiceStarted(title, mp.getDuration()); } catch (Throwable ignored) { }
             mp.start();
         } catch (Exception e) {
             stop(c);

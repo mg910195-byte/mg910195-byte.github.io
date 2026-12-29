@@ -82,11 +82,16 @@ jobs:
             adb shell input keyevent KEYCODE_HOME
             adb shell am kill com.sadaqajariya.salati || true
             sleep 3
+            echo "== CAR MODE ON"; adb shell cmd uimode car yes || true
+            adb shell am start-foreground-service -n com.sadaqajariya.salati/.CarMediaService || true
+            sleep 3
             adb logcat -c
             adb shell "date $(date -u +%m%d)1145$(date -u +%Y).30" || true
             adb shell date
             sleep 90
             echo "== AFTER DHUHR"; adb shell date
+            echo "== CAR SESSION"; adb shell dumpsys media_session | grep -A14 "SalatiCar" | grep -iE "state=|metadata|description" | head -6
+            echo "== AUDIO USAGE"; adb shell dumpsys audio | grep -iE "usage=USAGE_(MEDIA|ALARM)" | head -6
             adb shell dumpsys activity services com.sadaqajariya.salati | head -30
             adb shell dumpsys notification --noredact | grep -A3 "pkg=com.sadaqajariya.salati" | head -30
             adb logcat -d | grep -iE "VoiceService|VoiceReceiver|MediaPlayer|ForegroundService|salati" | grep -viE "AppsFilter" | head -40
@@ -94,6 +99,7 @@ jobs:
             adb shell screencap -p /sdcard/s.png
             echo "== SHOT_BEGIN"; adb exec-out cat /sdcard/s.png | base64 -w 3000; echo "== SHOT_END"
             adb shell pidof com.sadaqajariya.salati && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
+            adb shell cmd uimode car no || true
             echo "== CAR TEST"
             adb logcat -c
             adb shell am start-foreground-service -n com.sadaqajariya.salati/.CarMediaService || true

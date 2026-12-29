@@ -65,25 +65,62 @@ public class CarMediaService extends MediaBrowserServiceCompat {
     private boolean resumeAfterVoice = false;
     private final Runnable resumeVoice = () -> { if (resumeAfterVoice) { resumeAfterVoice = false; resume(); } };
 
-    // الأذان أو التذكير الصوتي بدأ: نوقّف القرآن مؤقتًا، ونرجّعه بعد ما يخلص
-    static void voiceStarted() {
+    private volatile boolean autoConnected = false; // شاشة العربية (أندرويد أوتو) متوصّلة دلوقتي
+    private boolean voiceActive = false;
+
+    // هل الموبايل متوصّل بأندرويد أوتو؟ ساعتها الأذان يطلع كصوت ميديا من سماعات العربية
+    static boolean carConnected(Context c) {
+        try {
+            android.app.UiModeManager um = (android.app.UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
+            return um != null && um.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_CAR;
+        } catch (Throwable e) { return false; }
+    }
+
+    static void voiceStarted() { voiceStarted(null, 0); }
+
+    // الأذان أو التذكير الصوتي بدأ: نوقّف القرآن مؤقتًا، ونبيّن اسم الأذان على شاشة العربية
+    static void voiceStarted(final String title, final long durMs) {
         final CarMediaService s = inst;
         if (s == null) return;
         s.h.post(() -> {
             s.h.removeCallbacks(s.resumeVoice);
             if (s.isPlaying()) { s.resumeAfterVoice = true; s.player.pause(); s.setState(PlaybackStateCompat.STATE_PAUSED); }
+            if (title != null && (s.autoConnected || carConnected(s)) ) {
+                s.voiceActive = true;
+                MediaMetadataCompat.Builder b = new MediaMetadataCompat.Builder()
+                        .putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, "voice")
+                        .putString(MediaMetadataCompat.METADATA_KEY_TITLE, cleanTitle(title))
+                        .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "صلاتي وأذكاري")
+                        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "صلاتي وأذكاري");
+                if (s.art != null) b.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, s.art);
+                if (durMs > 0) b.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, durMs);
+                s.session.setMetadata(b.build());
+                s.session.setPlaybackState(new PlaybackStateCompat.Builder()
+                        .setActions(PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_PLAY_PAUSE)
+                        .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f).build());
+            }
         });
     }
 
     static void voiceEnded() {
         final CarMediaService s = inst;
         if (s == null) return;
-        s.h.post(() -> { s.h.removeCallbacks(s.resumeVoice); s.h.postDelayed(s.resumeVoice, 2000); });
+        s.h.post(() -> {
+            if (s.voiceActive) { s.voiceActive = false; s.updateMeta(); s.setState(PlaybackStateCompat.STATE_PAUSED); }
+            s.h.removeCallbacks(s.resumeVoice); s.h.postDelayed(s.resumeVoice, 2000);
+        });
+    }
+
+    private static String cleanTitle(String t) {
+        // نشيل الإيموجي اللي في أول عنوان الإشعار
+        String r = t.replaceAll("^[^\\p{L}]+", "").trim();
+        return r.isEmpty() ? t : r;
     }
 
     // ---------- شجرة المحتوى ----------
     @Override
     public BrowserRoot onGetRoot(@NonNull String pkg, int uid, Bundle hints) {
+        if (pkg != null && (pkg.contains("projection.gearhead") || pkg.contains("android.car"))) autoConnected = true;
         Bundle extras = new Bundle();
         extras.putBoolean("android.media.browse.CONTENT_STYLE_SUPPORTED", true);
         extras.putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 1); // قائمة
@@ -157,6 +194,7 @@ public class CarMediaService extends MediaBrowserServiceCompat {
     @Override
     public void onDestroy() {
         if (inst == this) inst = null;
+        autoConnected = false;
         h.removeCallbacksAndMessages(null);
         release();
         abandonFocus();
@@ -169,8 +207,8 @@ public class CarMediaService extends MediaBrowserServiceCompat {
         @Override public void onPlay() { if (prepared && player != null) resume(); else load(current, true); }
         @Override public void onPlayFromMediaId(String id, Bundle extras) { load(id, true); }
         @Override public void onPlayFromSearch(String q, Bundle extras) { load(search(q), true); }
-        @Override public void onPause() { pause(); }
-        @Override public void onStop() { stopAll(); }
+        @Override public void onPause() { if (voiceActive) { stopVoice(); return; } pause(); }
+        @Override public void onStop() { if (voiceActive) { stopVoice(); return; } stopAll(); }
         @Override public void onSkipToNext() { load(step(current, 1), true); }
         @Override public void onSkipToPrevious() { load(step(current, -1), true); }
         @Override public void onSeekTo(long pos) { if (player != null && prepared) { player.seekTo((int) pos); setState(isPlaying() ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED); } }
@@ -274,6 +312,12 @@ public class CarMediaService extends MediaBrowserServiceCompat {
         dropForeground();
         started = false;
         stopSelf();
+    }
+
+    // إيقاف الأذان من شاشة العربية
+    private void stopVoice() {
+        try { VoicePlayer.stop(getApplicationContext()); } catch (Throwable ignored) { }
+        voiceActive = false; resumeAfterVoice = false; updateMeta(); setState(PlaybackStateCompat.STATE_PAUSED);
     }
 
     private void release() {
